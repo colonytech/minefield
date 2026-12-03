@@ -1,12 +1,13 @@
 ```
   BIP: ?
   Layer: Consensus (soft fork)
-  Title: Shared-State Cooperative Mining, Next-Block Payback Settlement, and Keyless Boundary Authority for softspace Networks
+  Title: Shared-State Mining, Payback & Keyless Authority
   Authors: lmtlssss <lmtlssss@colony.technology>
   Status: Draft
   Type: Specification
-  Assigned: 2026-12-03
+  Assigned: ?
   License: BSD-2-Clause
+  Version: 0.1.0
   Requires: 34, 141, 341, 350, 360
 ```
 
