@@ -1,0 +1,13 @@
+{
+  "state": "submitted_unconfirmed",
+  "action": "send",
+  "account": "owner",
+  "from": "lmtlssss@colony.technology",
+  "to": "bitcoindev@googlegroups.com",
+  "cc": [],
+  "subject": "[BIP Proposal] Shared-State Mining, Payback & Keyless Authority (v0.4.1)",
+  "in_reply_to": null,
+  "message_id": "<010001a23d2bd9de-5414ad5f-89ae-4400-a4c2-3cd8b27babd5-000000@email.amazonses.com>",
+  "thread_id": "bc34698b-a8c4-4e73-813e-2783a7f07a7e",
+  "next_action": "check delivery status; investigate any bounce"
+}

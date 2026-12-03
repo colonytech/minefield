@@ -1,0 +1,21 @@
+{
+  "state": "bounced",
+  "action": "send",
+  "account": "owner",
+  "from": "lmtlssss@colony.technology",
+  "to": [
+    "Plebs@noderunners.org"
+  ],
+  "cc": [
+    "plebroyale@noderunners.org",
+    "privacymatters21m@getalby.com"
+  ],
+  "subject": "[BIP Proposal] Shared-State Mining, Payback & Keyless Authority (v0.4.1)",
+  "message_id": "<010001a23d3145e2-1fcbe8ca-28ba-454a-bbe1-d04395cbdf4c-000000@email.amazonses.com>",
+  "thread_id": "e0b9043b-cc15-4445-bb9f-36ce581ce13a",
+  "timestamp_utc": "2026-12-03T18:36:09Z",
+  "labels": [
+    "sent",
+    "bounced"
+  ]
+}

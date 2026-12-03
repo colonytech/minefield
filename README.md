@@ -68,6 +68,7 @@ python3 firmware/regtest_e2e.py
 
 ## Archival Provenance
 
+- **Bitcoin Mainnet Full Ordinal Inscription (`v0.4.1`):** Inscription ID `15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623bi0` (`text/html;charset=utf-8`, Brotli `11,694` B / `39,732` B HTML, commit `ed5b9f34058af10ec20681ec16aac2f431ad03f63b25c4d037bb081b158a51b6`, reveal `15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623b`, `receipts/MAINNET-BIP-INSCRIPTION.json`).
 - **Bitcoin Mainnet Anchor (`v0.4.1`):** `txid` `a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08` (`MF01` + SHA-256 `83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7` + `Memento mori.` signature, `receipts/MAINNET-BIP-ANCHOR.json`).
 - **Zenodo Archival DOI:** `10.5281/zenodo.24793002` (`receipts/ZENODO-BIP-RECEIPT.json`).
 

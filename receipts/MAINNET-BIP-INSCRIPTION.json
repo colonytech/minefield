@@ -1,0 +1,39 @@
+{
+  "schema": "colony.minefield.mainnet-ordinal-inscription.v1",
+  "timestamp_utc": "2026-12-03T19:47:56Z",
+  "network": "bitcoin-mainnet",
+  "bip_version": "0.4.1",
+  "bip_sha256": "83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7",
+  "content_type": "text/html;charset=utf-8",
+  "content_encoding": "br",
+  "html_bytes": 39732,
+  "brotli_bytes": 11694,
+  "tapscript_bytes": 11835,
+  "commit_txid": "ed5b9f34058af10ec20681ec16aac2f431ad03f63b25c4d037bb081b158a51b6",
+  "commit_vsize": 169,
+  "commit_fee_sats": 588,
+  "commit_feerate_sat_vb": 3.48,
+  "reveal_txid": "15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623b",
+  "reveal_vsize": 3079,
+  "reveal_fee_sats": 10707,
+  "reveal_feerate_sat_vb": 3.48,
+  "inscription_id": "15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623bi0",
+  "inscription_url": "https://ordinals.com/inscription/15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623bi0",
+  "mempool_commit_url": "https://mempool.space/tx/ed5b9f34058af10ec20681ec16aac2f431ad03f63b25c4d037bb081b158a51b6",
+  "mempool_reveal_url": "https://mempool.space/tx/15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623b",
+  "postage_sats": 1000,
+  "change_sats": 0,
+  "total_input_sats": 12295,
+  "total_fee_sats": 11295,
+  "effective_feerate_sat_vb": 3.48,
+  "recipient_address": "bc1pnugal70wj4wm9qh8hgtwpurd0yjj50f6kxjmh73lpfckq4k36dns804akk",
+  "spent_utxos": [
+    "a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08:1",
+    "94a7a0b16baa44f2e39e1f76f8903d20d2aceb9a91484e33c962484224af4271:0"
+  ],
+  "untouched_inscription_utxos": [
+    "7594fbf05264374f9564ae85648b388adf7f7618ac9c64ca90495c057786e299:0",
+    "a2560836d229bb31e0339065d7ef9936b08bb9ad32fbc28e136b8bc900c42a73:0"
+  ],
+  "live_mempool_verified": true
+}
