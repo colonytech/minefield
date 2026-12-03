@@ -1,0 +1,99 @@
+{
+  "network": "simulated custom-signet source domain (no deployed signet chain)",
+  "observed": {
+    "all_two_byzantine_quorum_cases_checked": 9261,
+    "censored_omitted_valid_work_id": "496ad3f55f02d5ef1203b97726a2d4acb1c6baceaf3921c0ddec8e005829a597",
+    "censorship_indistinguishable_to_chain_only_verifier": "indistinguishable",
+    "direct_retained_equivalent": 2048,
+    "distinct_work_identities": 32672,
+    "ed25519_receipts_verified": 1,
+    "four_attestations_do_not_pass": true,
+    "identical_onchain_commitment_after_censorship": "326dd2e2f2891581df5cca986b3ea641328bb32773890b30534265d42fbc1b70",
+    "included_shares": 2048,
+    "invalid_cases": {
+      "cross_branch_source": "wrong_source",
+      "duplicate_nonce": "unsorted_or_duplicate_nonce",
+      "incorrect_work_id": "wrong_work_identity",
+      "overlap": "overlapping_or_invalid_lease",
+      "share_target_failure": "share_target_failure",
+      "wrong_payout": "wrong_payout",
+      "wrong_source": "wrong_source"
+    },
+    "invalid_rejections": 7,
+    "minimum_quorum_overlap": 3,
+    "omission_redistribution_sats_to_proof_owner": 671377,
+    "payout_total_sats": 5000000000,
+    "payout_with_omitted_proof": [
+      [
+        "00140bdf843d85ef32f6ae6f3123ccf4695138f58bf8",
+        500000000
+      ],
+      [
+        "001439ca7aecb147404ecf81b262539bdd7141960614",
+        3374267578
+      ],
+      [
+        "0014788680f7f6cc6a6c7c1c48a485bf399cf9032374",
+        375000000
+      ],
+      [
+        "0014b7f3c8ef526d27f69432c8c1deac62624926a56a",
+        375000000
+      ],
+      [
+        "0014eec7792c52340be25e285ac7358c4011da438dbe",
+        375732422
+      ]
+    ],
+    "payout_without_omitted_proof": [
+      [
+        "00140bdf843d85ef32f6ae6f3123ccf4695138f58bf8",
+        500000000
+      ],
+      [
+        "001439ca7aecb147404ecf81b262539bdd7141960614",
+        3374816865
+      ],
+      [
+        "0014788680f7f6cc6a6c7c1c48a485bf399cf9032374",
+        375061045
+      ],
+      [
+        "0014b7f3c8ef526d27f69432c8c1deac62624926a56a",
+        375061045
+      ],
+      [
+        "0014eec7792c52340be25e285ac7358c4011da438dbe",
+        375061045
+      ]
+    ],
+    "process_cpu_seconds": 0.40838745200000004,
+    "qualifying_shares": 32672,
+    "quorum_pairs_checked": 441,
+    "sha256d_candidates": 98304,
+    "signed_5_of_7_attestation_detects_omission": true,
+    "software_frozen_ledger_recovery": {
+      "alternate_tip_root": "d8976b32c8d2b215e1ef315056758d9373665f55d64f31c4aa4b702a80e14d75",
+      "ancestor_roots_stable": true,
+      "branch_replacement_at_epoch": 3,
+      "exact_payouts_conserved": true,
+      "frozen_ancestors": 2,
+      "original_tip_root": "d4190e6015bb932643cde67febb57abf24b44e7d243c219a1d48a9521152ea8c",
+      "replayed_without_ancestor_receipt_bodies": true,
+      "tip_root_changes": true
+    },
+    "witness_availability_at_95pct_online_2_silent": 0.7737809374999998,
+    "witness_availability_at_95pct_online_7_cooperative": 0.9962429570312499,
+    "work_id_changes_on_source_branch": true
+  },
+  "parameters": {
+    "max_equivocators": 2,
+    "max_members": 256,
+    "max_proofs": 4096,
+    "reward_sats": 5000000000,
+    "share_factor": 4096,
+    "witness_threshold": "5-of-7"
+  },
+  "schema": "minefield.circle011.adversarial-signet-001.v1",
+  "scope": "real SHA256d and Ed25519 signatures; standalone exact consensus-rule oracle, not Bitcoin Core block acceptance"
+}

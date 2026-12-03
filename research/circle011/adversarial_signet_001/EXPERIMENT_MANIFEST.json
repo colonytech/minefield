@@ -1,0 +1,44 @@
+{
+  "schema": "minefield.circle011.adversarial-signet-001.manifest.v1",
+  "date": "2026-11-15",
+  "experiment": "ADVERSARIAL-SIGNET-001",
+  "predecessor": "BUFFER-CLOSURE-001",
+  "source_environment": "ChatGPT internal Linux",
+  "source": "bitcoin-28.1.tar.gz; libevent-2.1.12-stable.tar.gz; Python 3.13.5 cryptography",
+  "native_signet": "PASS_UNMODIFIED_CUSTOM_SIGNET_BASELINE",
+  "adversarial_oracle": "PASS_REAL_SHA256D_AND_ED25519_PROOFS",
+  "hardware_measurement": "none",
+  "patched_signet_consensus": "next acceptance",
+  "files": {
+    "adversarial_signet_lab.py": {
+      "bytes": 14293,
+      "sha256": "5100f438af7b86d710c932bd426b4d58d28d63d004236a05b79295a75be70ba4"
+    },
+    "native_signet_journey.py": {
+      "bytes": 4068,
+      "sha256": "7dc923a18f9e9032c6e79f7b339a6cca942c0303e014adc17bd409c2bbeab9ef"
+    },
+    "ADVERSARIAL_RESULT.json": {
+      "bytes": 3409,
+      "sha256": "2d523de21eb210a22834d1afa703c5e66e784a955cab1df5aa7289d5b29fe6fc"
+    },
+    "NATIVE_SIGNET_RESULT.json": {
+      "bytes": 1040,
+      "sha256": "3511c53e7f82e7f6e0843c19f02b04a51e2a6ab34743935323907602134b2f83"
+    },
+    "NATIVE_SIGNET_LOG.txt": {
+      "bytes": 1448,
+      "sha256": "270542aca2894e94119af361239decfd567c43854f27dabd4de63cae4cf674fc"
+    },
+    "EXPERIMENT_REPORT.md": {
+      "bytes": 7604,
+      "sha256": "3590e53fcaeacfc06f2190f19bf5a97d90ba68c7e72e6135f7b49411c2f96d4d"
+    },
+    "README.md": {
+      "bytes": 1150,
+      "sha256": "a778b4d6ee02e49d631db0abd1b4b90003d30abd44b283b0f7b1d4dbcf449e3b"
+    }
+  },
+  "next": "CIRCLE011-SIGNET-002-PATCHED-CONSENSUS-AND-ADMISSION-ACCOUNTABILITY",
+  "parallel": "CIRCLE011-PHYSICAL-PHASE-AND-RAIL-MEASUREMENT"
+}

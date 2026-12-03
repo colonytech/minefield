@@ -1,0 +1,16 @@
+{
+  "schema": "minefield.circle011.buffer-closure-001.publication.v1",
+  "status": "PUBLISHED_AND_READBACK_VERIFIED",
+  "experiment": "BUFFER-CLOSURE-001",
+  "source_commit": "3337c015d667217f1430dbd76c2709636ef4332f",
+  "pointer_commit": "2651172a83495b8023b6dd6fa6dd3e676ee7dbaf",
+  "repo": "https://github.com/colony-technology/minefield",
+  "source_files": 10,
+  "cursor_files": 9,
+  "next": "CIRCLE011-CLOCK-BOUNDARY-002-PHYSICAL-PHASE-AND-CORE-LEDGER-CLOSURE",
+  "energy_saving_pct": 30.57976242945647,
+  "reversible_buffer_capacity_ratio": 82.32799681598937,
+  "forgejo_readback": true,
+  "nextcloud_readback": true,
+  "root_cursor_mirrors_equal": true
+}

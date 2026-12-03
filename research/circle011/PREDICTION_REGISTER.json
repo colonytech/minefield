@@ -1,0 +1,160 @@
+{
+  "schema": "minefield.circle011.prediction-register.v1",
+  "display_name": "Minefield",
+  "active_direction": "CIRCLE011-PERSISTENT-LEDGER-AND-MULTISOURCE-EPOCHS",
+  "owner": "Minefield primary / single integrated CIRCLE owner",
+  "source_branch": "main",
+  "updated_utc": "2026-11-16T14:36:48.849816+00:00",
+  "rule": "On each accepted result, update the prediction data and three root pointers on main.",
+  "predictions": [
+    {
+      "id": "P01-EXACT-REUSE",
+      "status": "accepted mathematical mechanism; first hardware confirmation (STONEMINER-HARDWARE-001)",
+      "law": "S(N)=rho*(1-1/N)",
+      "domain": "N consumers with the specified identical admissible request component",
+      "evidence": "COHERENCE001, 2026-10-31, 105 reported configurations, 589056 outputs; CIRCLE010 retained planner; STONEMINER-HARDWARE-001, 2026-11-16: on a GTX 1050 Ti, N = 2 to 5 headers sharing one message schedule, exact outputs, rho 0.158 to 0.168 in time and 0.168 to 0.170 in card-metered joules",
+      "next_use": "Map source-valid reusable operations to hardware switching and CPU cost per distinct work item"
+    },
+    {
+      "id": "P02-CLOCK-ORDER",
+      "status": "exact model and accepted seeded simulation",
+      "law": "G(N,sigma)=1+(N-1)*exp(-sigma^2)",
+      "domain": "Equal phasors with independent Gaussian phase errors",
+      "evidence": "CLOCK-BOUNDARY-001 T1, 21/21",
+      "next_use": "Measure absolute phase transfer for calibrated fiber and local oscillators"
+    },
+    {
+      "id": "P03-DROPOUT-DRIFT",
+      "status": "exact model and accepted seeded simulation",
+      "law": "G=1+(N-1)*exp(-sigma_j^2)*((1-l)+l*exp(-sigma_d^2/2))^2",
+      "domain": "Independent missed-marker probability l, Gaussian jitter and Gaussian single-epoch drift",
+      "evidence": "CLOCK-BOUNDARY-001 T1B, 18/18; conditional 12.706% missed-marker threshold",
+      "next_use": "Fit marker-loss, calibration asymmetry, and drift from an actual clock receiver"
+    },
+    {
+      "id": "P04-EXACT-WORK-ID",
+      "status": "accepted software execution and private consensus foundation",
+      "law": "Same canonical source-bound candidate set gives identical complete SHA256d output set under any traversal schedule",
+      "domain": "Deterministic SHA256d, same source bytes and nonce ownership",
+      "evidence": "CLOCK-BOUNDARY-001 T2, 786432 candidates per schedule with zero differences; CIRCLE010 four-node reference",
+      "next_use": "Apply three schedules to the same physical and full-node workload"
+    },
+    {
+      "id": "P05-PERSISTENT-SETTLEMENT",
+      "status": "accepted software snapshot/reorg model; accepted four-node archival predecessor",
+      "law": "Parent-ledger integer allocation is conserved and source-bound under frozen ancestor and branch replay",
+      "domain": "Signed, admitted receipts and the private v0.2.0 source/lease rule",
+      "evidence": "CLOCK-BOUNDARY-001 T3, 3027 signed shares, five invalid controls; CIRCLE010 patched Core",
+      "next_use": "Place the frozen snapshot in Core index state and exercise pruning, snapshot import, four-node branch reorganization"
+    },
+    {
+      "id": "P06-FOURIER-CANCELLATION",
+      "status": "exact analytical circuit-model identity; registered hardware transfer prediction",
+      "law": "sum(j=0..N-1, exp(i*2*pi*m*j/N))=0 when m mod N != 0",
+      "domain": "Identical periodic lane-current waveforms with equal phase spacing",
+      "evidence": "PHASE_TO_ENERGY_MATHEMATICS.md, sections 2 and 4",
+      "next_use": "Use actual lane-current harmonics and power-delivery impedance to solve weighted optimal offsets"
+    },
+    {
+      "id": "P07-PHASE-ERROR-LEAKAGE",
+      "status": "exact analytical Gaussian model; offset-reference transfer pending",
+      "law": "E|S_m|^2=N*(1-exp(-m*m*sigma*sigma)) for a canceled harmonic",
+      "domain": "Independent Gaussian tracking errors about the commanded interleaved offsets",
+      "example": "For sigma 0.1 rad to 0.00083 rad, first-harmonic error-leakage power falls about 14444 times. The small-error limit is about 14516 times.",
+      "evidence": "PHASE_TO_ENERGY_MATHEMATICS.md, section 3; inherited BEAM simulation reports 99.17% lower phase RMS under its own metric",
+      "next_use": "Map BEAM's recorded metric into the actual offset-tracking error before applying this factor to a rail model"
+    },
+    {
+      "id": "P08-VOLTAGE-COMPOUNDING",
+      "status": "exact scenario arithmetic; physical parameters to close",
+      "law": "e_dynamic=(V_new/V_old)^2*((1-f)+f*r)",
+      "domain": "Equivalent capacitance and activity outside explicitly reused operations",
+      "example": "Supply 0.80 to 0.68 V gives factor 0.7225. With f=0.1 and r=0.0146 the dynamic-component factor is 0.65130485.",
+      "evidence": "FIELD002/VOLT001, CIRCLE010 model, PHASE_TO_ENERGY_MATHEMATICS.md; COMPOSITION-ENERGY-001 exact rational model and continuous enclosure",
+      "next_use": "Solve safe voltage with the actual phase-current, impedance, timing and cell-power model"
+    },
+    {
+      "id": "P09-COMPLETE-JOULES",
+      "status": "exact scaling requirement; first card-metered joules per distinct verified work (GPU board power); full-system measured parameters pending",
+      "law": "E_block_new/E_block_old=(D_new/D_old)*(eta_old/eta_new)",
+      "domain": "Equal effective-work definition, complete-system energy with all overheads included",
+      "example": "1000 times difficulty and 1000 times lower block energy require 1000000 times complete effective hashes/J",
+      "evidence": "CLOCK-BOUNDARY-001 T4, 18 component sensitivity cases; COMMS001 optical cost sensitivity; COMPOSITION-ENERGY-001 exact rational model and continuous enclosure; STONEMINER-HARDWARE-001: 21,474,836,480 identical candidates through three paths, same four verified hits, 9,001.5 J first kernel against 3,121.6 J retained five-header path by the card's own power samples; 0.4041 against 0.1301 J per million candidates at steady load",
+      "next_use": "Measure complete energy per distinct verified work, per block, and per settled satoshi"
+    },
+    {
+      "id": "P10-GAME-THEORY-ADOPTION",
+      "status": "protocol-design prediction",
+      "law": "Participant net value equals exact allocated reward less complete contribution and coordination cost",
+      "domain": "Frozen parent ledger, bounded inclusion, optional plan, delayed fee and provider allocation",
+      "evidence": "Private BIP Cooperative Work and Plan Selection v0.2.0; accepted CIRCLE010 exact payout",
+      "next_use": "Solve contribution inclusion, withholding, fairness, participation thresholds, partial-adoption concentration, and node-led activation"
+    },
+    {
+      "id": "P11-QUADRATIC-ENERGY",
+      "status": "exact rational finite-model proof and continuous RLC enclosure",
+      "law": "Q=Q_A+F_A^T Q_B F_A; q=q_A+F_A^T(q_B+2Q_B b_A); d=d_A+d_B+q_B^T b_A+b_A^T Q_B b_A",
+      "domain": "ordered affine RLC state maps with quadratic accumulated cost; 16-lane normalized model",
+      "evidence": "COMPOSITION-ENERGY-001: 64 identical SHA256d identities, 24.861153% complete finite-model saving, 24.101017% continuous lower bound, all-time rail floor 0.813972874 > 0.8",
+      "next_use": "Map actual lane waveforms and measured or circuit-derived component parameters into retained cost and verify complete J/distinct work"
+    },
+    {
+      "id": "P12-REVERSIBLE-CAPACITY",
+      "status": "accepted exact rational signed-energy and ideal-buffer model",
+      "law": "C_min=max_t D(t)-min_t D(t); chronological prefix quadratics compose with affine state pullback; paired +/-d work attains C_min=a(V)*d_max/16",
+      "domain": "lossless bidirectional buffer, clock-step-uniform signed source demand, 16-lane normalized RLC, paired synthetic logic switching weights",
+      "evidence": "BUFFER-CLOSURE-001: 64 exact SHA256d identities; -30.579762% modeled complete source energy, 82.327997x less reversible capacity, 15.957045x less peak step power, 5.6x schedule-only capacity reduction, continuous rail 0.800784",
+      "robust_box": "f=[.08,.12], r=[.01,.04], V=[.804,.82], overhead <=.12D: >=21.602557% complete modeled saving",
+      "source_commit": "3337c015d667217f1430dbd76c2709636ef4332f",
+      "next_use": "Apply retained prefix envelopes to measured lane-current waveforms and power-delivery networks, then derive physical capacitor size and peak current"
+    },
+    {
+      "id": "P13-OMITTED-PROOF",
+      "status": "exact included-only observational-equivalence counterexample in independent protocol oracle",
+      "law": "Identical included-proof blocks can arise from a never-submitted or a submitted-but-censored valid proof",
+      "domain": "included-only consensus; off-chain witness not a consensus rule",
+      "evidence": "ADVERSARIAL-SIGNET-001 real SHA256d, omitted proof changes owner payout 671377 lab satoshis if included",
+      "source_commit": "0ae2e41c8185797c9ee8f493f7ebc06f26bfcbda",
+      "next_use": "Test witnessed admission and fair inclusion in patched signet"
+    },
+    {
+      "id": "P14-WITNESS-LIVENESS",
+      "status": "exact quorum proof and signed laboratory acknowledgment",
+      "law": "Two 5-of-7 quorums overlap in >=3; with <=2 equivocators, one honest overlap remains",
+      "domain": "signed admission acknowledgment outside consensus",
+      "evidence": "9261 quorum-byzantine cases and valid Ed25519; 95-percent independent availability gives 99.6243 percent normal and 77.3781 percent with two silent",
+      "source_commit": "0ae2e41c8185797c9ee8f493f7ebc06f26bfcbda",
+      "next_use": "Test liveness, coercion, receipt expiry and fallback"
+    },
+    {
+      "id": "P15-CUSTOM-SIGNET-BASELINE",
+      "status": "native unmodified Bitcoin Core 28.1 test passed",
+      "law": "Valid signet chain selection recovers after offline peer, competing branch and restart",
+      "domain": "five unmodified Core nodes, seven blocks, OP_TRUE custom signet, no Minefield hook",
+      "evidence": "NATIVE_SIGNET_RESULT.json and NATIVE_SIGNET_LOG.txt",
+      "source_commit": "0ae2e41c8185797c9ee8f493f7ebc06f26bfcbda",
+      "next_use": "Three patched Core nodes and control on signer-authenticated custom signet"
+    },
+    {
+      "id": "P16-EXECUTION-ORDER",
+      "status": "hardware observation on one device, on this lab's kernel and on an outside kernel; mechanism is instruction issue, not the supply rail",
+      "law": "identical instructions and identical candidates; cost per candidate depends on the grouping of the lanes that execute in step",
+      "domain": "a power-limited device whose lanes share instruction issue; 24 warps on one multiprocessor of a GTX 1050 Ti",
+      "example": "1 block of 768 threads 0.1301 J per million candidates; 12 blocks of 64 threads 0.1618: 19.6% less energy and 27.0% more candidates per second from order alone. The order of the candidates themselves has no effect.",
+      "evidence": "STONEMINER-HARDWARE-001, 2026-11-16, sections 4 and 5; rate is linear in warps up to 24 in one block (21.8 MH/s per warp) and falls beyond; the same grouping applied to ccminer's cuda_bitcoin.cu kernel by two changed launch lines: 431.0 to 457.0 MH/s, 0.1613 to 0.1508 J per million candidates, its own check passing",
+      "next_use": "Test on a second device generation, and on hardware with lane currents separate execution order from rail order (P06, P12)"
+    }
+  ],
+  "single_next_action": "Test signer-authenticated custom signet with three patched Core validators and unmodified control; re-solve otherwise valid malicious blocks, test parent ledger pruning/snapshot/reorg, source turnover, withholding, witnessed acknowledgments and inclusion economics. Preserve parallel physical phase/rail/buffer measurement. In parallel: STONEMINER-HARDWARE-002 (wall-metered whole machine, a second device, lane currents).",
+  "canonical_paths": {
+    "global_current": "/MineField-Workspace/CURRENT.md",
+    "global_head": "/MineField-Workspace/LAB_HEAD.json",
+    "global_handoff": "/MineField-Workspace/NEXT_HANDOFF.json",
+    "research_synthesis": "/MineField-Workspace/research/circle011/UNIFIED_RESEARCH.md",
+    "prediction_mathematics": "/MineField-Workspace/research/circle011/PHASE_TO_ENERGY_MATHEMATICS.md",
+    "private_bip": "research/circle010/consensus/docs/bip-cooperative-work-and-plan-selection-v0.2.0.md",
+    "source_branch": "main",
+    "quadratic_energy_proof": "/MineField-Workspace/research/circle011/COMPOSITION_ENERGY_THEOREM.md",
+    "buffer_closure_proof": "/MineField-Workspace/research/circle011/buffer_closure_001/BUFFER_CLOSURE_THEOREM.md"
+  }
+}

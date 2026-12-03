@@ -1,0 +1,436 @@
+{
+  "schema": "minefield.circle011.stoneminer-hardware-001.v1",
+  "status": "PASS_IDENTICAL_VERIFIED_OUTPUT_AND_CARD_METERED_ENERGY",
+  "experiment": "STONEMINER-HARDWARE-001",
+  "date_utc": "2026-11-16",
+  "source_predecessor": "ADVERSARIAL-SIGNET-001",
+  "predictions_addressed": [
+    "P01-EXACT-REUSE",
+    "P09-COMPLETE-JOULES",
+    "P16-EXECUTION-ORDER"
+  ],
+  "device": {
+    "gpu": "NVIDIA GeForce GTX 1050 Ti",
+    "architecture": "Pascal sm_61, 6 multiprocessors, 65536 registers and 98304 shared bytes per multiprocessor",
+    "driver": "580.178.04",
+    "vbios": "86.07.39.40.99",
+    "cuda": "12.4.131",
+    "kernel_os": "Linux 7.0.0-43-generic",
+    "clock_offset_mhz": 160,
+    "clock_offset_note": "the value the machine boots with; not changed for any figure here",
+    "cooling": "fans at fixed speed, wired to 12 V"
+  },
+  "meter": {
+    "quantity": "GPU board power",
+    "instrument": "the card's own sensor, nvidia-smi -q -d POWER, Power Samples (Avg), read every 5 s under load",
+    "calibrated": false,
+    "excludes": [
+      "host CPU",
+      "supply conversion loss",
+      "cooling",
+      "network",
+      "validation outside the scanner"
+    ]
+  },
+  "candidate_workload": {
+    "header_bytes": 80,
+    "header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e36299",
+    "header_source": "Bitcoin mainnet block 1",
+    "versions": [
+      "00000001",
+      "00002001",
+      "00004001",
+      "00006001",
+      "00008001"
+    ],
+    "nonces_per_version": 4294967296,
+    "candidate_count": 21474836480,
+    "target": "00000000ffff0000000000000000000000000000000000000000000000000000",
+    "verification": "every reported hit carries its full SHA256d digest, recomputed on the CPU by the scanner and compared with the target"
+  },
+  "sha_hit_list_sha256": "193f6c90d0f7b0744038e9a088bb93bf9f46d18ac934e21aa82b0c2e2921703d",
+  "hits": [
+    {
+      "version_index": 0,
+      "nonce": 162638583,
+      "bitcoin_hash": "0000000054e8bfe2caee717a46be7d51c107bd9b73bffe7e867c4d9dcd9059a6"
+    },
+    {
+      "version_index": 0,
+      "nonce": 2573394689,
+      "bitcoin_hash": "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"
+    },
+    {
+      "version_index": 1,
+      "nonce": 419137262,
+      "bitcoin_hash": "00000000e540a58c8aa9c028bc393a727a5c0046a935fb83fc61b1985d1b44a9"
+    },
+    {
+      "version_index": 3,
+      "nonce": 611888096,
+      "bitcoin_hash": "0000000080d22c6b1a3ab5238667bb91151978ec90f87964c14d0e064aebbbdc"
+    }
+  ],
+  "arms": [
+    {
+      "arm": "first_kernel_ring",
+      "description": "midstate retained, both compressions in full, 256-bit compare, one nonce per thread",
+      "retained": "state after the first block",
+      "distinct_work": 21474836480,
+      "sha256d_identities": 21474836480,
+      "scan_commands": 2560,
+      "kernel_seconds": 126.574,
+      "wall_seconds": 131.2,
+      "power_samples": 25,
+      "mean_power_w": 68.6,
+      "energy_j": 9001.5,
+      "energy_per_million_distinct_work_j": 0.4192,
+      "hits": 4,
+      "hit_list_identical_to_reference": true
+    },
+    {
+      "arm": "retained_one_header_in_step",
+      "description": "word 7 of the double hash only; rounds 0 to 2 and round 3's linear part per job; second hash to round 60; one thread scans many nonces; 1 block of 768 threads per multiprocessor",
+      "retained": "first block, three rounds, the linear round, six job-only schedule values; nothing after the answer is fixed",
+      "distinct_work": 21474836480,
+      "sha256d_identities": 21474836480,
+      "scan_commands": 80,
+      "kernel_seconds": 47.254,
+      "wall_seconds": 50.4,
+      "power_samples": 9,
+      "mean_power_w": 69.33,
+      "energy_j": 3496.2,
+      "energy_per_million_distinct_work_j": 0.1628,
+      "hits": 4,
+      "hit_list_identical_to_reference": true
+    },
+    {
+      "arm": "retained_five_headers_in_step",
+      "description": "the same, five versions of the header per nonce sharing the second block's message schedule",
+      "retained": "as above, and one schedule for five candidates",
+      "distinct_work": 21474836480,
+      "sha256d_identities": 21474836480,
+      "scan_commands": 16,
+      "kernel_seconds": 40.842,
+      "wall_seconds": 45.4,
+      "power_samples": 8,
+      "mean_power_w": 68.8,
+      "energy_j": 3121.6,
+      "energy_per_million_distinct_work_j": 0.1454,
+      "hits": 4,
+      "hit_list_identical_to_reference": true
+    }
+  ],
+  "comparisons": {
+    "energy_first_to_five_headers": {
+      "ratio": 0.3468,
+      "saving_percent": 65.32,
+      "basis": "wall time including process start and job preparation, mean of the card's power samples"
+    },
+    "energy_first_to_one_header": {
+      "ratio": 0.3884,
+      "saving_percent": 61.16
+    },
+    "steady_load_energy_first_to_five_headers": {
+      "first_j_per_million": 0.4041,
+      "five_j_per_million": 0.1301,
+      "ratio": 0.322,
+      "times_less": 3.11
+    }
+  },
+  "steady_load_20s": [
+    {
+      "path": "first_kernel_ring",
+      "rate_mh_s": 169.03,
+      "power_w": 68.31,
+      "clock_mhz": 1695,
+      "j_per_million": 0.4041
+    },
+    {
+      "path": "retained_one_header_1x768",
+      "rate_mh_s": 460.03,
+      "power_w": 69.24,
+      "clock_mhz": 1936,
+      "j_per_million": 0.1505
+    },
+    {
+      "path": "retained_five_headers_1x768",
+      "rate_mh_s": 529.61,
+      "power_w": 68.91,
+      "clock_mhz": 1923,
+      "j_per_million": 0.1301
+    },
+    {
+      "path": "retained_five_headers_1x768_repeat",
+      "rate_mh_s": 527.86,
+      "power_w": 68.69,
+      "clock_mhz": 1923,
+      "j_per_million": 0.1301
+    }
+  ],
+  "reuse_law": {
+    "law": "S(N)=rho*(1-1/N)",
+    "reused_component": "the 46 nonce-dependent message-schedule words of the second block, shared by N headers that differ only in rolled version bits",
+    "grouping": "1 block of 768 threads per multiprocessor for every N",
+    "n1_baseline": {
+      "rate_mh_s": 458.1,
+      "j_per_million": 0.1511,
+      "basis": "mean of three one-header runs: 455.21, 459.77, 459.31 MH/s"
+    },
+    "points": [
+      {
+        "n": 1,
+        "rate_mh_s": 455.21,
+        "power_w": 69.06,
+        "j_per_million": 0.1517
+      },
+      {
+        "n": 2,
+        "rate_mh_s": 499.99,
+        "power_w": 69.14,
+        "j_per_million": 0.1383,
+        "s_time": 0.084,
+        "rho_time": 0.168,
+        "s_joules": 0.085,
+        "rho_joules": 0.17
+      },
+      {
+        "n": 3,
+        "rate_mh_s": 512.04,
+        "power_w": 68.72,
+        "j_per_million": 0.1342,
+        "s_time": 0.105,
+        "rho_time": 0.158,
+        "s_joules": 0.112,
+        "rho_joules": 0.168
+      },
+      {
+        "n": 4,
+        "rate_mh_s": 521.01,
+        "power_w": 68.83,
+        "j_per_million": 0.1321,
+        "s_time": 0.121,
+        "rho_time": 0.161,
+        "s_joules": 0.126,
+        "rho_joules": 0.168
+      },
+      {
+        "n": 5,
+        "rate_mh_s": 527.69,
+        "power_w": 68.95,
+        "j_per_million": 0.1307,
+        "s_time": 0.132,
+        "rho_time": 0.165,
+        "s_joules": 0.135,
+        "rho_joules": 0.169
+      },
+      {
+        "n": 6,
+        "rate_mh_s": 523.01,
+        "power_w": 68.73,
+        "j_per_million": 0.1314,
+        "s_time": 0.124,
+        "rho_time": 0.149,
+        "s_joules": 0.13,
+        "rho_joules": 0.156,
+        "note": "leaves the law: the kernel spills 64 bytes of registers to memory at this grouping"
+      }
+    ],
+    "rho_by_instruction_count_at_n5": 0.156,
+    "instructions_per_candidate": {
+      "n1": 2480,
+      "n5": 2170
+    }
+  },
+  "execution_order": {
+    "statement": "identical instructions and candidates; only the grouping of the same 24 warps on a multiprocessor changes",
+    "kernel": "retained, five headers",
+    "points": [
+      {
+        "grouping": "1 block of 768 threads",
+        "rate_mh_s": 529.61,
+        "power_w": 68.91,
+        "j_per_million": 0.1301
+      },
+      {
+        "grouping": "3 blocks of 256",
+        "rate_mh_s": 463.57,
+        "power_w": 68.58,
+        "j_per_million": 0.1479
+      },
+      {
+        "grouping": "6 blocks of 128",
+        "rate_mh_s": 417.93,
+        "power_w": 67.28,
+        "j_per_million": 0.161
+      },
+      {
+        "grouping": "12 blocks of 64",
+        "rate_mh_s": 417.13,
+        "power_w": 67.48,
+        "j_per_million": 0.1618
+      }
+    ],
+    "energy_saving_percent_12_blocks_to_1": 19.6,
+    "rate_gain_percent_12_blocks_to_1": 27.0,
+    "warps_in_one_block_mh_s": {
+      "12": 261,
+      "14": 305,
+      "16": 349,
+      "18": 396,
+      "20": 440,
+      "22": 488,
+      "24": 525,
+      "25": "452 to 466",
+      "26": "455 to 468",
+      "28": "476 to 489",
+      "30": 450,
+      "32": 472
+    },
+    "outside_kernel": {
+      "statement": "the grouping applied to a kernel this lab did not write, by two changed launch lines (512 to 768 threads per block, one block per multiprocessor); experiment, not the incumbent",
+      "kernel": "ccminer cuda_bitcoin.cu",
+      "own_geometry_mh_s": 431.0,
+      "one_block_of_768_mh_s": 457.0,
+      "rate_gain_percent": 6.0,
+      "own_geometry_j_per_million": 0.1613,
+      "one_block_of_768_j_per_million": 0.1508,
+      "energy_saving_percent": 6.5,
+      "correctness": "its own check passes at 768 threads per block"
+    }
+  },
+  "candidate_order": {
+    "statement": "the same candidates and grouping; lanes take adjacent candidates (far) or runs of consecutive candidates (near)",
+    "points": [
+      {
+        "order": "far",
+        "rate_mh_s": 459.77,
+        "power_w": 69.29,
+        "j_per_million": 0.1507
+      },
+      {
+        "order": "near",
+        "rate_mh_s": 457.12,
+        "power_w": 68.39,
+        "j_per_million": 0.1496
+      },
+      {
+        "order": "far",
+        "rate_mh_s": 459.31,
+        "power_w": 69.31,
+        "j_per_million": 0.1509
+      },
+      {
+        "order": "near",
+        "rate_mh_s": 459.73,
+        "power_w": 69.46,
+        "j_per_million": 0.1511
+      }
+    ],
+    "result": "no effect within the spread between repeats"
+  },
+  "live_network": [
+    {
+      "session": "MAINNET-001 sessions 1 and 2",
+      "kernel": "first_kernel_ring",
+      "candidates": 30358372352,
+      "wall_mh_s": "177.6 to 177.9",
+      "found": 1,
+      "accepted": 1,
+      "rejected": 0
+    },
+    {
+      "session": "2026-11-16 one header",
+      "kernel": "retained one header, 4096 blocks of 256",
+      "candidates": 47949283328,
+      "wall_mh_s": 398.8,
+      "found": 7,
+      "accepted": 7,
+      "rejected": 0
+    },
+    {
+      "session": "2026-11-16 five headers",
+      "kernel": "retained five headers, 1 block of 768, version rolling mask 1fffe000",
+      "candidates": 62746787840,
+      "wall_mh_s": 522.4,
+      "found": 15,
+      "accepted": 15,
+      "rejected": 0
+    }
+  ],
+  "verification": {
+    "one_header_on_card_against_cpu": "3145728 digest words and a 786432-nonce relaxed-target scan, 0 mismatches, 172 hits identical",
+    "five_headers_on_card_against_cpu": "2621440 digest words and 196608 nonces x 5 headers, 0 mismatches, 230 hits identical",
+    "first_kernel_completeness": "six ranges of 4194304 nonces, 18 leading zero bits, 94 hits, scanner and CPU lists identical",
+    "cpu_tests": "1420639 and 2232000 checks, 0 mismatches"
+  },
+  "negative_cases": [
+    "clock offset +280 MHz hung the card's compute side (2088 MHz); +240 MHz hung it when started cold (2050 MHz at 29 C) after passing two full exactness checks warm (1999 MHz at 43 C)",
+    "six or more headers per nonce are slower than five (registers)",
+    "25, 26 and 30 warps in one block are slower than 24 and 28",
+    "a first occupancy sweep assumed 65536 shared bytes per multiprocessor (the device has 98304) and is withdrawn",
+    "the order of candidates has no measurable effect"
+  ],
+  "not_tested": [
+    "lane currents",
+    "rail spectrum",
+    "phase offsets",
+    "voltage margin",
+    "buffer capacity",
+    "wall power",
+    "a second device"
+  ],
+  "source": {
+    "lab_branch": "stoneminer",
+    "lab_branch_commit": "1180b57b94fb603769705f11181e24c04abf667a",
+    "origin_repository": "private StoneMiner laboratory",
+    "origin_branch": "fast-path",
+    "origin_commit": "540702182a35b0e1ffb1ec523b6ac98c38cde43a"
+  },
+  "next": "STONEMINER-HARDWARE-002: the same three paths with a wall meter on the whole machine; a second device of another generation; a device that exposes lane currents for P06 to P12",
+  "external_reference": {
+    "kernel": "ccminer 2.3.1 sha256d_gpu_hash_shared, device code unchanged",
+    "source": "https://github.com/tpruvot/ccminer at 6ff4e50987e59a70056324a94ed8667cc0bf598d, GPLv3",
+    "per_nonce_work": "one nonce per thread; midstate; all 64 rounds of the second block; 62 rounds of the second hash; 126 round steps",
+    "correctness_on_card": "own check PASS: header nonce reported; CPU and kernel lists equal over 4194304 nonces",
+    "rate_mh_s": {
+      "own_geometry_lab_flags": 404.4,
+      "own_geometry_own_flags": 412.2,
+      "best_in_sweep_512_threads_per_block": 417.3
+    },
+    "power_w": 68.3,
+    "clock_mhz": 1923,
+    "j_per_million": 0.166,
+    "against_it": {
+      "note": "against the released 2.3.1 kernel",
+      "first_kernel": "2.4 times slower",
+      "retained_one_header_percent_faster": 10,
+      "retained_five_headers_percent_faster": 27,
+      "retained_five_headers_energy_percent_lower": 22
+    },
+    "note": "the 65 per cent energy reduction of the equal-work arms is against the lab's own first kernel, not against this reference"
+  },
+  "external_reference_2": {
+    "kernel": "ccminer branch sha256, sha256/cuda_bitcoin.cu, bitcoin_gpu_hash (KlausT), device code unchanged",
+    "source": "https://github.com/tpruvot/ccminer at b6422c763e9993e17430f8973bbeb9a3ddb9554e, 2015-06-18, GPLv3",
+    "per_nonce_work": "32 nonces per thread; rounds 0 to 2 and part of schedule words 16 to 19 on the host; 60 rounds plus 3 additions of the first hash; 57 rounds plus 4 half rounds of the second; 32-bit test",
+    "correctness_on_card": "own check PASS: header nonce reported; CPU and kernel lists equal over 4194304 counters; both 32-zero-bit nonces of block 1 reported in the timing runs",
+    "rate_mh_s": {
+      "own_geometry_lab_flags": 430.4,
+      "own_geometry_own_flags": 433.3,
+      "threads_per_block_384_256_128": [
+        425.9,
+        420.3,
+        416.5
+      ]
+    },
+    "power_w": 69.2,
+    "j_per_million": 0.1613,
+    "against_best_outside_kernel_as_shipped": {
+      "first_kernel": "2.5 times slower",
+      "retained_one_header_percent_faster": 6,
+      "retained_five_headers_percent_faster": 22,
+      "retained_five_headers_energy_percent_lower": 19
+    }
+  }
+}

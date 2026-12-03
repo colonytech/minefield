@@ -1,0 +1,31 @@
+{
+  "schema": "minefield.circle011.custom-signet-native.v1",
+  "network": "custom isolated OP_TRUE signet",
+  "binary_version": "/Satoshi:28.1.0(testnode0)/",
+  "number_of_unmodified_nodes": 5,
+  "minefield_consensus_rule_active": false,
+  "cases": {
+    "signet_five_nodes_initial": {
+      "height": 3,
+      "tip": "000002024f8105f7988249ac0d82770a044e70d3ca524ea26271c524522c7543",
+      "agree": true
+    },
+    "offline_node_catchup": {
+      "height": 5,
+      "tip": "00000095a86eb4c72a381eefb89288e6e7b6b9e3ad58f85be65709e74d8d48d3",
+      "agree": true
+    },
+    "competing_branch_reorg": {
+      "height": 7,
+      "orphan_tip": "00000157a3d14ea05a94fcd507ca63ed036fedd4cdfdf14a850e14e4d953ba3d",
+      "accepted_tip": "00000249ef4a28dd15c6fab2a480c2ed9d1721a44d6ee28e90dbd3b0cda168b2",
+      "agree": true
+    },
+    "restart_persistence": {
+      "height": 7,
+      "tip": "00000249ef4a28dd15c6fab2a480c2ed9d1721a44d6ee28e90dbd3b0cda168b2",
+      "agree": true
+    }
+  },
+  "status": "PASS_UNMODIFIED_CUSTOM_SIGNET_BASELINE"
+}

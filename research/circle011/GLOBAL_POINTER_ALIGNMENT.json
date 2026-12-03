@@ -1,0 +1,11 @@
+{
+  "commit": "f2469f245b1fe615f8f9d9d6b8dd785231b6f8a7",
+  "git_readback": true,
+  "last_accepted_evidence": "/MineField-Workspace/experiments/VOLT002-CIRCLE004-20261103/13-clock-boundary-001-20261106/",
+  "nextcloud_readback": true,
+  "old_commit": "f4bc7fe862205d5f4ed851196a7857509ab23981",
+  "research_cursor": "/MineField-Workspace/research/circle011/UNIFIED_RESEARCH.md",
+  "schema": "minefield.circle011.pointer-alignment.v1",
+  "source_branch": "main",
+  "source_sha256": "405e3ea14090090f95eada226c5abf2a10af0585cf625f8a3a6c8465aaa64e63"
+}

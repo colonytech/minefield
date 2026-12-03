@@ -1,0 +1,171 @@
+{
+  "schema": "minefield.circle011.stoneminer-hardware-001.manifest.v1",
+  "experiment": "STONEMINER-HARDWARE-001",
+  "date_utc": "2026-11-16",
+  "status": "PASS_IDENTICAL_VERIFIED_OUTPUT_AND_CARD_METERED_ENERGY",
+  "source_repository": "https://github.com/colony-technology/minefield",
+  "source_branch": "main",
+  "kernel_source_branch": "stoneminer",
+  "kernel_source_commit": "1180b57b94fb603769705f11181e24c04abf667a",
+  "origin_commit": "540702182a35b0e1ffb1ec523b6ac98c38cde43a",
+  "evidence_path": "/MineField-Workspace/research/circle011/stoneminer_hardware_001/",
+  "device": "NVIDIA GeForce GTX 1050 Ti, driver 580.178.04, CUDA 12.4.131, clock offset +160 MHz",
+  "dependencies": [
+    {
+      "role": "compiler",
+      "name": "nvcc",
+      "version": "12.4.131",
+      "flags": "-arch=sm_61 -O3 -std=c++17 -maxrregcount=80"
+    },
+    {
+      "role": "host compiler for the CPU reference",
+      "name": "c++",
+      "flags": "-O2 -std=c++17"
+    },
+    {
+      "role": "meter",
+      "name": "nvidia-smi",
+      "version": "driver 580.178.04",
+      "query": "-q -d POWER, Power Samples"
+    }
+  ],
+  "candidate_count": 21474836480,
+  "sha_hit_list_sha256": "193f6c90d0f7b0744038e9a088bb93bf9f46d18ac934e21aa82b0c2e2921703d",
+  "files": {
+    "EXPERIMENT_REPORT.md": {
+      "bytes": 13643,
+      "sha256": "d4f9213b3a1c4b4c1462407bc999b8c0c7231410868f69873e5e9ce167ac08f8"
+    },
+    "README.md": {
+      "bytes": 1457,
+      "sha256": "e774c52c23fcaacd2bc3110c7eb0cf985aba09ff3525b0d961f1ff92d021ae28"
+    },
+    "STONEMINER_HARDWARE_RESULT.json": {
+      "bytes": 14786,
+      "sha256": "d573f163f8fb63f29f79a1286d16ce50552560c4671ed484058f9268caa3b4fe"
+    },
+    "logs/equal_fast.hits": {
+      "bytes": 309,
+      "sha256": "193f6c90d0f7b0744038e9a088bb93bf9f46d18ac934e21aa82b0c2e2921703d"
+    },
+    "logs/equal_fast.power": {
+      "bytes": 54,
+      "sha256": "3ae0217936da810e5a6ec2b5af0440e43f14e496c488ab14b86d5e70ca196dfa"
+    },
+    "logs/equal_five.hits": {
+      "bytes": 309,
+      "sha256": "193f6c90d0f7b0744038e9a088bb93bf9f46d18ac934e21aa82b0c2e2921703d"
+    },
+    "logs/equal_five.power": {
+      "bytes": 48,
+      "sha256": "8e76117901665f917f4e876bef1f70b4cb83605e59ead01df29ffe8a711e4e87"
+    },
+    "logs/equal_ring.hits": {
+      "bytes": 309,
+      "sha256": "193f6c90d0f7b0744038e9a088bb93bf9f46d18ac934e21aa82b0c2e2921703d"
+    },
+    "logs/equal_ring.power": {
+      "bytes": 150,
+      "sha256": "87ac291402aadc711902fd4b9fbb4f16573051c515887694d2dd857db1a63c62"
+    },
+    "logs/equal_work_summary.txt": {
+      "bytes": 878,
+      "sha256": "76d0d09cba90cf7d8d98b08fbeabb72ca3baef7e35f71e79fc3cb3b6bac3c673"
+    },
+    "logs/grouping_set.txt": {
+      "bytes": 2732,
+      "sha256": "770d37e8770c47f54617c860d218b544213e294df97e022b2d94e15f928503bf"
+    },
+    "logs/incumbent_ccminer.txt": {
+      "bytes": 1932,
+      "sha256": "690e3e3756e717ab39d9991e9eb99db45b987b621e44fe3f00a3586a4fa5337c"
+    },
+    "logs/incumbent_ccminer_bitcoin.txt": {
+      "bytes": 1999,
+      "sha256": "200a4f52f88058ec5d512bcf86ead71f153b674767a2a1300d1da2e260dd0b67"
+    },
+    "logs/law_set.txt": {
+      "bytes": 3579,
+      "sha256": "e7e1599146ee66882bf99329a802cb03e92957f45b063eb37622f78cbf08c6f1"
+    },
+    "scripts/devprops.cu": {
+      "bytes": 939,
+      "sha256": "59b1df4b14ff871e9cd5a439841fc81e4140fda1d78be7cff96f6bed7cd5d48d"
+    },
+    "scripts/equal_work.sh": {
+      "bytes": 4001,
+      "sha256": "073e4679fb94eff64ddbe1002abfcc0dc64bfd4dfe0f65f99ed4b778b25d40bb"
+    },
+    "scripts/heat_run.sh": {
+      "bytes": 1267,
+      "sha256": "e8a42b9b47ab37a90920af6bbae34ca3023be2e74c2042e6e0c82246221ebc04"
+    },
+    "scripts/heat_set.sh": {
+      "bytes": 1016,
+      "sha256": "cb9583bee6172b5a7d49fc09d1063dad5a235bfc0edb261d5decdbeb0612d1a5"
+    },
+    "scripts/law_set.sh": {
+      "bytes": 1329,
+      "sha256": "dccbf1bc6a696fcf8f53765c9fd8072d55997b07ecd34f08f295939e56bfbf1f"
+    },
+    "scripts/occ2.sh": {
+      "bytes": 694,
+      "sha256": "b14bd5c92882af8690f036a73b920f198ef4d6c51d5a63c352ab0fef0a18d0ff"
+    },
+    "scripts/reg_one.sh": {
+      "bytes": 383,
+      "sha256": "a36e2c9fea63a098d40346ba792c26b9b6e30bcee4a9feb4e873f1a8d318fd4e"
+    },
+    "scripts/ring_check.sh": {
+      "bytes": 1257,
+      "sha256": "fb458340f4ad38185675007ef8afcd9870678ff835f4c8533e63d5176cf91912"
+    },
+    "scripts/ring_load.sh": {
+      "bytes": 734,
+      "sha256": "7776484fe39599162262111406f9dab41f916f4162c28689dd855f3ae1f61b70"
+    },
+    "scripts/sass_hist.sh": {
+      "bytes": 689,
+      "sha256": "9e322d43c46cd0b650dbdb522248962a566655c7786a97dae53e114660940399"
+    },
+    "scripts/sass_loop.sh": {
+      "bytes": 1262,
+      "sha256": "8052042f862c8af41b211c2a3d995345f82e129dc10e0aa9aef6956d24708587"
+    },
+    "scripts/sweep3.sh": {
+      "bytes": 803,
+      "sha256": "7c06b850f1456c1077a5db408f6b01c34f6ec2d9e49a9f75bb70234fcb1c52da"
+    }
+  },
+  "raw_evidence": {
+    "equal_five.out": {
+      "bytes": 849,
+      "sha256": "e2ae338762d127fef2e4a5a23816a297a0b85079395b95499f83ae305b800866",
+      "path": "/MineField-Workspace/research/circle011/stoneminer_hardware_001/raw/equal_five.out"
+    },
+    "equal_fast.out": {
+      "bytes": 2745,
+      "sha256": "d9214d21c3434f8af1d9ce48fcdfdeeb654ac9297968de83b01fca55cb98c44b",
+      "path": "/MineField-Workspace/research/circle011/stoneminer_hardware_001/raw/equal_fast.out"
+    },
+    "equal_ring.out": {
+      "bytes": 69460,
+      "sha256": "ce488351c909f3663682a0a0609890f8789b3e0da8e47895dd79551ab24b4811",
+      "path": "/MineField-Workspace/research/circle011/stoneminer_hardware_001/raw/equal_ring.out"
+    }
+  },
+  "reproduce": [
+    "git checkout stoneminer",
+    "python3 fast/gen_fast.py fast/stone_fast_core.h",
+    "sh fast/reg_one.sh s 80 ; sh fast/reg_one.sh x 80",
+    "nvcc -arch=sm_61 -O3 -std=c++17 -maxrregcount=80 -I fast fast/live_fast.cu -o build/stoneminer_live_fast",
+    "nvcc -arch=sm_61 -O3 -std=c++17 cuda/live_scan.cu -o build/stoneminer_live -ldl",
+    "sh fast/equal_work.sh <header> five 32 ; sh fast/equal_work.sh <header> fast 32 ; sh fast/equal_work.sh <header> ring 32",
+    "sh fast/heat_set.sh <header> ; sh fast/law_set.sh <header>"
+  ],
+  "experiment_commit": "3aa1409a5944ff3e38830acc30bcba81698f6c39",
+  "external_reference": "two ccminer kernels timed on the same card (released 2.3.1 and the unmerged cuda_bitcoin.cu); harnesses kept outside the lab (GPLv3 third-party code); figures in logs/incumbent_ccminer.txt and logs/incumbent_ccminer_bitcoin.txt",
+  "git_readback": true,
+  "evidence_readback": true,
+  "addendum": "second outside kernel and the grouping applied to it, added after promotion"
+}

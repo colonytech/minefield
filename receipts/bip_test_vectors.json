@@ -1,0 +1,206 @@
+{
+  "schema": "colony.minefield.bip-test-vectors.v1",
+  "timestamp_utc": "2026-12-03T10:50:46.634525+00:00",
+  "status": "PASS",
+  "contributors_count": 17,
+  "admitted_shares_count": 33,
+  "reward_sats": 5000000000,
+  "total_paid_sats": 5000000000,
+  "exact_conservation": true,
+  "parent_commitment_c_h": "f2b80579fbe614ce139057acc6b5f5d14bc0739329a5fd5e59af04eb6f0f30b3",
+  "parent_op_return_hex": "6a244d463031f2b80579fbe614ce139057acc6b5f5d14bc0739329a5fd5e59af04eb6f0f30b3",
+  "adversarial_controls_tested": 7,
+  "adversarial_controls_rejected": 7,
+  "adversarial_cases": [
+    {
+      "case": "duplicate_work_id",
+      "rejected": true,
+      "code": "ERR_DUPLICATE_WORK_ID"
+    },
+    {
+      "case": "overlapping_lease",
+      "rejected": true,
+      "code": "ERR_LEASE_OVERLAP"
+    },
+    {
+      "case": "wrong_source_header",
+      "rejected": true,
+      "code": "ERR_WRONG_SOURCE"
+    },
+    {
+      "case": "authority_epoch_replay",
+      "rejected": true,
+      "code": "ERR_EPOCH_ROLLBACK"
+    },
+    {
+      "case": "tampered_parent_commitment",
+      "rejected": true,
+      "code": "ERR_BAD_PARENT_COMMITMENT"
+    },
+    {
+      "case": "wrong_payout_by_1_sat",
+      "rejected": true,
+      "code": "ERR_WRONG_PAYOUT"
+    },
+    {
+      "case": "omission_censorship_challenge",
+      "rejected": true,
+      "code": "ERR_OMISSION_CENSORSHIP"
+    }
+  ],
+  "payout_vector": [
+    {
+      "world_id": "world-coop-05",
+      "payout_script_hex": "52202ee1da5cc36bd1d642dbd001920f536551e6670d4dcffaf3cdb6f78149276f2e",
+      "payout_p2mr_root": "2ee1da5cc36bd1d642dbd001920f536551e6670d4dcffaf3cdb6f78149276f2e",
+      "work_weight": "768",
+      "share_count": 3,
+      "tie_work_id": "038f47efb58a7c4d54d1662fe01a5798ccea983ec7da9127233e918f512220f5",
+      "payout_sats": 384615385
+    },
+    {
+      "world_id": "world-coop-04",
+      "payout_script_hex": "52201d5f545939d6cf6a65bf0dbb2395df781bd705aa64d12aaf4f8b27e4dce50b28",
+      "payout_p2mr_root": "1d5f545939d6cf6a65bf0dbb2395df781bd705aa64d12aaf4f8b27e4dce50b28",
+      "work_weight": "512",
+      "share_count": 2,
+      "tie_work_id": "045aab41f5a767e1aebb8a503267795eed25830aa2918d80ea05b4f35a96f3b0",
+      "payout_sats": 256410256
+    },
+    {
+      "world_id": "world-coop-11",
+      "payout_script_hex": "5220b335fd3250190a3fdf929ba6da4cbd84a33737367c7ade11aabb88e75e2edabc",
+      "payout_p2mr_root": "b335fd3250190a3fdf929ba6da4cbd84a33737367c7ade11aabb88e75e2edabc",
+      "work_weight": "768",
+      "share_count": 3,
+      "tie_work_id": "0778639870d3a6aeac35ae2046d3ebae975a00c13823d93f3caaa2e4d52052ea",
+      "payout_sats": 384615385
+    },
+    {
+      "world_id": "world-coop-14",
+      "payout_script_hex": "52201b2e4040530456ce194ecdee3f8802ad97a226111af2ac7f125166c5b5c899b0",
+      "payout_p2mr_root": "1b2e4040530456ce194ecdee3f8802ad97a226111af2ac7f125166c5b5c899b0",
+      "work_weight": "768",
+      "share_count": 3,
+      "tie_work_id": "0cf9af5dff070c195be00c7aef3f686c415e39118b69c1382acd45c6651921e9",
+      "payout_sats": 384615385
+    },
+    {
+      "world_id": "world-coop-01",
+      "payout_script_hex": "5220d6cc5a6bc73309849bb70b4c02d7032fbf8c897cdb39ab255cf261bf0ec4fcd6",
+      "payout_p2mr_root": "d6cc5a6bc73309849bb70b4c02d7032fbf8c897cdb39ab255cf261bf0ec4fcd6",
+      "work_weight": "768",
+      "share_count": 2,
+      "tie_work_id": "11c8a76f01c6cfae65fbf4abfa9c443dbead4b457f3f4c897faa329ec03a673f",
+      "payout_sats": 384615385
+    },
+    {
+      "world_id": "world-coop-02",
+      "payout_script_hex": "5220654b78ee254ecf6a18abe9894272e01f9cb3895e056c1c2c5e60ea1c0136a692",
+      "payout_p2mr_root": "654b78ee254ecf6a18abe9894272e01f9cb3895e056c1c2c5e60ea1c0136a692",
+      "work_weight": "1024",
+      "share_count": 3,
+      "tie_work_id": "24baf7f7220fdeff799eb6b31fb200b13b3a815c2e73343669be6bc3a28b7c43",
+      "payout_sats": 512820513
+    },
+    {
+      "world_id": "world-coop-08",
+      "payout_script_hex": "5220a2cb5ee638d711dcb6dd372865307dd8fb9249d39f56f0fcad829c307f0cd67e",
+      "payout_p2mr_root": "a2cb5ee638d711dcb6dd372865307dd8fb9249d39f56f0fcad829c307f0cd67e",
+      "work_weight": "768",
+      "share_count": 3,
+      "tie_work_id": "2516f24954a26241bd5da8187ad2c6c4fa6a27f321c430ccbbbacb582a7f428f",
+      "payout_sats": 384615385
+    },
+    {
+      "world_id": "world-coop-07",
+      "payout_script_hex": "52204c121fc7a5e40edf4005df52496fbeb12c5a5df5399ad9927dd9585a169b26e6",
+      "payout_p2mr_root": "4c121fc7a5e40edf4005df52496fbeb12c5a5df5399ad9927dd9585a169b26e6",
+      "work_weight": "768",
+      "share_count": 2,
+      "tie_work_id": "3746951569fcecaa9b75f3d936171739cc43d720ac8412e240c566953a18a388",
+      "payout_sats": 384615385
+    },
+    {
+      "world_id": "world-coop-13",
+      "payout_script_hex": "5220545ba578518127e33d909b08b95e2d1d63daa99c297075adb84d21ace33b0661",
+      "payout_p2mr_root": "545ba578518127e33d909b08b95e2d1d63daa99c297075adb84d21ace33b0661",
+      "work_weight": "768",
+      "share_count": 2,
+      "tie_work_id": "53b8255774d117559f3f7ab83989c335f2df5995ff40979ffd0d223fc6273274",
+      "payout_sats": 384615385
+    },
+    {
+      "world_id": "world-coop-06",
+      "payout_script_hex": "522072d63815566f2302439441776587e6648fb90787f74e6e68074f17f11cff8538",
+      "payout_p2mr_root": "72d63815566f2302439441776587e6648fb90787f74e6e68074f17f11cff8538",
+      "work_weight": "256",
+      "share_count": 1,
+      "tie_work_id": "559aa596828280e662f1211480b8f51eb8e02bbe7ee03888d560cdfee459755d",
+      "payout_sats": 128205128
+    },
+    {
+      "world_id": "world-coop-00",
+      "payout_script_hex": "5220b43e389a66c4bdc93df6a43d75faa0f26e39c251f31cb1cb74acfa2ff6a664f3",
+      "payout_p2mr_root": "b43e389a66c4bdc93df6a43d75faa0f26e39c251f31cb1cb74acfa2ff6a664f3",
+      "work_weight": "256",
+      "share_count": 1,
+      "tie_work_id": "59010685dc982c40938022bb766bcd5f2aff5f949190286e859aff8bacc2a523",
+      "payout_sats": 128205128
+    },
+    {
+      "world_id": "world-coop-12",
+      "payout_script_hex": "52209d11d805dd90ab006d6c801a88b3971e6303e7ca034a6e962b92674b486617f7",
+      "payout_p2mr_root": "9d11d805dd90ab006d6c801a88b3971e6303e7ca034a6e962b92674b486617f7",
+      "work_weight": "256",
+      "share_count": 1,
+      "tie_work_id": "5d5922f8ca828f288bc8ebe2696b9b81ec78a339f62dcd1914429a6af2210567",
+      "payout_sats": 128205128
+    },
+    {
+      "world_id": "world-coop-10",
+      "payout_script_hex": "52209ad3ad822130e3e4741ceaa3b3fffa6bbb70918f1dd3d7bb5192bbba82d60dd1",
+      "payout_p2mr_root": "9ad3ad822130e3e4741ceaa3b3fffa6bbb70918f1dd3d7bb5192bbba82d60dd1",
+      "work_weight": "768",
+      "share_count": 2,
+      "tie_work_id": "630c66f4e4431057f76f97d0d24ea99f6b1df3f97a67fcd3bc40f44ebe59bdd1",
+      "payout_sats": 384615384
+    },
+    {
+      "world_id": "world-coop-16",
+      "payout_script_hex": "5220ff9597b84188bd0b68bf9a4ac03ef1b4aef9fa686b09991a516185062521d8de",
+      "payout_p2mr_root": "ff9597b84188bd0b68bf9a4ac03ef1b4aef9fa686b09991a516185062521d8de",
+      "work_weight": "768",
+      "share_count": 2,
+      "tie_work_id": "7019c9829faf00e63adbcfc86e1e026fd5bde41a0798500ff3b9f0da13e3e473",
+      "payout_sats": 384615384
+    },
+    {
+      "world_id": "world-coop-03",
+      "payout_script_hex": "52204b0ff350707f33beedab8d62273ccdcb5258692f3d121e34170a10225053333d",
+      "payout_p2mr_root": "4b0ff350707f33beedab8d62273ccdcb5258692f3d121e34170a10225053333d",
+      "work_weight": "256",
+      "share_count": 1,
+      "tie_work_id": "8a9534efe9754c73339517de11c6d17c0f394e838bad442b2499597f8d486752",
+      "payout_sats": 128205128
+    },
+    {
+      "world_id": "world-coop-15",
+      "payout_script_hex": "5220e88b755f868502c575cf0c3805104d44ec7186e9cd88612f82ad59f5113a574d",
+      "payout_p2mr_root": "e88b755f868502c575cf0c3805104d44ec7186e9cd88612f82ad59f5113a574d",
+      "work_weight": "256",
+      "share_count": 1,
+      "tie_work_id": "a3b93715dbfafea603b67c75874ed285f47b726ef84b88d561d451977e49649f",
+      "payout_sats": 128205128
+    },
+    {
+      "world_id": "world-coop-09",
+      "payout_script_hex": "522084b2bda4bbf26ab8dcb19798e4bb4f829d5a8b530f9e697a4030d5890f71086a",
+      "payout_p2mr_root": "84b2bda4bbf26ab8dcb19798e4bb4f829d5a8b530f9e697a4030d5890f71086a",
+      "work_weight": "256",
+      "share_count": 1,
+      "tie_work_id": "fc988976d26e7ce3de6c4d092aed08bf39b53404802bb5ed9b603f42b2e39627",
+      "payout_sats": 128205128
+    }
+  ]
+}

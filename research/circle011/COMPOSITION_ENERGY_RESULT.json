@@ -1,0 +1,170 @@
+{
+  "schema": "minefield.circle011.composition-bound001.v1",
+  "status": "PASS_EXACT_RATIONAL_FINITE_MODEL",
+  "model": "2-state Tustin RLC with quadratic per-step cost and terminal storage",
+  "units": "normalized model energy and current/voltage states",
+  "equations": {
+    "state": "x_next = F*x + b",
+    "cost": "J(x) = x^T Q x + q^T x + d",
+    "composition": "Q=Qa+Fa^T*Qb*Fa; q=qa+Fa^T*(qb+2*Qb*ba); d=da+db+qb^T*ba+ba^T*Qb*ba",
+    "initial_state": "x0(V)=(I-F)^-1 * B_h * V * mean_load",
+    "terminal_energy": "0.5*(xT^T*H*xT-x0^T*H*x0)"
+  },
+  "conditions": {
+    "lanes": 16,
+    "epochs": 4,
+    "steps": 64,
+    "dt_model": "1/4",
+    "R": "1/2",
+    "G": "1/2",
+    "L": "1",
+    "C": "1",
+    "load_gain": "1/100",
+    "voltage_floor": "4/5",
+    "baseline_voltage": "1",
+    "new_voltage": "17/20",
+    "f": "1/10",
+    "r": "1/50"
+  },
+  "baseline": {
+    "name": "synchronous_reference",
+    "voltage": "1",
+    "work": 64,
+    "logic_dynamic": "64",
+    "preparation": "0",
+    "retained_storage": "0",
+    "control_increment": "0",
+    "baseline_overhead": "64/5",
+    "total_model_energy": "145494430958692305715213673963828212534153333664380202040550688941355175038114097522162955626863732104283907262689526258981259648594811977914262622329804099623904821/1894382666697600603417928667188780201291784888219543138322948791600496899359131697097952695625183627676233537303023947931142853418062295121887736630657940320025000",
+    "rail_and_storage_energy": "5842156316579372716752323729893074944254249119289017348221746437013167332783185040188602849629498749171597817287057869488506087627712553284449095274283045984821/1894382666697600603417928667188780201291784888219543138322948791600496899359131697097952695625183627676233537303023947931142853418062295121887736630657940320025000",
+    "absolute_min_supply_rail_voltage": "70407/73250",
+    "rail_min": "-2843/73250",
+    "rail_max": "3813931652942770511936982973/341573234740248317322836239250",
+    "terminal_energy": "-6052376446231507509871644202412831912889494877065782043766215555181236017597662901869208977538159748545678074619750270916329096613537252975856183915195960352/236797833337200075427241083398597525161473111027442892290368598950062112419891462137244086953147953459529192162877993491392856677257786890235967078832242540003125",
+    "float_energy": 76.80308393674588,
+    "float_rail_energy": 0.0030839367458760395,
+    "float_absolute_min_rail_voltage": 0.9611877133105802,
+    "float_rail_min": -0.038812286689419793,
+    "float_rail_max": 0.011165780175496189,
+    "exact_direct_retained_match": true,
+    "exact_local_substitution_match": true
+  },
+  "phase_only": {
+    "name": "interleaved_reference",
+    "voltage": "1",
+    "work": 64,
+    "logic_dynamic": "64",
+    "preparation": "0",
+    "retained_storage": "0",
+    "control_increment": "0",
+    "baseline_overhead": "64/5",
+    "total_model_energy": "30720261/400000",
+    "rail_and_storage_energy": "261/400000",
+    "absolute_min_supply_rail_voltage": "249/250",
+    "rail_min": "-1/250",
+    "rail_max": "-1/250",
+    "terminal_energy": "0",
+    "float_energy": 76.8006525,
+    "float_rail_energy": 0.0006525,
+    "float_absolute_min_rail_voltage": 0.996,
+    "float_rail_min": -0.004,
+    "float_rail_max": -0.004,
+    "exact_direct_retained_match": true,
+    "exact_local_substitution_match": true
+  },
+  "phase_and_reuse_fixed_rail": {
+    "name": "interleaved_retained",
+    "voltage": "1",
+    "work": 64,
+    "logic_dynamic": "7216/125",
+    "preparation": "32/25",
+    "retained_storage": "32/25",
+    "control_increment": "16/25",
+    "baseline_overhead": "64/5",
+    "total_model_energy": "29491461/400000",
+    "rail_and_storage_energy": "261/400000",
+    "absolute_min_supply_rail_voltage": "249/250",
+    "rail_min": "-1/250",
+    "rail_max": "-1/250",
+    "terminal_energy": "0",
+    "float_energy": 73.7286525,
+    "float_rail_energy": 0.0006525,
+    "float_absolute_min_rail_voltage": 0.996,
+    "float_rail_min": -0.004,
+    "float_rail_max": -0.004,
+    "exact_direct_retained_match": true,
+    "exact_local_substitution_match": true
+  },
+  "changed": {
+    "name": "interleaved_retained",
+    "voltage": "17/20",
+    "work": 64,
+    "logic_dynamic": "130339/3125",
+    "preparation": "32/25",
+    "retained_storage": "32/25",
+    "control_increment": "16/25",
+    "baseline_overhead": "64/5",
+    "total_model_energy": "9233432229/160000000",
+    "rail_and_storage_energy": "75429/160000000",
+    "absolute_min_supply_rail_voltage": "4233/5000",
+    "rail_min": "-17/5000",
+    "rail_max": "-17/5000",
+    "terminal_energy": "0",
+    "float_energy": 57.70895143125,
+    "float_rail_energy": 0.00047143125,
+    "float_absolute_min_rail_voltage": 0.8466,
+    "float_rail_min": -0.0034,
+    "float_rail_max": -0.0034,
+    "exact_direct_retained_match": true,
+    "exact_local_substitution_match": true
+  },
+  "modeled_energy_ratio": "699666158749783616342758004481755917512186960792859681641876815307225302518287042297588087588119912473154844826576602399449291822134368260325908429015235825027096363429/931164358135630756577367513368500560218581335452033293059524409224673120243930224141842916011927885467417006481212968057480061751006796658651280782910746237592990854400",
+  "modeled_energy_reduction_pct": 24.861153389649797,
+  "sha256d": {
+    "distinct_work": 64,
+    "sha256d_outputs_compared": 64,
+    "digest_multiset_match": true,
+    "header_bytes": 80,
+    "nonce_range": [
+      0,
+      63
+    ],
+    "header_prefix_sha256": "52f91042e23eb1a598d25444aea9787f2225abcfe0d3a0cf240cbb9972b86601",
+    "reference_set_commitment": "aaf36e0489046a2156485a629f27e69e3453532939d01e3aef60982667c1f88b"
+  },
+  "robust_parameter_bound": {
+    "ranges": {
+      "f": [
+        "2/25",
+        "3/25"
+      ],
+      "r": [
+        "1/100",
+        "1/25"
+      ],
+      "v": [
+        "83/100",
+        "22/25"
+      ],
+      "extra_overhead_per_baseline_dynamic": [
+        "0",
+        "3/25"
+      ]
+    },
+    "maximum_dynamic_ratio": "279268/390625",
+    "guaranteed_total_saving_per_baseline_dynamic": "64482/390625",
+    "guaranteed_total_saving_pct_of_baseline_dynamic": 16.507392,
+    "basis": "Exact rational monotone interval bound; overhead increment fully charged",
+    "rail_condition": "interleaved rail energy <= reference rail energy throughout voltage interval",
+    "rail_condition_verified": true,
+    "guaranteed_total_saving_pct_of_baseline_complete_energy": 13.755607637710211
+  },
+  "rounding": "Every finite-step state and energy coefficient is a Fraction",
+  "numerical_error_in_discrete_model": "0",
+  "continuous_model_transfer": "Tustin discretization; physical RLC and switching parameters must be calibrated",
+  "source_evidence": [
+    "research/circle010/coherent_field/raw/SOURCE_CLOSED_CERTIFICATE.json",
+    "research/circle010/coherent_field/docs/INDEPENDENT_REVIEW.md",
+    "research/circle011/PHASE_TO_ENERGY_MATHEMATICS.md"
+  ]
+}

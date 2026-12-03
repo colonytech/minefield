@@ -1,0 +1,20 @@
+{
+  "files": {
+    "AGENTS.md": "f088164ce186eab61a0c10f6a81f9b802569e82f69e17c0bfda709fc13761431",
+    "CURRENT.md": "7d63b8a51ddb2e9fbf98f7404563efa0faa47bbac7d5d3ff601a18823e422e86",
+    "LAB_HEAD.json": "2a964b72f53829540587ca819d1dc4346894558a3a34216c4586911a7e3e86c9",
+    "NEXT_HANDOFF.json": "cbb0a99b2d40d759a14c947020205fbc9e7cc890ba247d1236d44393aa1ef705",
+    "PUBLISHING.md": "c56a5b4bdfd5721f364d912e23108f5017a06cfdebed3d979604d85ea86d5309",
+    "README.md": "0106bb16c23ba3a1e3088d44bd3621c2e5ed0acc0f47ca898cd2217ca0664aea"
+  },
+  "git_readback": true,
+  "global_promotion_commit": "505f1c0b1ece7df4e737c5db13761649f656997b",
+  "next": "CIRCLE011-CLOCK-BOUNDARY-002-PHYSICAL-PHASE-AND-CORE-LEDGER-CLOSURE",
+  "nextcloud_readback": true,
+  "observed_utc": "2026-11-06T21:28:04.898351+00:00",
+  "previous_branch_commit": "8a908237b22f92eb532d258e6b7a49219db3516b",
+  "schema": "minefield.circle011.global-promotion.v1",
+  "single_current": "CIRCLE011-PERSISTENT-LEDGER-AND-MULTISOURCE-EPOCHS",
+  "source_branch": "main",
+  "synthesis_commit": "73d89369fc62375084b1babfe5d5086cd795ad39"
+}

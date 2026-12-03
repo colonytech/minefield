@@ -1,0 +1,181 @@
+{
+  "schema": "colony.minefield.e2e-pa-regtest.v1",
+  "timestamp_utc": "2026-12-03T10:50:46.636230+00:00",
+  "all_gates_passed": true,
+  "bitcoind_version": "Bitcoin Core daemon version v31.3.0 bitcoind",
+  "isolated_regtest_rpc_port": 18543,
+  "minefield_node_port": 18550,
+  "protected_services_verification": {
+    "port_18443_listening_before": true,
+    "port_18443_listening_after": true,
+    "port_17650_listening_before": true,
+    "port_17650_listening_after": true,
+    "temp_port_18543_stopped_cleanly": true,
+    "untouched": true
+  },
+  "contributors": [
+    {
+      "world_id": "world-sovereign-dice-a",
+      "witness_policy": "dice-1of1-sovereign",
+      "tier": "sovereign",
+      "p2mr_root_hex": "5df9d92b6a1a1e5a602e25cc469b182ca10955c96149a4613b4bb28d8ef60357",
+      "p2mr_address_mainnet": "bc1zthuaj2m2rg095cpwyhxydxcc9jssj4wfv9y6gcfmfwegmrhkqdtsgv7trh",
+      "p2mr_address_regtest": "bcrt1zthuaj2m2rg095cpwyhxydxcc9jssj4wfv9y6gcfmfwegmrhkqdtsjazzvz",
+      "regtest_p2wsh_address": "bcrt1qplmeuzkf77awl3w09alcecuncgft846wzat5uj6ksxsqc327chjslj0s2a",
+      "tree_depth": 1,
+      "onchain_pubkey_count": 0,
+      "shares_mined": 8
+    },
+    {
+      "world_id": "world-hardware-fido-b",
+      "witness_policy": "fido-1of1-hardware",
+      "tier": "hardware_witness",
+      "p2mr_root_hex": "0b752f65730242408c2e2135d86d960c10b4d1b93fa621e7d34bf541568ef147",
+      "p2mr_address_mainnet": "bc1zpd6j7etnqfpyprpwyy6asmvkpsgtf5de87nzre7nf065z45w79rssru4gs",
+      "p2mr_address_regtest": "bcrt1zpd6j7etnqfpyprpwyy6asmvkpsgtf5de87nzre7nf065z45w79rs2jqu89",
+      "regtest_p2wsh_address": "bcrt1qlqrr4q9yslvmp333dvep3alh2ypmhahenwre22rjx0xlkcwkk72suvh3hs",
+      "tree_depth": 1,
+      "onchain_pubkey_count": 0,
+      "shares_mined": 9
+    },
+    {
+      "world_id": "world-mirror-2of2-c",
+      "witness_policy": "dice+fido-2of2-mirror",
+      "tier": "sovereign_2of2",
+      "p2mr_root_hex": "8d4ad7e4935cfaf513ad1743df59acd99d6cd4b3d59b8fb0370fa3e18cae4883",
+      "p2mr_address_mainnet": "bc1z349d0eyntna02yadzapa7kdvmxwke49n6kdclvphp737rr9wfzps978rq4",
+      "p2mr_address_regtest": "bcrt1z349d0eyntna02yadzapa7kdvmxwke49n6kdclvphp737rr9wfzpsl0m20q",
+      "regtest_p2wsh_address": "bcrt1q4knp05kxv7eqa2l39wkw7dd6mnyhmxrtwspfccufmt89v70xq69qpjw08t",
+      "tree_depth": 1,
+      "onchain_pubkey_count": 0,
+      "shares_mined": 8
+    },
+    {
+      "world_id": "world-convenience-phone-d",
+      "witness_policy": "phone-convenience-small-stops",
+      "tier": "convenience",
+      "p2mr_root_hex": "1f6f0cc2d2ba155967204b8ed903cd9b4d9187c4b0b94fe549bdc8cb6bcfa263",
+      "p2mr_address_mainnet": "bc1zrahseskjhg24jeeqfw8djq7dndxerp7ykzu5le2fhhyvk6705f3sfjkhzc",
+      "p2mr_address_regtest": "bcrt1zrahseskjhg24jeeqfw8djq7dndxerp7ykzu5le2fhhyvk6705f3snr27dd",
+      "regtest_p2wsh_address": "bcrt1qm9qerrjxvl0cq8ca6h8k5gymhz4kl5gq9u2zurawprr290zz2m6sjyvlyl",
+      "tree_depth": 1,
+      "onchain_pubkey_count": 0,
+      "shares_mined": 4
+    }
+  ],
+  "metal_particle_mining": {
+    "engines_spawned": 4,
+    "rounds_executed": 1,
+    "target_zeros": 20,
+    "shares_admitted_total": 29,
+    "httpc_envelope_bytes_uniform": 4096,
+    "engine_runs": [
+      {
+        "round": 1,
+        "device": "Apple M1",
+        "engines": 4,
+        "total_candidates": 33554432,
+        "mh_per_s": 191.1256,
+        "kernel_ms": 175.5623,
+        "resident_mib": 12.0156,
+        "particle_phase_digest": "ecd9bd75bde48d5113d540a8ad8aa6343fdbfde464201e87dfadac87975e8bd4",
+        "raw_hits": 29
+      }
+    ]
+  },
+  "parent_block_commitment": {
+    "height": 103,
+    "block_hash": "294179d118e5615b4bb2804acc96cea60caf3a2f38a6ab71a7ccb6c980a3db8f",
+    "commitment_txid": "4fad5205b3a737355da0ac80875de8a4f81e0b75f2e6d44fbc49d7b8b20db6bb",
+    "c_h_hex": "374a17a6837e469b462e17f7c37e50c594f83be727c5f8bda8dfb2a9c6780402",
+    "op_return_script_hex": "6a244d463031374a17a6837e469b462e17f7c37e50c594f83be727c5f8bda8dfb2a9c6780402",
+    "verified_via_bitcoin_cli": true
+  },
+  "child_block_settlement": {
+    "height": 104,
+    "block_hash": "6e84bf90032dfd89cd7d27cdd7423aef9bb9d54c21fc8a004621603379fc6018",
+    "settlement_txid": "39f6b63fdcec3e169b82e6a006ab045249ff1d67336a3e80749ac70bface22c5",
+    "reward_sats": 5000000000,
+    "total_settled_sats": 5000000000,
+    "exact_conservation": true,
+    "outputs": [
+      {
+        "vout": 0,
+        "world_id": "world-mirror-2of2-c",
+        "scriptPubKey_hex": "0020ada617d2c667b20eabf12bacef35badcc97d986b74029c6389dace5679e6068a",
+        "sats": 1379310345
+      },
+      {
+        "vout": 1,
+        "world_id": "world-sovereign-dice-a",
+        "scriptPubKey_hex": "00200ff79e0ac9f7baefc5cf2f7f8ce393c212b3d74e17574e4b5681a00c455ec5e5",
+        "sats": 1379310345
+      },
+      {
+        "vout": 2,
+        "world_id": "world-convenience-phone-d",
+        "scriptPubKey_hex": "0020d941918e4667df801f1dd5cf6a209bb8ab6fd1002f142e0fae08c6a2bc4256f5",
+        "sats": 689655172
+      },
+      {
+        "vout": 3,
+        "world_id": "world-hardware-fido-b",
+        "scriptPubKey_hex": "0020f8063a80a487d9b0c6316b3218f7f75103bbf6f99b8795287233cdfb61d6b795",
+        "sats": 1551724138
+      }
+    ]
+  },
+  "live_keyless_dice_preimage_spend": {
+    "height": 105,
+    "block_hash": "6b6bfecfc48f3fdd9eea5c86303aedbf53fc29731bd30b19f54a05ec10f4c880",
+    "spend_txid": "b126ba35c5220ca6065c215488c4db507f43642e7a2820ddb701beb91adc4970",
+    "spent_from_txid": "39f6b63fdcec3e169b82e6a006ab045249ff1d67336a3e80749ac70bface22c5",
+    "spent_from_vout": 1,
+    "input_sats": 1379310345,
+    "output_sats": 1379309345,
+    "fee_sats": 1000,
+    "destination_epoch1_p2mr_root_hex": "60740d42d547c2fd4680973c370bc551bfd09023b2a4992c39cffa6d7602beb1",
+    "destination_epoch1_p2wsh_address": "bcrt1qrgh349rhmt0p6jfz3ulm6svr9zc9sdhp084vyp9vxwp0nk452tfsg0kdaa",
+    "dice_rolls_count": 100,
+    "dice_entropy_bits": 258.496,
+    "preimage_bytes_len": 73,
+    "witness_script_asm": "5df9d92b6a1a1e5a602e25cc469b182ca10955c96149a4613b4bb28d8ef60357 OP_DROP OP_SHA256 26910ef887fbf5f4f1c033880b90e41006b88853e51bb50bbc4587b2902c747f OP_EQUAL",
+    "ecdsa_or_schnorr_signatures": 0,
+    "onchain_pubkeys": 0,
+    "confirmed_on_bitcoind_31_3": true
+  },
+  "adversarial_e2e_proofs": {
+    "tested": 5,
+    "rejected": 5,
+    "cases": [
+      {
+        "attack": "epoch_replay",
+        "http_status": 409,
+        "error": "epoch_replay",
+        "rejected": true
+      },
+      {
+        "attack": "overlap",
+        "http_status": 409,
+        "error": "overlap",
+        "rejected": true
+      },
+      {
+        "attack": "wrong_source",
+        "http_status": 400,
+        "error": "wrong_source",
+        "rejected": true
+      },
+      {
+        "attack": "wrong_payout_1_sat",
+        "validator_code": "ERR_WRONG_PAYOUT",
+        "rejected": true
+      },
+      {
+        "attack": "omission_censorship",
+        "validator_code": "ERR_OMISSION_CENSORSHIP",
+        "rejected": true
+      }
+    ]
+  }
+}

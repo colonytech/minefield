@@ -1,0 +1,52 @@
+{
+  "schema": "minefield.circle011.buffer-closure-001.manifest.v1",
+  "experiment": "BUFFER-CLOSURE-001",
+  "date": "2026-11-09",
+  "compute_environment": "ChatGPT internal Linux workspace",
+  "python": "3.12.14",
+  "dependencies": "Python 3 standard library; Inkscape used only for local SVG preview",
+  "source_predecessor": "COMPOSITION-ENERGY-001",
+  "work_items": 64,
+  "work_commitment": "aaf36e0489046a2156485a629f27e69e3453532939d01e3aef60982667c1f88b",
+  "assertions": "PASS for exact RLC source balance, quadratic composition, buffer return, independent chronology, local replacement, optimal pair ordering and voltage bound",
+  "evidence": {
+    "BUFFER_CLOSURE_MODEL.py": {
+      "size": 19604,
+      "sha256": "7bb0f8754b182822f13283e31873851abf5968d667715449a150ebb26d541450"
+    },
+    "PLOT_BUFFER_TRACES.py": {
+      "size": 3989,
+      "sha256": "e142659c5da6cbefb32b12c955ab50ad18e534e19fe1ad60cb85b83731717f0c"
+    },
+    "BUILD_MANIFEST.py": {
+      "size": 1774,
+      "sha256": "b7e1c0c70fb47c7defb8440a8f819c33b26ad71552f46b78c096a6f0a02d3143"
+    },
+    "PUBLISH_TO_SHC_MAC.py": {
+      "size": 17446,
+      "sha256": "39e1719f026c158d1ed0913d22c0e8d6fdb2ddd42694caf1ce7f174676cefcc9"
+    },
+    "BUFFER_CLOSURE_THEOREM.md": {
+      "size": 8972,
+      "sha256": "84434e5a6cb8a948676ee34c5d503c1c4c8f671c052f74a88f7b45efe4afe939"
+    },
+    "README.md": {
+      "size": 955,
+      "sha256": "c06d591d89dd97d4e05e0695350356638e097d656599548a4c0b7690e41096b5"
+    },
+    "BUFFER_CLOSURE_RESULT.json": {
+      "size": 9237,
+      "sha256": "0a6e745e084059f8e4ac79fd33a7a75a9edf30787548b8768a028c2f605fc155"
+    },
+    "SOURCE_POWER_TRACES.json": {
+      "size": 9894,
+      "sha256": "bd03fc9cb55e985a417d1dc1e9c1cd42fe48e129a1620ad0add32c49b9f5e31f"
+    },
+    "BUFFER_TRACE.svg": {
+      "size": 12913,
+      "sha256": "1bd9ec45133cc799328d970389fb0177252d78da671983beac7db300d96bf893"
+    }
+  },
+  "main_source_path": "research/circle011/buffer_closure_001/",
+  "next": "CIRCLE011-CLOCK-BOUNDARY-002-PHYSICAL-PHASE-AND-CORE-LEDGER-CLOSURE"
+}
