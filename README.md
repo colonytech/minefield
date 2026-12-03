@@ -1,3 +1,9 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/mark-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/mark.svg">
+  <img alt="minefield" src="assets/mark.svg" width="112">
+</picture>
+
 # minefield
 
 Shared-state cooperative Bitcoin mining firmware, Universal Dual-Lens Stratum V1/V2 ASIC Junction, `Q64.64` sub-satoshi carry-forward and node microjoule settlement ledger, stateless sub-watt particle full-node verifier, keyless `pricklypair` `WOTS-SHA256` and BIP 360 `P2MR` authority builder (including autonomous agent grants and multi-tier organizational governance), and bidirectional `4,096`-byte `HTTPC02` protocol air-gap for `softspace` networks.
