@@ -156,6 +156,79 @@ def compute_next_block_payouts(w_set: Sequence[Dict[str, Any]], reward_next_sats
     ]
 
 
+
+
+def compute_anti_withholding_weight(achieved_hash_int: int, t_net_int: int) -> int:
+    """Evaluate weight at max(H_i, T_net) so full block solutions earn maximum bounded weight
+    (eliminating block-withholding sabotage while preventing lucky-outlier lottery variance)."""
+    t_eff = max(int(achieved_hash_int), int(t_net_int))
+    return (1 << 256) // (t_eff + 1)
+
+
+def compute_planetary_settlement_rollup(
+    w_set: Sequence[Dict[str, Any]],
+    reward_next_sats: int,
+    p_min_sats: int = 2000,
+    max_direct_outputs: int = 2048,
+) -> Dict[str, Any]:
+    """Scale deterministic next-block payback to millions of concurrent GPUs within Bitcoin's
+    4 MWU block weight limit via bounded direct P2MR outputs + 1 zero-custody P2MR rollup tree."""
+    full_payouts = compute_next_block_payouts(w_set, reward_next_sats)
+    eligible = [p for p in full_payouts if int(p["payout_sats"]) >= p_min_sats]
+    eligible_sorted = sorted(eligible, key=lambda x: (-int(x["payout_sats"]), str(x.get("tie_break_work_id") or x["world_id"])))
+    direct = eligible_sorted[:max_direct_outputs]
+    direct_ids = {p["world_id"] for p in direct}
+    rollup = [p for p in full_payouts if p["world_id"] not in direct_ids and int(p["payout_sats"]) > 0]
+
+    rollup_sats = sum(int(p["payout_sats"]) for p in rollup)
+    direct_sats = sum(int(p["payout_sats"]) for p in direct)
+    assert direct_sats + rollup_sats == int(reward_next_sats), "Exact satoshi conservation violated"
+
+    rollup_root_hex = None
+    rollup_spk_hex = None
+    if rollup_sats > 0:
+        leaves = [
+            sha256d(
+                f"minefield.rollup.v1\x00{p['world_id']}:{p['payout_script_hex']}:{p['payout_sats']}".encode("utf-8")
+            )
+            for p in sorted(rollup, key=lambda x: str(x["world_id"]))
+        ]
+        r_root = _merkle_root_sha256d(leaves)
+        rollup_root_hex = r_root.hex()
+        rollup_spk_hex = "5220" + rollup_root_hex
+
+    total_coinbase_outputs = len(direct) + (1 if rollup_sats > 0 else 0) + 1
+    est_coinbase_vbytes = 60 + total_coinbase_outputs * 43
+    return {
+        "total_contributors": len(full_payouts),
+        "direct_output_count": len(direct),
+        "rollup_contributor_count": len(rollup),
+        "direct_sats": direct_sats,
+        "rollup_sats": rollup_sats,
+        "total_settled_sats": direct_sats + rollup_sats,
+        "rollup_p2mr_root_hex": rollup_root_hex,
+        "rollup_p2mr_spk_hex": rollup_spk_hex,
+        "estimated_coinbase_vbytes": est_coinbase_vbytes,
+        "fits_standard_block_weight": (est_coinbase_vbytes * 4) < 400_000,
+    }
+
+
+def verify_causal_epoch_finality(
+    local_settled_tip_height: int,
+    fork_ancestor_height: int,
+    fork_epochs_witness_quorums: Sequence[Optional[Dict[str, Any]]],
+    k_final: int = 6,
+) -> Tuple[bool, str]:
+    """Reject deep secret shadow-mining reorgs lacking live independent pricklypair witness quorums."""
+    reorg_depth = int(local_settled_tip_height) - int(fork_ancestor_height)
+    for q_rcpt in fork_epochs_witness_quorums:
+        if not q_rcpt or not ppa.WitnessQuorum.verify_admission_receipt(q_rcpt):
+            return False, "ERR_UNWITNESSED_PRIVATE_REORG"
+    if reorg_depth > int(k_final):
+        return False, "ERR_SETTLEMENT_FINALITY_LOCKED"
+    return True, "VALID_WITNESSED_CHAIN"
+
+
 def _leases_overlap(a: Tuple[int, int, int], b: Tuple[int, int, int]) -> bool:
     va, ba, ca = a
     vb, bb, cb = b
@@ -866,6 +939,32 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
         "adversarial_cases": adversarial_cases,
         "payout_vector": payouts,
     }
+    # Extended rigor checks: anti-withholding floor, 10k planetary rollup, & shadow-reorg rejection
+    t_net_demo = target_from_zeros(32)
+    w_share_low = compute_anti_withholding_weight(target_from_zeros(24), t_net_demo)
+    w_block_hit = compute_anti_withholding_weight(target_from_zeros(32), t_net_demo)
+    w_lucky_hit = compute_anti_withholding_weight(target_from_zeros(48), t_net_demo)
+    assert w_block_hit > w_share_low and w_lucky_hit == w_block_hit
+
+    synth_10k = [
+        {
+            "work_id": f"planet-{i:05d}",
+            "world_id": f"world-gpu-{i:05d}",
+            "payout_script_hex": f"5220{hashlib.sha256(f'gpu-{i}'.encode()).hexdigest()}",
+            "work_weight": 1000 + (i % 97) * 500,
+        }
+        for i in range(10_000)
+    ]
+    rollup_10k = compute_planetary_settlement_rollup(synth_10k, 312_500_000, p_min_sats=50_000, max_direct_outputs=2048)
+    assert rollup_10k["total_settled_sats"] == 312_500_000 and rollup_10k["fits_standard_block_weight"]
+
+    ok_shadow, err_shadow = verify_causal_epoch_finality(120, 100, [None] * 21, k_final=6)
+    assert (not ok_shadow) and err_shadow == "ERR_UNWITNESSED_PRIVATE_REORG"
+
+    vector_bundle["anti_withholding_weight_verified"] = True
+    vector_bundle["planetary_10k_rollup"] = rollup_10k
+    vector_bundle["unwitnessed_shadow_reorg_rejected"] = err_shadow
+
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(vector_bundle, f, indent=2)
         f.write("\n")

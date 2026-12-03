@@ -721,9 +721,170 @@ class WitnessQuorum:
             return False
 
 
+
+
+# ---------------------------------------------------------------------------
+# Output-Bound Keyless Winternitz One-Time Hash Signatures (WOTS-SHA256, w=16)
+# Closes mempool preimage front-running with ZERO elliptic-curve keys.
+# ---------------------------------------------------------------------------
+
+WOTS_W = 16
+WOTS_MSG_NIBBLES = 64
+WOTS_CSUM_NIBBLES = 3
+WOTS_LEN = WOTS_MSG_NIBBLES + WOTS_CSUM_NIBBLES  # 67 chains of 32 bytes
+
+
+def _wots_step(val: bytes, chain_idx: int, step_idx: int, pub_seed: bytes) -> bytes:
+    return hashlib.sha256(
+        b"pricklypair.wots.step.v1\x00"
+        + pub_seed
+        + struct.pack(">BB", chain_idx, step_idx)
+        + val
+    ).digest()
+
+
+def _wots_encode_digest(sighash32: bytes) -> List[int]:
+    if len(sighash32) != 32:
+        raise ValueError("sighash32 must be 32 bytes")
+    msg_digits: List[int] = []
+    for b in sighash32:
+        msg_digits.append((b >> 4) & 0x0F)
+        msg_digits.append(b & 0x0F)
+    csum = sum((WOTS_W - 1) - d for d in msg_digits)  # max 64 * 15 = 960 < 16^3 (4096)
+    csum_digits = [
+        (csum >> 8) & 0x0F,
+        (csum >> 4) & 0x0F,
+        csum & 0x0F,
+    ]
+    out = msg_digits + csum_digits
+    assert len(out) == WOTS_LEN
+    return out
+
+
+def compute_keyless_sighash_all(
+    prev_txid_hex: str,
+    prev_vout: int,
+    outputs: Sequence[Tuple[str, int]],
+    world_id: str,
+    epoch: int,
+) -> bytes:
+    """Bind exact spending input, destination outputs (spk + sats), world_id, and epoch."""
+    out_buf = bytearray()
+    for spk_hex, sats in outputs:
+        spk = bytes.fromhex(spk_hex)
+        out_buf.extend(struct.pack("<Q", int(sats)))
+        out_buf.extend(_compact_size(len(spk)))
+        out_buf.extend(spk)
+    sha_outputs = hashlib.sha256(bytes(out_buf)).digest()
+    pre = (
+        b"pricklypair.sighash_all.v1\x00"
+        + bytes.fromhex(prev_txid_hex)[::-1]
+        + struct.pack("<I", int(prev_vout))
+        + sha_outputs
+        + tagged_hash("pricklypair.world", world_id.encode("utf-8"))[:8]
+        + struct.pack(">Q", int(epoch))
+    )
+    return hashlib.sha256(pre).digest()
+
+
+def create_wots_dice_bundle(world_id: str, epoch: int, dice_rolls: str) -> Tuple[Dict[str, Any], List[bytes]]:
+    """Expand one physical dice roll (>=50 base-6 rolls) into 67 SHA-256 chains & 1 P2MR leaf."""
+    cp, base_pre = create_dice_checkpoint(world_id, epoch, dice_rolls)
+    pub_seed = hashlib.sha256(
+        b"pricklypair.wots.pubseed.v1\x00" + world_id.encode("utf-8") + struct.pack(">Q", int(epoch))
+    ).digest()[:16]
+    secret_roots: List[bytes] = []
+    public_ends: List[bytes] = []
+    for k in range(WOTS_LEN):
+        sk_k = hashlib.sha256(b"pricklypair.wots.sk.v1\x00" + base_pre + struct.pack(">B", k)).digest()
+        cur = sk_k
+        for s in range(WOTS_W - 1):
+            cur = _wots_step(cur, k, s, pub_seed)
+        secret_roots.append(sk_k)
+        public_ends.append(cur)
+    h_wots = hashlib.sha256(b"pricklypair.p2mr.wots.v1\x00" + pub_seed + b"".join(public_ends)).hexdigest()
+    bundle = {
+        "kind": "wots_dice_sha256",
+        "world_id": world_id,
+        "epoch": int(epoch),
+        "chains": WOTS_LEN,
+        "winternitz_w": WOTS_W,
+        "entropy_bits": cp["entropy_bits"],
+        "pub_seed_hex": pub_seed.hex(),
+        "h_leaf": h_wots,
+        "witness_bytes": WOTS_LEN * 32,
+        "onchain_pubkey_count": 0,
+    }
+    return bundle, secret_roots
+
+
+def sign_wots_spend(secret_roots: Sequence[bytes], pub_seed_hex: str, sighash32: bytes) -> List[str]:
+    pub_seed = bytes.fromhex(pub_seed_hex)
+    digits = _wots_encode_digest(sighash32)
+    sig_chains: List[str] = []
+    for k, d in enumerate(digits):
+        cur = secret_roots[k]
+        for s in range(d):
+            cur = _wots_step(cur, k, s, pub_seed)
+        sig_chains.append(cur.hex())
+    return sig_chains
+
+
+def verify_wots_spend(
+    sig_chains_hex: Sequence[str],
+    pub_seed_hex: str,
+    expected_h_wots_hex: str,
+    sighash32: bytes,
+) -> Tuple[bool, str]:
+    if len(sig_chains_hex) != WOTS_LEN:
+        return False, "ERR_WOTS_CHAIN_COUNT"
+    pub_seed = bytes.fromhex(pub_seed_hex)
+    digits = _wots_encode_digest(sighash32)
+    recovered_ends: List[bytes] = []
+    for k, d in enumerate(digits):
+        cur = bytes.fromhex(sig_chains_hex[k])
+        if len(cur) != 32:
+            return False, "ERR_WOTS_ELEMENT_SIZE"
+        for s in range(d, WOTS_W - 1):
+            cur = _wots_step(cur, k, s, pub_seed)
+        recovered_ends.append(cur)
+    computed_h = hashlib.sha256(b"pricklypair.p2mr.wots.v1\x00" + pub_seed + b"".join(recovered_ends)).hexdigest()
+    if computed_h != expected_h_wots_hex.lower():
+        return False, "ERR_MEMPOOL_OUTPUT_SNIPE"
+    return True, "VALID_WOTS_OUTPUT_BOUND"
+
 # ---------------------------------------------------------------------------
 # Self-Test for Gate G05
 # ---------------------------------------------------------------------------
+
+
+
+def _verify_wots_mempool_immunity(rolls_100: str, honest_spk_hex: str) -> Dict[str, Any]:
+    wb, sks = create_wots_dice_bundle("world-sovereign-a", 7, rolls_100)
+    sh_honest = compute_keyless_sighash_all("22" * 32, 0, [(honest_spk_hex, 49_999_000)], "world-sovereign-a", 7)
+    sig = sign_wots_spend(sks, wb["pub_seed_hex"], sh_honest)
+    ok_honest, code_honest = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_honest)
+    assert ok_honest and code_honest == "VALID_WOTS_OUTPUT_BOUND"
+
+    # Attacker in public mempool attempts to substitute destination script OR steal 1 satoshi
+    attacker_spk = "0020" + ("ff" * 32)
+    sh_snipe_addr = compute_keyless_sighash_all("22" * 32, 0, [(attacker_spk, 49_999_000)], "world-sovereign-a", 7)
+    ok_snipe1, code_snipe1 = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_snipe_addr)
+    assert not ok_snipe1 and code_snipe1 == "ERR_MEMPOOL_OUTPUT_SNIPE"
+
+    sh_snipe_amt = compute_keyless_sighash_all("22" * 32, 0, [(honest_spk_hex, 49_998_999)], "world-sovereign-a", 7)
+    ok_snipe2, code_snipe2 = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_snipe_amt)
+    assert not ok_snipe2 and code_snipe2 == "ERR_MEMPOOL_OUTPUT_SNIPE"
+
+    return {
+        "passed": True,
+        "chains": wb["chains"],
+        "witness_bytes": wb["witness_bytes"],
+        "onchain_pubkey_count": 0,
+        "honest_spend_valid": ok_honest,
+        "address_substitution_rejected": (not ok_snipe1),
+        "amount_tamper_rejected": (not ok_snipe2),
+    }
 
 
 def run_self_test() -> Dict[str, Any]:
@@ -824,6 +985,7 @@ def run_self_test() -> Dict[str, Any]:
             "snapshot_rollback_rejected": snapshot_rollback_rejected,
         },
         "quorum_receipt_verified": True,
+        "wots_output_bound_mempool_immunity": _verify_wots_mempool_immunity(rolls_100, p2mr_d["regtest_p2wsh_spk_hex"]),
     }
 
 

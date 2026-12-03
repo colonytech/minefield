@@ -1,6 +1,6 @@
 {
   "schema": "colony.minefield.bip-test-vectors.v1",
-  "timestamp_utc": "2026-12-03T10:50:46.634525+00:00",
+  "timestamp_utc": "2026-12-03T12:55:20.601578+00:00",
   "status": "PASS",
   "contributors_count": 17,
   "admitted_shares_count": 33,
@@ -202,5 +202,19 @@
       "tie_work_id": "fc988976d26e7ce3de6c4d092aed08bf39b53404802bb5ed9b603f42b2e39627",
       "payout_sats": 128205128
     }
-  ]
+  ],
+  "anti_withholding_weight_verified": true,
+  "planetary_10k_rollup": {
+    "total_contributors": 10000,
+    "direct_output_count": 1957,
+    "rollup_contributor_count": 8043,
+    "direct_sats": 108944748,
+    "rollup_sats": 203555252,
+    "total_settled_sats": 312500000,
+    "rollup_p2mr_root_hex": "db5e1ebb53530a0c24b4a0db6b789c7aec4897aae8f2681cef945e8bdcf803ac",
+    "rollup_p2mr_spk_hex": "5220db5e1ebb53530a0c24b4a0db6b789c7aec4897aae8f2681cef945e8bdcf803ac",
+    "estimated_coinbase_vbytes": 84297,
+    "fits_standard_block_weight": true
+  },
+  "unwitnessed_shadow_reorg_rejected": "ERR_UNWITNESSED_PRIVATE_REORG"
 }
