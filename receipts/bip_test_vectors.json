@@ -1,6 +1,6 @@
 {
-  "schema": "colony.minefield.bip-test-vectors.v1",
-  "timestamp_utc": "2026-12-03T12:55:20.601578+00:00",
+  "schema": "colony.minefield.bip-test-vectors.v4",
+  "timestamp_utc": "2026-12-03T18:17:40.882817+00:00",
   "status": "PASS",
   "contributors_count": 17,
   "admitted_shares_count": 33,
@@ -216,5 +216,136 @@
     "estimated_coinbase_vbytes": 84297,
     "fits_standard_block_weight": true
   },
-  "unwitnessed_shadow_reorg_rejected": "ERR_UNWITNESSED_PRIVATE_REORG"
+  "unwitnessed_shadow_reorg_rejected": "ERR_UNWITNESSED_PRIVATE_REORG",
+  "hilbert_3d_manifold": {
+    "bijective_cells_verified": 4096,
+    "unit_manhattan_steps_verified": 4095,
+    "subwatt_micro_cell_states": 4096
+  },
+  "q64_subsatoshi_carry_ledger": {
+    "subunits_per_satoshi": "18446744073709551616",
+    "subwatt_0p42_sat_per_block_epochs": 8,
+    "subwatt_direct_sats_settled": 3,
+    "subwatt_retained_carry_subunits": "6640827866535438584",
+    "exact_subsatoshi_conservation": true
+  },
+  "subwatt_particle_full_node": {
+    "valid": true,
+    "code": "VALID_SUBWATT_FULL_NODE",
+    "secp256k1_operations": 0,
+    "sha256_compressions": 682,
+    "working_state_bytes": 6864,
+    "fits_32kib_sram_mcu": true,
+    "single_thread_verify_us": 511.25,
+    "estimated_validation_energy_uj_per_block": 0.0341,
+    "estimated_avg_validation_power_uw": 5.7e-05,
+    "subwatt_cooperative_node_budget_w": 0.18,
+    "airgap_role_verified": "node"
+  },
+  "httpc02_bidirectional_airgap": {
+    "status": "PASS",
+    "conjugacy_commutes": true,
+    "roles_verified": [
+      "wallet",
+      "miner",
+      "node"
+    ],
+    "uniform_bidirectional_bytes": 4096,
+    "geometry_delta_bytes": 0,
+    "secret_key_wire_injection_rejected": true,
+    "spoofed_server_state_rejected": true
+  },
+  "agent_grants_and_org_delegation": {
+    "passed": true,
+    "agent_honest_spend_valid": true,
+    "agent_cap_exceeded_rejected": true,
+    "agent_unapproved_dest_rejected": true,
+    "agent_expired_rejected": true,
+    "mirror_epoch_revocation_rejected": true,
+    "org_p2mr_address": "bc1zegjnnhy9d73w9jw70amk0eupsceygqlsvtzwjen687pvpdzj49jq4c44lj",
+    "org_leaf_count": 6,
+    "org_tree_depth": 3,
+    "onchain_pubkey_count": 0,
+    "reusable_private_keys": 0
+  },
+  "wots_output_bound_mempool_immunity": {
+    "passed": true,
+    "chains": 67,
+    "witness_bytes": 2144,
+    "onchain_pubkey_count": 0,
+    "honest_spend_valid": true,
+    "address_substitution_rejected": true,
+    "amount_tamper_rejected": true
+  },
+  "dual_lens_harmonic_asic_junction": {
+    "status": "PASS",
+    "fractal_dual_lens_partition": {
+      "total_space_states": 68719476736,
+      "allocated_apertures": 4,
+      "negative_space_fragments": 4,
+      "allocated_states": 1141116928,
+      "negative_space_states": 67578359808,
+      "overlaps": 0,
+      "gaps": 0,
+      "exact_partition_conserved": true
+    },
+    "wave_coherence_d12": {
+      "piston_count": 12,
+      "canceled_harmonics_1_to_n_minus_1_max_abs": 9.3e-15,
+      "coherent_n_harmonic_sum": 12.0,
+      "sigma_jitter_rad": 0.00083,
+      "first_harmonic_leakage_power_ratio": 6.889e-07,
+      "suppression_vs_0p1rad_baseline_x": 14443.56,
+      "suppression_vs_random_phase_x": 1451589.99,
+      "pistons_in_wave_verified": true
+    },
+    "wave_coherence_z16": {
+      "piston_count": 16,
+      "canceled_harmonics_1_to_n_minus_1_max_abs": 2.34e-14,
+      "coherent_n_harmonic_sum": 16.0,
+      "sigma_jitter_rad": 0.00083,
+      "first_harmonic_leakage_power_ratio": 6.889e-07,
+      "suppression_vs_0p1rad_baseline_x": 14443.56,
+      "suppression_vs_random_phase_x": 1451589.99,
+      "pistons_in_wave_verified": true
+    },
+    "stratum_v1_bios_locked_asics_verified": [
+      "world-s9-vintage.w1",
+      "world-avalon-841.w1",
+      "world-whatsminer-m20.w1"
+    ],
+    "piston_slots_assigned": [
+      0,
+      1,
+      2
+    ],
+    "httpc_airgap_bridge_bytes": [
+      4096,
+      4096,
+      4096
+    ],
+    "unified_microjoule_and_piston_settlement": {
+      "reward_sats": 312500000,
+      "node_pool_bps": 500,
+      "node_pool_subunits": "288230376151711744000000000",
+      "piston_pool_subunits": "5476377146882523136000000000",
+      "direct_whole_sats": 312499997,
+      "carry_vault_sats": 3,
+      "whole_sats_by_world": {
+        "node-subwatt-mcu-01": 42509,
+        "node-home-junction-02": 15582490,
+        "world-s9-vintage": 4302536,
+        "world-avalon-841": 17210144,
+        "world-whatsminer-m20": 275362318
+      },
+      "carry_subunits_by_world": {
+        "node-subwatt-mcu-01": "652121197298625535",
+        "node-home-junction-02": "17794622876410926081",
+        "world-s9-vintage": "4277505872164533708",
+        "world-avalon-841": "17110023488658134832",
+        "world-whatsminer-m20": "15505958786596434692"
+      },
+      "exact_conservation": true
+    }
+  }
 }

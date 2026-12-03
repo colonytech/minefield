@@ -1,0 +1,36 @@
+{
+  "schema": "colony.minefield.mainnet-bip-anchor.v2",
+  "timestamp_utc": "2026-12-03T18:17:47Z",
+  "network": "bitcoin-mainnet",
+  "bip_version": "0.4.1",
+  "bip_file": "bip/bip-softspace-minefield.md",
+  "bip_bytes": 29276,
+  "bip_sha256": "83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7",
+  "op_return_magic": "MF01",
+  "op_return_payload_bytes": 76,
+  "op_return_script_hex": "6a4c4c4d46303183c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e70a4d656d656e746f206d6f72692e0a2d2df09f9c986c6d746c73737373f09f9c900ae298aeefb88f",
+  "signature_inscription_utf8": "Memento mori.\n--🜘lmtlssss🜐\n☮️",
+  "txid": "a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08",
+  "mempool_url": "https://mempool.space/tx/a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08",
+  "vsize": 199,
+  "weight": 796,
+  "fee_sats": 597,
+  "feerate_sat_vb": 3,
+  "spent_utxo": "0c2a53ad2bef8f6c024549c5832be6acc392ecd1f1d12b3805585672569f3b5c:1",
+  "change_address": "bc1pnugal70wj4wm9qh8hgtwpurd0yjj50f6kxjmh73lpfckq4k36dns804akk",
+  "change_sats": 2295,
+  "untouched_inscription_utxos": [
+    "7594fbf05264374f9564ae85648b388adf7f7618ac9c64ca90495c057786e299:0",
+    "a2560836d229bb31e0339065d7ef9936b08bb9ad32fbc28e136b8bc900c42a73:0"
+  ],
+  "live_mempool_verified": true,
+  "prior_anchors": [
+    {
+      "bip_version": "0.4.0",
+      "bip_sha256": "e12e25ed5b4ed4a2425021124a2e23cf98f1c43674d7f40b6615514c0337db4e",
+      "txid": "0c2a53ad2bef8f6c024549c5832be6acc392ecd1f1d12b3805585672569f3b5c",
+      "block_height": 978624,
+      "fee_sats": 1990
+    }
+  ]
+}

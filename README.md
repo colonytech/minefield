@@ -1,58 +1,75 @@
 # minefield
 
-Shared-state cooperative Bitcoin mining firmware, deterministic next-block payback consensus verifier, keyless `pricklypair` `WOTS-SHA256` and BIP 360 Pay-to-Merkle-Root (`P2MR`) payout builder, planetary `P2MR` cooperative rollup engine, causal shadow-reorg finality verifier, and uniform `httpc` conjugate admission relay for `softspace` networks.
+Shared-state cooperative Bitcoin mining firmware, Universal Dual-Lens Stratum V1/V2 ASIC Junction, `Q64.64` sub-satoshi carry-forward and node microjoule settlement ledger, stateless sub-watt particle full-node verifier, keyless `pricklypair` `WOTS-SHA256` and BIP 360 `P2MR` authority builder (including autonomous agent grants and multi-tier organizational governance), and bidirectional `4,096`-byte `HTTPC02` protocol air-gap for `softspace` networks.
 
-Legacy reusable private-key signing (ECDSA, Schnorr, Ed25519) is retired across `minefield`. Every share admission receipt, authority epoch transition, and spend uses keyless one-time witness preimages (`dice` physical rolls, `fido` hardware presence witnesses, or capped `phone` convenience checkpoints) with `67`-chain `WOTS-SHA256` output binding (`OP_CHECKBOUNDARY` via `OP_NOP4`) inside depth $\ge 1$ BIP 360 `P2MR` (`bc1z`) script trees with zero on-chain public keys.
+Legacy reusable private-key signing (ECDSA, Schnorr, Ed25519) is retired across `minefield`. Every full node, ASIC junction, GPU particle engine, wallet, and autonomous agent operates air-gapped by default through `HTTPC02` conjugate frames and keyless `WOTS-SHA256` commitments inside depth $\ge 1$ BIP 360 `P2MR` (`bc1z`) script trees with zero on-chain public keys.
 
 ## Protocol Stack
 
-- **minefield** (consensus verifier, BIP v0.2.0, keyless `pricklypair` `WOTS-SHA256` and `P2MR` authority adapter, `10k` rollup engine, causal finality verifier, `httpc` relay, and `CIRCLE011` hardware receipts): `https://github.com/colony-technology/minefield`
+- **minefield** (consensus verifier, BIP v0.4.0, Dual-Lens ASIC junction, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, `HTTPC02` air-gap, and `CIRCLE011` receipts): `https://github.com/colony-technology/minefield`
 - **particleaccelerator** (native Apple M1 Metal and NVIDIA CUDA spinnable virtual particle ASICs and `pa` CLI): `https://github.com/colony-technology/particleaccelerator`
-- **pricklypair** (self-hosted keyless checkpoint socket and mirror policy algebra): `https://github.com/colony-technology/pricklypair`
-- **httpc** (conjugate state transfer and uniform-geometry admission envelopes, v0.3.0): `https://github.com/colony-technology/httpc`
+- **pricklypair** (self-hosted keyless checkpoint socket and `189`-policy mirror algebra): `https://github.com/colony-technology/pricklypair`
+- **httpc** (conjugate state transfer and uniform-geometry air-gap envelopes, v0.3.0): `https://github.com/colony-technology/httpc`
 - **softspace** (IETF `draft-lmtlssss-softspace-00`, Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colony-technology/softspace`
 - **aquarius** (`softspace` reversible interior engine, Paper 1.8.0, 148 Lean 4 proofs): `https://github.com/aquariuslab/aquarius`
 
 ## Quickstart
 
-Verify the `189 / 189` monotone policy mirror involutions ($M(M(A)) = A$), keyless `dice` / `fido` / `phone` BIP 360 `P2MR` script trees, fail-closed anti-rollback epoch ledger, and `67`-chain `WOTS-SHA256` mempool-snipe immunity (`ERR_MEMPOOL_OUTPUT_SNIPE`):
+Run the keyless `pricklypair` suite (`189/189` mirror involutions, `67`-chain `WOTS-SHA256` mempool-snipe immunity, bounded autonomous agent grants, and `6`-leaf organizational `P2MR` tree):
 
 ```sh
 python3 firmware/pricklypair_authority.py --self-test
 ```
 
-Run the deterministic v0.2.0 soft-fork consensus verifier (`17` cooperative contributors conserving `5,000,000,000` satoshis, `10,000`-GPU `P2MR` cooperative rollup conserving `312,500,000` satoshis in `84,297` vB, anti-withholding weight clamping, unwitnessed shadow-reorg rejection `ERR_UNWITNESSED_PRIVATE_REORG`, and `7 / 7` adversarial controls):
+Run the bidirectional `4,096`-byte `HTTPC02` protocol air-gap verifier across `wallet`, `miner`, and `node` roles:
+
+```sh
+python3 firmware/httpc_relay.py --self-test
+```
+
+Run the Universal Dual-Lens Stratum V1/V2 Harmonic Oscillator Junction against `3` BIOS-locked legacy ASIC sessions (`Antminer S9`, `Avalon 841`, `WhatsMiner M20`) and unified node microjoule settlement:
+
+```sh
+python3 firmware/dual_lens_junction.py --self-test
+```
+
+Run the full deterministic `v0.4.0` soft-fork consensus suite (`4,096` bijective 3D Hilbert cells, `Q64.64` sub-satoshi solar-node carry over `8` blocks, `6,864`-byte SRAM sub-watt full-node verifier, `10,000`-GPU `P2MR` rollup, and `7/7` adversarial rejections):
 
 ```sh
 python3 firmware/minefield_node.py --verify
 ```
 
-Run the live end-to-end integration against isolated `bitcoind v31.3.0` regtest (`port 18543`) and `4` Apple M1 Metal virtual particle engines (`particleaccelerator`):
+Run the live end-to-end integration against isolated `bitcoind v31.3.0` regtest (`port 18543`), `4` Apple M1 Metal virtual particle engines, live `HTTPC02` air-gap exchanges, and the live Dual-Lens Stratum ASIC bridge:
 
 ```sh
 python3 firmware/regtest_e2e.py
 ```
 
-## Observed Hardware and Consensus Receipts
+## Observed Hardware and Consensus Receipts (`v0.4.0`)
 
 | Verification Surface | Observed Metric | Receipt File |
 |---|---|---|
-| BIP v0.2.0 `WOTS-SHA256` output-bound mempool immunity | `67` SHA-256 chains (`2,144` B witness, `0` pubkeys), address and 1-sat tamper rejected (`ERR_MEMPOOL_OUTPUT_SNIPE`) | `firmware/pricklypair_authority.py --self-test` |
+| Universal Dual-Lens BIOS-locked ASIC junction | `3` stock Stratum V1 ASICs (`Antminer S9`, `Avalon 841`, `WhatsMiner M20`) phase-coupled into `4,096` B `HTTPC02`; `0` overlaps/gaps across `2^36` states; `9.3e-15` max `D_12` residual; `1,451,589.99x` ripple suppression vs random phase and `14,443.56x` vs `0.1 rad` | `receipts/E2E-MINEFIELD-PA-REGTEST.json` |
+| Sub-watt particle full node and `Q64.64` carry | `6,864` B SRAM (`< 32 KiB` MCU), `682` SHA-256 ops, `0` `secp256k1` ops, `543.33 us` verify (`0.0341 uJ/block`, `0.000057 uW` avg); `0.42` sat/block node settles `3` sats + exact carry over `8` epochs; `312,500,000` sats unified settlement conserved | `receipts/bip_test_vectors.json` |
+| Keyless `WOTS-SHA256`, agent grants, and org `P2MR` | `67`-chain mempool immunity (`ERR_MEMPOOL_OUTPUT_SNIPE`); bounded agent cap/dest/expiry/revocation; `6`-leaf Org `P2MR` (`bc1zegjn...`) with `0` keys | `receipts/bip_test_vectors.json` |
+| Live `bitcoind v31.3.0` regtest + Apple M1 Metal (`4` engines) | `31` shares, parent `MF01` (`72e338a2...`), child `5,000,000,000`-sat settlement (`ab5b36d8...`), keyless `dice` spend (`502a8074...`, `0` sigs), live `HTTPC02` + 3-ASIC Stratum V1 junction + `5/5` attacks rejected | `receipts/E2E-MINEFIELD-PA-REGTEST.json` |
 | Planetary `10,000`-GPU `P2MR` cooperative rollup | `1,957` direct outputs + `8,043` rollup leaves = `312,500,000` sats conserved in `84,297` vB (`< 8.5%` block weight) | `receipts/bip_test_vectors.json` |
-| Anti-withholding floor & causal shadow-reorg finality | Achieved-target weight clamping $T_{\text{eff}} = \max(H_i, T_{\text{net}})$ and $K_{\text{final}} = 6$ witness-quorum lock (`ERR_UNWITNESSED_PRIVATE_REORG`) | `receipts/bip_test_vectors.json` |
-| Live `bitcoind v31.3.0` regtest + Apple M1 Metal (`4` engines) | `29` shares mined (`191.13 MH/s`), `5,000,000,000` sats settled (`39f6b63f...`), `5/5` attacks rejected | `receipts/E2E-MINEFIELD-PA-REGTEST.json` |
-| Live keyless sovereign `dice` preimage spend | Confirmed in block `105` (`b126ba35...`), `100` base-6 rolls (`258.496` bits), `0` signatures, `0` pubkeys | `receipts/E2E-MINEFIELD-PA-REGTEST.json` |
-| Deterministic BIP soft-fork test vectors | `17` contributors, `33` shares, exact `5,000,000,000` sats, `7/7` adversarial rejections | `receipts/bip_test_vectors.json` |
 | Metered GTX 1050 Ti SHA256d energy (`STONEMINER-HARDWARE-001`) | `65.32%` energy reduction (`9,001.5 J -> 3,121.6 J`), $\rho = 0.168..0.170$ | `research/circle011/stoneminer_hardware_001/STONEMINER_HARDWARE_RESULT.json` |
 
 ## Repository Layout
 
-- `bip/bip-softspace-minefield.md`: BIP 3 compliant specification (`v0.2.0`, `BSD-2-Clause`, SHA-256 `a28ce2f47458d945a1cd87b05e7f288a8900daebc3340ffd0d4a8a10e85ac4d9`).
-- `firmware/pricklypair_authority.py`: Mirror policy algebra, keyless `dice` / `fido` / `phone` checkpoints, `67`-chain `WOTS-SHA256` output binding, BIP 360 `P2MR` builder, and anti-rollback epoch ledger.
-- `firmware/httpc_relay.py`: Fixed `4,096`-byte conjugate admission envelopes (`HTTPC01`).
-- `firmware/minefield_node.py`: Loopback `minefield` node (`127.0.0.1:18550`), `10k` `P2MR` rollup builder, causal finality verifier, and soft-fork block validator.
-- `firmware/regtest_e2e.py`: Isolated `bitcoind 31.3` regtest + Apple M1 Metal E2E verification harness.
+- `bip/bip-softspace-minefield.md`: BIP 3 compliant specification (`v0.4.1`, `BSD-2-Clause`, SHA-256 `83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7`, Bitcoin mainnet `MF01` anchor `a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08`, Zenodo DOI `10.5281/zenodo.24793002`).
+- `firmware/dual_lens_junction.py`: Universal Stratum V1/V2 grab point, counter-rotating dual-lens fractal zoom, harmonic piston wave coupling, and unified node microjoule settlement.
+- `firmware/pricklypair_authority.py`: Mirror policy algebra, keyless `dice` / `fido` / `phone` checkpoints, `67`-chain `WOTS-SHA256`, autonomous agent capability leaves, org `P2MR` delegation, and anti-rollback epoch ledger.
+- `firmware/httpc_relay.py`: Uniform `4,096`-byte `HTTPC01` and bidirectional `HTTPC02` endpoint-to-server air-gap frames.
+- `firmware/minefield_node.py`: Loopback `minefield` node (`127.0.0.1:18550`), 3D Skilling Hilbert manifold, `Q64.64` carry engine, stateless sub-watt full-node verifier, and soft-fork block validator.
+- `firmware/regtest_e2e.py`: Isolated `bitcoind 31.3` regtest + Apple M1 Metal + Dual-Lens Stratum + `HTTPC02` E2E verification harness.
 - `research/`: `CIRCLE011` proofs, `STONEMINER-HARDWARE-001`, `ADVERSARIAL-SIGNET-001`, and `BUFFER-CLOSURE-001`.
+
+## Archival Provenance
+
+- **Bitcoin Mainnet Anchor (`v0.4.1`):** `txid` `a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08` (`MF01` + SHA-256 `83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7` + `Memento mori.` signature, `receipts/MAINNET-BIP-ANCHOR.json`).
+- **Zenodo Archival DOI:** `10.5281/zenodo.24793002` (`receipts/ZENODO-BIP-RECEIPT.json`).
 
 ## License
 

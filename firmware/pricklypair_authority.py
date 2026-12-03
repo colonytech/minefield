@@ -887,6 +887,344 @@ def _verify_wots_mempool_immunity(rolls_100: str, honest_spk_hex: str) -> Dict[s
     }
 
 
+# ---------------------------------------------------------------------------
+# Keyless Autonomous Agent Capability Grants & Organizational Delegation
+# ---------------------------------------------------------------------------
+
+
+def _dest_whitelist_merkle_root(allowed_spks_hex: Sequence[str]) -> Tuple[str, Dict[str, List[Tuple[str, str]]]]:
+    """Build deterministic Merkle whitelist of approved destination P2MR scriptPubKeys."""
+    if not allowed_spks_hex:
+        raise ValueError("allowed_spks_hex must contain at least one destination scriptPubKey")
+    norm = sorted({s.lower() for s in allowed_spks_hex})
+    leaves = [hashlib.sha256(b"pricklypair.dest.leaf.v1\x00" + bytes.fromhex(s)).digest() for s in norm]
+
+    # Build binary Merkle tree with inclusion proofs
+    layers: List[List[bytes]] = [leaves]
+    cur = leaves
+    while len(cur) > 1:
+        nxt: List[bytes] = []
+        for i in range(0, len(cur), 2):
+            left = cur[i]
+            right = cur[i + 1] if i + 1 < len(cur) else cur[i]
+            nxt.append(hashlib.sha256(b"pricklypair.dest.node.v1\x00" + left + right).digest())
+        layers.append(nxt)
+        cur = nxt
+
+    root_hex = cur[0].hex()
+    proofs: Dict[str, List[Tuple[str, str]]] = {}
+    for idx, spk in enumerate(norm):
+        pos = idx
+        steps: List[Tuple[str, str]] = []
+        for lvl in layers[:-1]:
+            if pos % 2 == 0:
+                sib = lvl[pos + 1] if pos + 1 < len(lvl) else lvl[pos]
+                steps.append(("R", sib.hex()))
+            else:
+                sib = lvl[pos - 1]
+                steps.append(("L", sib.hex()))
+            pos //= 2
+        proofs[spk] = steps
+    return root_hex, proofs
+
+
+def verify_dest_whitelist_proof(spk_hex: str, proof: Sequence[Tuple[str, str]], expected_root_hex: str) -> bool:
+    cur = hashlib.sha256(b"pricklypair.dest.leaf.v1\x00" + bytes.fromhex(spk_hex.lower())).digest()
+    for side, sib_hex in proof:
+        sib = bytes.fromhex(sib_hex)
+        if side == "R":
+            cur = hashlib.sha256(b"pricklypair.dest.node.v1\x00" + cur + sib).digest()
+        elif side == "L":
+            cur = hashlib.sha256(b"pricklypair.dest.node.v1\x00" + sib + cur).digest()
+        else:
+            return False
+    return cur.hex() == expected_root_hex.lower()
+
+
+def create_agent_grant_leaf(
+    world_id: str,
+    grant_id: str,
+    epoch: int,
+    max_sats_per_spend: int,
+    allowed_dest_spks_hex: Sequence[str],
+    expiry_block_height: int,
+    dice_or_fido_entropy: str,
+) -> Tuple[Dict[str, Any], List[bytes]]:
+    """Compile a keyless, bounded autonomous agent capability leaf into a BIP 360 P2MR script tree.
+
+    Air-gapped by default: zero reusable private keys exist on the agent host. The leaf commits
+    explicit satoshi ceiling, destination P2MR Merkle whitelist, expiry height, epoch, and a
+    one-time 67-chain WOTS-SHA256 output-binding root. Advancing the world epoch via the human/org
+    M(A) mirror cutset revokes unspent agent grants immediately without contacting the agent host.
+    """
+    if max_sats_per_spend <= 0:
+        raise ValueError("max_sats_per_spend must be positive")
+    dest_root_hex, dest_proofs = _dest_whitelist_merkle_root(allowed_dest_spks_hex)
+    wots_bundle, secret_roots = create_wots_dice_bundle(f"{world_id}:agent:{grant_id}", epoch, dice_or_fido_entropy)
+
+    policy_descriptor = (
+        b"pricklypair.p2mr.agent_grant.v1\x00"
+        + world_id.encode("utf-8")
+        + b"\x00"
+        + grant_id.encode("utf-8")
+        + struct.pack(">QQQ", int(epoch), int(max_sats_per_spend), int(expiry_block_height))
+        + bytes.fromhex(dest_root_hex)
+        + bytes.fromhex(wots_bundle["h_leaf"])
+    )
+    h_agent_leaf = hashlib.sha256(policy_descriptor).hexdigest()
+    grant_doc = {
+        "kind": "agent_grant",
+        "tier": "autonomous_bounded",
+        "world_id": world_id,
+        "grant_id": grant_id,
+        "epoch": int(epoch),
+        "max_sats_per_spend": int(max_sats_per_spend),
+        "expiry_block_height": int(expiry_block_height),
+        "allowed_dest_merkle_root": dest_root_hex,
+        "allowed_dest_proofs": dest_proofs,
+        "wots_pub_seed_hex": wots_bundle["pub_seed_hex"],
+        "wots_h_leaf": wots_bundle["h_leaf"],
+        "h_leaf": h_agent_leaf,
+        "onchain_pubkey_count": 0,
+        "reusable_private_keys": 0,
+    }
+    return grant_doc, secret_roots
+
+
+def verify_agent_grant_spend(
+    grant_doc: Dict[str, Any],
+    sig_chains_hex: Sequence[str],
+    prev_txid_hex: str,
+    prev_vout: int,
+    spend_outputs: Sequence[Tuple[str, int]],
+    change_spk_hex: Optional[str],
+    current_block_height: int,
+    active_world_epoch: int,
+) -> Tuple[bool, str]:
+    """Consensus-equivalent OP_CHECKBOUNDARY verifier for keyless autonomous agent grants."""
+    if int(grant_doc["epoch"]) != int(active_world_epoch):
+        return False, "ERR_EPOCH_ROLLBACK"
+    if int(current_block_height) > int(grant_doc["expiry_block_height"]):
+        return False, "ERR_AGENT_GRANT_EXPIRED"
+
+    external_total = 0
+    for spk_hex, sats in spend_outputs:
+        sats_i = int(sats)
+        if sats_i < 0:
+            return False, "ERR_NEGATIVE_AMOUNT"
+        if change_spk_hex and spk_hex.lower() == change_spk_hex.lower():
+            continue
+        external_total += sats_i
+        proof = grant_doc["allowed_dest_proofs"].get(spk_hex.lower())
+        if proof is None or not verify_dest_whitelist_proof(spk_hex, proof, grant_doc["allowed_dest_merkle_root"]):
+            return False, "ERR_AGENT_DEST_FORBIDDEN"
+
+    if external_total > int(grant_doc["max_sats_per_spend"]):
+        return False, "ERR_AGENT_CAP_EXCEEDED"
+
+    # Recompute leaf commitment integrity
+    policy_descriptor = (
+        b"pricklypair.p2mr.agent_grant.v1\x00"
+        + str(grant_doc["world_id"]).encode("utf-8")
+        + b"\x00"
+        + str(grant_doc["grant_id"]).encode("utf-8")
+        + struct.pack(
+            ">QQQ",
+            int(grant_doc["epoch"]),
+            int(grant_doc["max_sats_per_spend"]),
+            int(grant_doc["expiry_block_height"]),
+        )
+        + bytes.fromhex(grant_doc["allowed_dest_merkle_root"])
+        + bytes.fromhex(grant_doc["wots_h_leaf"])
+    )
+    if hashlib.sha256(policy_descriptor).hexdigest() != str(grant_doc["h_leaf"]).lower():
+        return False, "ERR_AGENT_LEAF_TAMPER"
+
+    agent_world_scope = f"{grant_doc['world_id']}:agent:{grant_doc['grant_id']}"
+    sighash32 = compute_keyless_sighash_all(
+        prev_txid_hex,
+        prev_vout,
+        spend_outputs,
+        agent_world_scope,
+        int(grant_doc["epoch"]),
+    )
+    ok_wots, code_wots = verify_wots_spend(
+        sig_chains_hex,
+        grant_doc["wots_pub_seed_hex"],
+        grant_doc["wots_h_leaf"],
+        sighash32,
+    )
+    if not ok_wots:
+        return False, code_wots
+    return True, "VALID_AGENT_BOUNDED_SPEND"
+
+
+def compile_org_delegation_p2mr(
+    org_world_id: str,
+    epoch: int,
+    board_checkpoints: Sequence[Dict[str, Any]],
+    treasury_checkpoints: Sequence[Dict[str, Any]],
+    treasury_cap_sats: int,
+    agent_grants: Sequence[Dict[str, Any]],
+    disaster_recovery_checkpoints: Sequence[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Compile a multi-tier organizational governance & agent delegation hierarchy into one
+    32-byte BIP 360 P2MR (bc1z) script-tree output with zero elliptic-curve keys or xpubs."""
+    if len(board_checkpoints) < 2:
+        raise ValueError("Board quorum requires at least 2 independent checkpoints")
+    if not treasury_checkpoints or not disaster_recovery_checkpoints:
+        raise ValueError("Treasury and disaster recovery branches must be non-empty")
+
+    role_leaves: List[bytes] = []
+    role_manifest: List[Dict[str, Any]] = []
+
+    def _hl(cp_obj: Dict[str, Any]) -> str:
+        return str(cp_obj.get("h_leaf_hex") or cp_obj["h_leaf"])
+
+    # 1. Board 2-of-N sovereign branches (uncapped)
+    for i in range(len(board_checkpoints)):
+        for j in range(i + 1, len(board_checkpoints)):
+            pair_h = sorted([_hl(board_checkpoints[i]), _hl(board_checkpoints[j])])
+            scr = build_combined_hashlock_script(pair_h, prefix_commit=b"org.board.2ofN")
+            lh = _tapleaf_hash(scr)
+            role_leaves.append(lh)
+            role_manifest.append({"role": f"board_{i}_{j}", "cap_sats": None, "tapleaf_hex": lh.hex()})
+
+    # 2. Treasury operations branch (capped)
+    tr_prefix = b"org.treasury.cap:" + struct.pack(">Q", int(treasury_cap_sats))
+    tr_scr = build_combined_hashlock_script([_hl(c) for c in treasury_checkpoints], prefix_commit=tr_prefix)
+    tr_lh = _tapleaf_hash(tr_scr)
+    role_leaves.append(tr_lh)
+    role_manifest.append({"role": "treasury_ops", "cap_sats": int(treasury_cap_sats), "tapleaf_hex": tr_lh.hex()})
+
+    # 3. Scoped autonomous agent capability leaves
+    for ag in agent_grants:
+        ag_scr = build_combined_hashlock_script([_hl(ag)], prefix_commit=b"org.agent.grant")
+        ag_lh = _tapleaf_hash(ag_scr)
+        role_leaves.append(ag_lh)
+        role_manifest.append(
+            {
+                "role": f"agent:{ag['grant_id']}",
+                "cap_sats": int(ag["max_sats_per_spend"]),
+                "expiry_height": int(ag["expiry_block_height"]),
+                "tapleaf_hex": ag_lh.hex(),
+            }
+        )
+
+    # 4. Mirror M(A) cold disaster recovery vault branch
+    rec_scr = build_combined_hashlock_script(
+        [_hl(c) for c in disaster_recovery_checkpoints],
+        prefix_commit=b"org.mirror.recovery",
+    )
+    rec_lh = _tapleaf_hash(rec_scr)
+    role_leaves.append(rec_lh)
+    role_manifest.append({"role": "mirror_disaster_recovery", "cap_sats": None, "tapleaf_hex": rec_lh.hex()})
+
+    p2mr_root, depth = _merkleize_leaves(role_leaves)
+    p2mr_root_hex = p2mr_root.hex()
+    return {
+        "org_world_id": org_world_id,
+        "epoch": int(epoch),
+        "p2mr_root_hex": p2mr_root_hex,
+        "p2mr_spk_hex": "5220" + p2mr_root_hex,
+        "p2mr_address_mainnet": encode_segwit_address("bc", 2, p2mr_root),
+        "p2mr_address_regtest": encode_segwit_address("bcrt", 2, p2mr_root),
+        "tree_depth": depth,
+        "leaf_count": len(role_leaves),
+        "roles": role_manifest,
+        "onchain_pubkey_count": 0,
+        "reusable_private_keys": 0,
+        "interactive_key_ceremonies": 0,
+    }
+
+
+def _verify_agent_and_org_delegation(rolls_100: str, approved_spk_hex: str, change_spk_hex: str) -> Dict[str, Any]:
+    grant_doc, ag_sks = create_agent_grant_leaf(
+        world_id="org-colony-treasury",
+        grant_id="node-autopay-01",
+        epoch=3,
+        max_sats_per_spend=500_000,
+        allowed_dest_spks_hex=[approved_spk_hex],
+        expiry_block_height=900_000,
+        dice_or_fido_entropy=rolls_100,
+    )
+    agent_scope = "org-colony-treasury:agent:node-autopay-01"
+    honest_outputs = [(approved_spk_hex, 350_000), (change_spk_hex, 4_649_000)]
+    sh_ok = compute_keyless_sighash_all("33" * 32, 1, honest_outputs, agent_scope, 3)
+    ag_sig = sign_wots_spend(ag_sks, grant_doc["wots_pub_seed_hex"], sh_ok)
+
+    # 1. Valid bounded agent spend passes
+    ok_valid, code_valid = verify_agent_grant_spend(
+        grant_doc, ag_sig, "33" * 32, 1, honest_outputs, change_spk_hex, 895_000, active_world_epoch=3
+    )
+    assert ok_valid and code_valid == "VALID_AGENT_BOUNDED_SPEND"
+
+    # 2. Agent exceeding satoshi cap by 1 sat fails closed
+    over_outputs = [(approved_spk_hex, 500_001), (change_spk_hex, 4_498_999)]
+    sh_over = compute_keyless_sighash_all("33" * 32, 1, over_outputs, agent_scope, 3)
+    sig_over = sign_wots_spend(ag_sks, grant_doc["wots_pub_seed_hex"], sh_over)
+    ok_cap, code_cap = verify_agent_grant_spend(
+        grant_doc, sig_over, "33" * 32, 1, over_outputs, change_spk_hex, 895_000, active_world_epoch=3
+    )
+    assert (not ok_cap) and code_cap == "ERR_AGENT_CAP_EXCEEDED"
+
+    # 3. Agent sending to unapproved destination script fails closed
+    rogue_spk = "5220" + ("ee" * 32)
+    rogue_outputs = [(rogue_spk, 100_000), (change_spk_hex, 4_899_000)]
+    sh_rogue = compute_keyless_sighash_all("33" * 32, 1, rogue_outputs, agent_scope, 3)
+    sig_rogue = sign_wots_spend(ag_sks, grant_doc["wots_pub_seed_hex"], sh_rogue)
+    ok_dest, code_dest = verify_agent_grant_spend(
+        grant_doc, sig_rogue, "33" * 32, 1, rogue_outputs, change_spk_hex, 895_000, active_world_epoch=3
+    )
+    assert (not ok_dest) and code_dest == "ERR_AGENT_DEST_FORBIDDEN"
+
+    # 4. Agent spending past expiry height fails closed
+    ok_exp, code_exp = verify_agent_grant_spend(
+        grant_doc, ag_sig, "33" * 32, 1, honest_outputs, change_spk_hex, 900_001, active_world_epoch=3
+    )
+    assert (not ok_exp) and code_exp == "ERR_AGENT_GRANT_EXPIRED"
+
+    # 5. Human/Org M(A) recovery advances world epoch (3 -> 4), revoking unspent agent grant instantly
+    ok_rev, code_rev = verify_agent_grant_spend(
+        grant_doc, ag_sig, "33" * 32, 1, honest_outputs, change_spk_hex, 895_000, active_world_epoch=4
+    )
+    assert (not ok_rev) and code_rev == "ERR_EPOCH_ROLLBACK"
+
+    # 6. Multi-tier organizational P2MR compilation (Board 2-of-3 + Treasury + Agent + M(A) Recovery)
+    b1, _ = create_dice_checkpoint("org-colony-treasury", 3, "123456" * 17)
+    b2, _ = create_fido_checkpoint("org-colony-treasury", 3, "aa" * 16, "0102", "0304")
+    b3, _ = create_fido_checkpoint("org-colony-treasury", 3, "bb" * 16, "0506", "0708")
+    tr1, _ = create_fido_checkpoint("org-colony-treasury", 3, "cc" * 16, "090a", "0b0c")
+    tr2, _ = create_fido_checkpoint("org-colony-treasury", 3, "dd" * 16, "0d0e", "0f10")
+    rec1, _ = create_dice_checkpoint("org-colony-treasury", 3, "654321" * 17)
+    rec2, _ = create_dice_checkpoint("org-colony-treasury", 3, "112233" * 17)
+    org_bundle = compile_org_delegation_p2mr(
+        org_world_id="org-colony-treasury",
+        epoch=3,
+        board_checkpoints=[b1, b2, b3],
+        treasury_checkpoints=[tr1, tr2],
+        treasury_cap_sats=50_000_000,
+        agent_grants=[grant_doc],
+        disaster_recovery_checkpoints=[rec1, rec2],
+    )
+    assert org_bundle["onchain_pubkey_count"] == 0 and org_bundle["reusable_private_keys"] == 0
+    assert org_bundle["p2mr_address_mainnet"].startswith("bc1z") and org_bundle["leaf_count"] == 6
+
+    return {
+        "passed": True,
+        "agent_honest_spend_valid": ok_valid,
+        "agent_cap_exceeded_rejected": (not ok_cap),
+        "agent_unapproved_dest_rejected": (not ok_dest),
+        "agent_expired_rejected": (not ok_exp),
+        "mirror_epoch_revocation_rejected": (not ok_rev),
+        "org_p2mr_address": org_bundle["p2mr_address_mainnet"],
+        "org_leaf_count": org_bundle["leaf_count"],
+        "org_tree_depth": org_bundle["tree_depth"],
+        "onchain_pubkey_count": 0,
+        "reusable_private_keys": 0,
+    }
+
+
 def run_self_test() -> Dict[str, Any]:
     # 1. 189 / 189 mirror involution checks M(M(A)) == A
     mirror_res = verify_189_mirror_involutions()
@@ -986,6 +1324,9 @@ def run_self_test() -> Dict[str, Any]:
         },
         "quorum_receipt_verified": True,
         "wots_output_bound_mempool_immunity": _verify_wots_mempool_immunity(rolls_100, p2mr_d["regtest_p2wsh_spk_hex"]),
+        "agent_grants_and_org_delegation": _verify_agent_and_org_delegation(
+            rolls_100, "5220" + p2mr_d["p2mr_root_hex"], "5220" + p2mr_a["p2mr_root_hex"]
+        ),
     }
 
 

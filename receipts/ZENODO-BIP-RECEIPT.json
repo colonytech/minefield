@@ -1,0 +1,20 @@
+{
+  "schema": "colony.minefield.zenodo-bip-receipt.v1",
+  "timestamp_utc": "2026-12-03T18:18:44Z",
+  "record_id": 24793002,
+  "doi": "10.5281/zenodo.24793002",
+  "conceptdoi": "10.5281/zenodo.24793001",
+  "doi_url": "https://doi.org/10.5281/zenodo.24793002",
+  "record_url": "https://zenodo.org/record/24793002",
+  "bip_version": "0.4.1",
+  "bip_sha256": "83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7",
+  "mainnet_txid": "a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08",
+  "public_readback_verified": true,
+  "files": {
+    "bip_test_vectors.json": "md5:61b6fc9d3e36b81a045fc58cbd91c581",
+    "bip-softspace-minefield.pdf": "md5:5725b1a76ea8f3ba0aa130f0c7dc96ad",
+    "bip-softspace-minefield.md": "md5:df5e7503c0da71eb5168b907ad2f8f38",
+    "E2E-MINEFIELD-PA-REGTEST.json": "md5:ca1f9c3c21a011aeb01e3503816241f5",
+    "MAINNET-BIP-ANCHOR.json": "md5:49f5e4d23be70fd678b6d889b2bfac08"
+  }
+}

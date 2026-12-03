@@ -27,6 +27,7 @@ REPO_ROOT = os.path.dirname(FIRMWARE_DIR)
 if FIRMWARE_DIR not in sys.path:
     sys.path.insert(0, FIRMWARE_DIR)
 
+import dual_lens_junction  # noqa: E402
 import httpc_relay  # noqa: E402
 import minefield_node  # noqa: E402
 import pricklypair_authority as ppa  # noqa: E402
@@ -532,6 +533,42 @@ def main() -> int:
         assert not atk5_ok and atk5_err == "ERR_OMISSION_CENSORSHIP"
         adversarial_e2e.append({"attack": "omission_censorship", "validator_code": atk5_err, "rejected": True})
 
+        # v0.3.0 Live E2E Checks against running minefield_node (port 18550):
+        # (1) Live bidirectional 4,096-byte HTTPC02 protocol air-gap across wallet, miner, and node roles
+        airgap_live_checks = {}
+        for role_name, op_name, eff_payload in [
+            ("wallet", "prepare_p2mr_spend", {"dest_p2mr": p2mr_a_next["p2mr_address_regtest"], "sats": spend_out_sats}),
+            ("miner", "submit_hilbert_state", {"hilbert_ordinal": 7, "achieved_zeros": 20}),
+            ("node", "verify_epoch_pulse", {"height": 104, "c_h": c_h_hex}),
+        ]:
+            ag_code, ag_resp, req_b, resp_b = httpc_relay.relay_airgap_exchange(
+                node_url,
+                role=role_name,
+                world_id="world-sovereign-a",
+                state_root=c_h_hex,
+                operation=op_name,
+                effect_body=eff_payload,
+            )
+            assert ag_code == 200 and req_b == 4096 and resp_b == 4096 and ag_resp["effect"]["accepted"] is True
+            airgap_live_checks[role_name] = {
+                "http_status": ag_code,
+                "req_bytes": req_b,
+                "resp_bytes": resp_b,
+                "next_state_root": ag_resp["next_state_root"],
+            }
+
+        # (2) Live 3D Hilbert sub-watt micro-cell lease allocation (4,096 states on version_idx=1)
+        hl_code, hl_lease = http_json(
+            "POST",
+            f"{node_url}/v1/lease",
+            body=json.dumps({"world_id": "subwatt-mcu-node-01", "hilbert_ordinal": 256, "sub_shift": 12, "sub_index": 3}).encode("utf-8"),
+        )
+        assert hl_code == 200 and hl_lease["count"] == 4096
+
+        # (3) Live Dual-Lens Harmonic Stratum V1 Grab Point driving 3 BIOS-locked ASICs -> HTTPC02 air-gap -> minefield_node
+        live_dual_lens_junction = dual_lens_junction.run_self_test(node_base_url=node_url)
+        assert live_dual_lens_junction["status"] == "PASS"
+
     finally:
         # 9. Stop minefield_node.py and temporary bitcoind cleanly
         if node_proc is not None:
@@ -576,7 +613,7 @@ def main() -> int:
     )
 
     e2e_receipt = {
-        "schema": "colony.minefield.e2e-pa-regtest.v1",
+        "schema": "colony.minefield.e2e-pa-regtest.v4",
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "all_gates_passed": all_gates_passed,
         "bitcoind_version": bitcoind_version_out,
@@ -653,6 +690,20 @@ def main() -> int:
             "tested": 5,
             "rejected": sum(1 for a in adversarial_e2e if a["rejected"]),
             "cases": adversarial_e2e,
+        },
+        "v0_4_0_hardening_live": {
+            "httpc02_bidirectional_airgap_4096b": airgap_live_checks,
+            "hilbert_subwatt_micro_lease": {
+                "lease_id": hl_lease["lease_id"],
+                "version_idx": hl_lease["version_idx"],
+                "base_nonce": hl_lease["base_nonce"],
+                "states_count": hl_lease["count"],
+            },
+            "subwatt_particle_full_node": bip_vectors["subwatt_particle_full_node"],
+            "q64_subsatoshi_carry_ledger": bip_vectors["q64_subsatoshi_carry_ledger"],
+            "agent_grants_and_org_delegation": bip_vectors["agent_grants_and_org_delegation"],
+            "wots_output_bound_mempool_immunity": bip_vectors["wots_output_bound_mempool_immunity"],
+            "dual_lens_harmonic_asic_junction": live_dual_lens_junction,
         },
     }
 
