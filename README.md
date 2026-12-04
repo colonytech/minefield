@@ -6,12 +6,12 @@ Legacy reusable private-key signing (ECDSA, Schnorr, Ed25519) is retired across 
 
 ## Protocol Stack
 
-- **minefield** (consensus verifier, BIP v0.4.0, Dual-Lens ASIC junction, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, `HTTPC02` air-gap, and `CIRCLE011` receipts): `https://github.com/colony-technology/minefield`
+- **minefield** (consensus verifier, BIP v0.4.1, Dual-Lens ASIC junction, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, `HTTPC02` air-gap, and `CIRCLE011` receipts): `https://github.com/colony-technology/minefield`
 - **particleaccelerator** (native Apple M1 Metal and NVIDIA CUDA spinnable virtual particle ASICs and `pa` CLI): `https://github.com/colony-technology/particleaccelerator`
 - **pricklypair** (self-hosted keyless checkpoint socket and `189`-policy mirror algebra): `https://github.com/colony-technology/pricklypair`
 - **httpc** (conjugate state transfer and uniform-geometry air-gap envelopes, v0.3.0): `https://github.com/colony-technology/httpc`
 - **softspace** (IETF `draft-lmtlssss-softspace-00`, Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colony-technology/softspace`
-- **aquarius** (`softspace` reversible interior engine, Paper 1.8.0, 148 Lean 4 proofs): `https://github.com/aquariuslab/aquarius`
+- **aquarius** (`softspace` reversible interior engine, Paper 1.9.0, `159` Lean 4.35.0 proofs across `19` modules, DOI `10.5281/zenodo.24807975`): `https://github.com/aquariuslab/aquarius`
 
 ## Quickstart
 
@@ -45,7 +45,7 @@ Run the live end-to-end integration against isolated `bitcoind v31.3.0` regtest 
 python3 firmware/regtest_e2e.py
 ```
 
-## Observed Hardware and Consensus Receipts (`v0.4.0`)
+## Observed Hardware and Consensus Receipts (`v0.4.1`)
 
 | Verification Surface | Observed Metric | Receipt File |
 |---|---|---|
@@ -55,6 +55,8 @@ python3 firmware/regtest_e2e.py
 | Live `bitcoind v31.3.0` regtest + Apple M1 Metal (`4` engines) | `31` shares, parent `MF01` (`72e338a2...`), child `5,000,000,000`-sat settlement (`ab5b36d8...`), keyless `dice` spend (`502a8074...`, `0` sigs), live `HTTPC02` + 3-ASIC Stratum V1 junction + `5/5` attacks rejected | `receipts/E2E-MINEFIELD-PA-REGTEST.json` |
 | Planetary `10,000`-GPU `P2MR` cooperative rollup | `1,957` direct outputs + `8,043` rollup leaves = `312,500,000` sats conserved in `84,297` vB (`< 8.5%` block weight) | `receipts/bip_test_vectors.json` |
 | Metered GTX 1050 Ti SHA256d energy (`STONEMINER-HARDWARE-001`) | `65.32%` energy reduction (`9,001.5 J -> 3,121.6 J`), $\rho = 0.168..0.170$ | `research/circle011/stoneminer_hardware_001/STONEMINER_HARDWARE_RESULT.json` |
+| Softspace v2 Tesla T4 saturation & `LOP3` (`particleaccelerator`) | `853,876,080` resident `57.585`-bit particles (`12.72 GiB` GDDR6, `4.917e10` state bits, `8.5388e23` reversible A17 steps in `122.33 ms` at `223.36 GB/s`, `0` inverse errors); **`1,596.52 MH/s` (`1.60 GH/s`, `5.56x` naive)** at `37.64 J/GH` gross / `31.02 J/GH` net; `16.78M` embedded-clock `tau: 0->128->0` Block-1 fibers (`0` restore errors) | `particleaccelerator:receipts/COLAB-SOFTSPACE-V2-SATURATION.json` |
+| Softspace v2 Apple M1 Metal (`particleaccelerator`) | **`240.83 MH/s` (`2.93x` naive)** at `N = 16` shared headers (`28.16 MiB` RSS); `4.19M` embedded-clock reversible Block-1 fibers (`0` restore errors, `0` interior bits erased) | `particleaccelerator:receipts/SOFTSPACE-V2-M1-METAL.json` |
 
 ## Repository Layout
 

@@ -1,6 +1,6 @@
 {
   "schema": "colony.minefield.bip-test-vectors.v4",
-  "timestamp_utc": "2026-12-03T18:17:40.882817+00:00",
+  "timestamp_utc": "2026-12-04T18:50:12.911364+00:00",
   "status": "PASS",
   "contributors_count": 17,
   "admitted_shares_count": 33,
@@ -236,7 +236,7 @@
     "sha256_compressions": 682,
     "working_state_bytes": 6864,
     "fits_32kib_sram_mcu": true,
-    "single_thread_verify_us": 511.25,
+    "single_thread_verify_us": 512.5,
     "estimated_validation_energy_uj_per_block": 0.0341,
     "estimated_avg_validation_power_uw": 5.7e-05,
     "subwatt_cooperative_node_budget_w": 0.18,
