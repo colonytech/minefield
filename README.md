@@ -57,6 +57,7 @@ python3 firmware/regtest_e2e.py
 | Metered GTX 1050 Ti SHA256d energy (`STONEMINER-HARDWARE-001`) | `65.32%` energy reduction (`9,001.5 J -> 3,121.6 J`), $\rho = 0.168..0.170$ | `research/circle011/stoneminer_hardware_001/STONEMINER_HARDWARE_RESULT.json` |
 | Softspace v2 Tesla T4 saturation & `LOP3` (`particleaccelerator`) | `853,876,080` resident `57.585`-bit particles (`12.72 GiB` GDDR6, `4.917e10` state bits, `8.5388e23` reversible A17 steps in `122.33 ms` at `223.36 GB/s`, `0` inverse errors); **`1,596.52 MH/s` (`1.60 GH/s`, `5.56x` naive)** at `37.64 J/GH` gross / `31.02 J/GH` net; `16.78M` embedded-clock `tau: 0->128->0` Block-1 fibers (`0` restore errors) | `particleaccelerator:receipts/COLAB-SOFTSPACE-V2-SATURATION.json` |
 | Softspace v2 Apple M1 Metal (`particleaccelerator`) | **`240.83 MH/s` (`2.93x` naive)** at `N = 16` shared headers (`28.16 MiB` RSS); `4.19M` embedded-clock reversible Block-1 fibers (`0` restore errors, `0` interior bits erased) | `particleaccelerator:receipts/SOFTSPACE-V2-M1-METAL.json` |
+| Unified 14-particle Pass H cavity (`particleaccelerator`) | **`88,969,984` simultaneous `776`-bit SHA-256d cavities** inside **`1,245,579,776` continuous Pass H particles** (`18.56 GiB` NVIDIA L4 VRAM, `707.16 ms` 3-dispatch roundtrip, `281.62 MH/s` forward, `0` decode / `0` uncompute / `0` IEEE-754 restore / `0` CPU errors on Block 1); `58.72M` particles (`896 MiB`) verified `0/0/0/0` on Apple M1 Metal | `particleaccelerator:receipts/UNIFIED-CAVITY-14P-COLAB-CUDA.json` |
 
 ## Repository Layout
 
