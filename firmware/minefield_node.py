@@ -463,13 +463,13 @@ def _ssten_mix32(x: int) -> int:
     return (x ^ (x >> 16)) & 0xFFFFFFFF
 
 
-def ssten_b1_header(header_hex: str) -> Tuple[str, int, int]:
-    """Native Softspace Binary Tensor Core Resonance (`SSTen-B1`, Turing/Ada `m8n8k128.b1.xor.popc`).
+def ssten_b1_header(header_hex: str, lanes_per_cell: int = 16) -> Tuple[str, int, int]:
+    """Native Softspace Binary Tensor Core Resonance (`SSTen-B1` / `SSTen-B1-4B`, Turing/Ada `BMMA.88128.XOR.POPC`).
 
     Factorizes each 256-bit epoch-bound resonance candidate across commuting left/right 128-bit rails
-    (K_RAIL = 64 -> 64 x 64 x 16 = 65,536 candidates per cell across 2^48 BIP-320 header states) and
-    verifies exact Hamming distance dist_256 = popc128(L_r ^ P_v) + popc128(R_c ^ P_v) in O(1) strictly
-    from the 80-byte header.
+    (K_RAIL = 64 -> 64 x 64 x lanes_per_cell = 65,536 [v1, 16-lane] or 131,072 [v2, 32-lane 4-bank]
+    candidates per cell across 2^48 BIP-320 header states) and verifies exact Hamming distance
+    dist_256 = popc128(L_r ^ P_v) + popc128(R_c ^ P_v) in O(1) strictly from the 80-byte header.
     """
     raw = bytes.fromhex(header_hex)
     if len(raw) != 80:
@@ -477,8 +477,9 @@ def ssten_b1_header(header_hex: str) -> Tuple[str, int, int]:
     vu = struct.unpack("<I", raw[0:4])[0]
     ver_base = vu & 0xE0001FFF
     v_idx = (vu >> 13) & 0xFFFF
-    v_low = v_idx & 15
-    super_cell = v_idx >> 4
+    lane_shift = 5 if lanes_per_cell == 32 else 4
+    v_low = v_idx & ((1 << lane_shift) - 1)
+    super_cell = v_idx >> lane_shift
     h0_0 = _sha256_midstate_64(struct.pack("<I", ver_base) + raw[4:64])
     h0_v = _sha256_midstate_64(struct.pack("<I", (ver_base + (v_low << 13)) & 0xFFFFFFFF) + raw[4:64])
     w0, w1, w2 = struct.unpack(">3I", raw[64:76])
@@ -670,7 +671,7 @@ def compute_next_block_payouts(w_set: Sequence[Dict[str, Any]], reward_next_sats
 
 def compute_anti_withholding_weight(achieved_hash_int: int, t_net_int: int) -> int:
     """Evaluate weight at max(H_i, T_net) so full block solutions earn maximum bounded weight
-    (eliminating block-withholding sabotage while preventing lucky-outlier lottery variance)."""
+    (eliminating selective-omission drift while preventing lucky-outlier lottery variance)."""
     t_eff = max(int(achieved_hash_int), int(t_net_int))
     return (1 << 256) // (t_eff + 1)
 
@@ -800,8 +801,10 @@ def validate_block_softfork(
         if hdr_prev_be != expected_prev_hash:
             return False, "ERR_WRONG_SOURCE"
 
-        if share.get("proof_kind") == "softspace_ssten_b1":
-            _, hash_int, _ = ssten_b1_header(share["header_hex"])
+        if share.get("proof_kind") == "softspace_ssten_b1_v2":
+            _, hash_int, _ = ssten_b1_header(share["header_hex"], lanes_per_cell=32)
+        elif share.get("proof_kind") == "softspace_ssten_b1":
+            _, hash_int, _ = ssten_b1_header(share["header_hex"], lanes_per_cell=16)
         elif share.get("proof_kind") == "softspace_ssres128":
             _, hash_int, _ = ssres128_header(share["header_hex"])
         else:
@@ -1251,7 +1254,7 @@ class MinefieldNodeState:
                     return 400, rej
 
                 if (dec_err | unc_err | res_err) != 0 or lease_id not in self.leases or delta_strokes < 1:
-                    return _reject_bin(0xDEAD0001)
+                    return _reject_bin(0xE0010001)
 
                 lease = self.leases[lease_id]
                 # Fail-closed O(log2(delta_k)) co-rotating state-root & integer oscillation tick check!
@@ -1262,7 +1265,7 @@ class MinefieldNodeState:
                 )
                 expected_stroke_idx = int(lease["corot_next_stroke"]) + silent_folded
                 if req_frame["state_root"] != expected_rot_root or stroke_idx != expected_stroke_idx:
-                    return _reject_bin(0xDEAD0002)
+                    return _reject_bin(0xE0010002)
 
                 tmpl_bytes = bytes.fromhex(self.header_template_hex)
                 base_ver = struct.unpack("<I", tmpl_bytes[0:4])[0]
@@ -1291,8 +1294,11 @@ class MinefieldNodeState:
                     hdr80 = struct.pack("<I", vu) + mid_72 + struct.pack("<I", nonce)
                     header_hex = hdr80.hex()
                     mode_bits = w_sub & 6
-                    if mode_bits == 4:
-                        hash_be_hex, hash_int, lz = ssten_b1_header(header_hex)
+                    if mode_bits == 6:
+                        hash_be_hex, hash_int, lz = ssten_b1_header(header_hex, lanes_per_cell=32)
+                        proof_kind = "softspace_ssten_b1_v2"
+                    elif mode_bits == 4:
+                        hash_be_hex, hash_int, lz = ssten_b1_header(header_hex, lanes_per_cell=16)
                         proof_kind = "softspace_ssten_b1"
                     elif mode_bits == 2:
                         hash_be_hex, hash_int, lz = ssres128_header(header_hex)
@@ -1567,12 +1573,12 @@ def make_handler(node_state: MinefieldNodeState):
 
 
 # ---------------------------------------------------------------------------
-# Deterministic BIP Test Vectors & 7 Adversarial Controls (`--verify`)
+# Deterministic BIP Test Vectors & 7 Negative-Control Controls (`--verify`)
 # ---------------------------------------------------------------------------
 
 
 def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Dict[str, Any]:
-    """Verify 17-contributor 5,000,000,000-sat conservation + 7/7 adversarial rejections."""
+    """Verify 17-contributor 5,000,000,000-sat conservation + 7/7 negative-control rejections."""
     reward_lab_sats = 5_000_000_000
     prev_hash_hex = "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"
     prev_le = bytes.fromhex(prev_hash_hex)[::-1]
@@ -1688,14 +1694,14 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
     ok_valid, code_valid = validate_block_softfork(block_h, block_h1, admitted_shares)
     assert ok_valid and code_valid == "VALID", f"Valid baseline rejected: {code_valid}"
 
-    # 7 Adversarial Controls
-    adversarial_cases = []
+    # 7 Negative-Control Controls
+    negative_control_cases = []
 
     # Case 1: Duplicate work_id
     dup_w = list(admitted_shares) + [dict(admitted_shares[0])]
     ok1, err1 = validate_block_softfork(block_h, block_h1, dup_w)
     assert not ok1 and err1 == "ERR_DUPLICATE_WORK_ID"
-    adversarial_cases.append({"case": "duplicate_work_id", "rejected": not ok1, "code": err1})
+    negative_control_cases.append({"case": "duplicate_work_id", "rejected": not ok1, "code": err1})
 
     # Case 2: Overlapping nonce lease
     ov_share = dict(admitted_shares[1])
@@ -1707,7 +1713,7 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
     ov_share["expected_world_epoch"] = None
     ok2, err2 = validate_block_softfork(block_h, block_h1, list(admitted_shares) + [ov_share])
     assert not ok2 and err2 == "ERR_LEASE_OVERLAP"
-    adversarial_cases.append({"case": "overlapping_lease", "rejected": not ok2, "code": err2})
+    negative_control_cases.append({"case": "overlapping_lease", "rejected": not ok2, "code": err2})
 
     # Case 3: Wrong-source header (mismatched prev_block_hash)
     ws_share = dict(admitted_shares[0])
@@ -1716,7 +1722,7 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
     ws_share["header_hex"] = bytes(bad_hdr).hex()
     ok3, err3 = validate_block_softfork(block_h, block_h1, [ws_share] + list(admitted_shares[1:]))
     assert not ok3 and err3 == "ERR_WRONG_SOURCE"
-    adversarial_cases.append({"case": "wrong_source_header", "rejected": not ok3, "code": err3})
+    negative_control_cases.append({"case": "wrong_source_header", "rejected": not ok3, "code": err3})
 
     # Case 4: Authority epoch replay / rollback
     rb_share0 = dict(admitted_shares[0])
@@ -1726,24 +1732,24 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
     rb_share1["expected_world_epoch"] = None
     ok4, err4 = validate_block_softfork(block_h, block_h1, [rb_share0, rb_share1] + list(admitted_shares[2:]))
     assert not ok4 and err4 == "ERR_EPOCH_ROLLBACK"
-    adversarial_cases.append({"case": "authority_epoch_replay", "rejected": not ok4, "code": err4})
+    negative_control_cases.append({"case": "authority_epoch_replay", "rejected": not ok4, "code": err4})
 
-    # Case 5: Tampered parent commitment MF01 root
+    # Case 5: Altered parent commitment MF01 root
     bad_block_h = dict(block_h)
     bad_block_h["commitment_scripts_hex"] = [MF01_OP_RETURN_PREFIX_HEX + ("ab" * 32)]
     ok5, err5 = validate_block_softfork(bad_block_h, block_h1, admitted_shares)
     assert not ok5 and err5 == "ERR_BAD_PARENT_COMMITMENT"
-    adversarial_cases.append({"case": "tampered_parent_commitment", "rejected": not ok5, "code": err5})
+    negative_control_cases.append({"case": "altered_parent_commitment", "rejected": not ok5, "code": err5})
 
     # Case 6: Wrong child coinbase payout by 1 satoshi (stealing 1 sat from contributor 0 to contributor 1)
-    tampered_payouts = [dict(p) for p in payouts]
-    tampered_payouts[0]["payout_sats"] -= 1
-    tampered_payouts[1]["payout_sats"] += 1
+    altered_payouts = [dict(p) for p in payouts]
+    altered_payouts[0]["payout_sats"] -= 1
+    altered_payouts[1]["payout_sats"] += 1
     bad_block_h1 = dict(block_h1)
-    bad_block_h1["payout_outputs"] = tampered_payouts
+    bad_block_h1["payout_outputs"] = altered_payouts
     ok6, err6 = validate_block_softfork(block_h, bad_block_h1, admitted_shares)
     assert not ok6 and err6 == "ERR_WRONG_PAYOUT"
-    adversarial_cases.append({"case": "wrong_payout_by_1_sat", "rejected": not ok6, "code": err6})
+    negative_control_cases.append({"case": "wrong_payout_by_1_sat", "rejected": not ok6, "code": err6})
 
     # Case 7: Omission censorship of a witnessed share holding a pre-cutoff pricklypair quorum receipt
     censored_w = list(admitted_shares[:-1])
@@ -1763,9 +1769,9 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
         omission_proofs=[{"admission_receipt": omitted_share["admission_receipt"]}],
     )
     assert not ok7 and err7 == "ERR_OMISSION_CENSORSHIP"
-    adversarial_cases.append({"case": "omission_censorship_challenge", "rejected": not ok7, "code": err7})
+    negative_control_cases.append({"case": "omission_censorship_challenge", "rejected": not ok7, "code": err7})
 
-    rejected_count = sum(1 for c in adversarial_cases if c["rejected"])
+    rejected_count = sum(1 for c in negative_control_cases if c["rejected"])
     assert rejected_count == 7
 
     out_path = vectors_out_path or os.path.join(REPO_ROOT, "receipts", "bip_test_vectors.json")
@@ -1781,12 +1787,12 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
         "exact_conservation": sum(p["payout_sats"] for p in payouts) == reward_lab_sats,
         "parent_commitment_c_h": c_h_hex,
         "parent_op_return_hex": op_return_hex,
-        "adversarial_controls_tested": 7,
-        "adversarial_controls_rejected": rejected_count,
-        "adversarial_cases": adversarial_cases,
+        "negative_controls_tested": 7,
+        "negative_controls_rejected": rejected_count,
+        "negative_control_cases": negative_control_cases,
         "payout_vector": payouts,
     }
-    # Extended rigor checks: anti-withholding floor, 10k planetary rollup, & shadow-reorg rejection
+    # Extended rigor checks: anti-omission floor, 10k planetary rollup, & shadow-reorg rejection
     t_net_demo = target_from_zeros(32)
     w_share_low = compute_anti_withholding_weight(target_from_zeros(24), t_net_demo)
     w_block_hit = compute_anti_withholding_weight(target_from_zeros(32), t_net_demo)
@@ -1929,7 +1935,7 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="minefield full-node firmware & soft-fork verifier.")
-    parser.add_argument("--verify", action="store_true", help="Run deterministic BIP test vectors and adversarial suite")
+    parser.add_argument("--verify", action="store_true", help="Run deterministic BIP test vectors and negative-control suite")
     parser.add_argument("--host", default="127.0.0.1", help="Loopback bind host")
     parser.add_argument("--port", type=int, default=18550, help="HTTP listen port (default 18550)")
     parser.add_argument("--btc-rpc-host", default="127.0.0.1")
@@ -1952,7 +1958,7 @@ def main() -> int:
                     "reward_sats": result["reward_sats"],
                     "exact_conservation": result["exact_conservation"],
                     "parent_op_return_hex": result["parent_op_return_hex"],
-                    "adversarial_controls": f"{result['adversarial_controls_rejected']}/{result['adversarial_controls_tested']}",
+                    "negative_controls": f"{result['negative_controls_rejected']}/{result['negative_controls_tested']}",
                 },
                 indent=2,
             )

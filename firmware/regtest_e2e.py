@@ -410,14 +410,14 @@ def main() -> int:
         ws_asm = btc_cli("decodescript", p2mr_a["regtest_witness_script_hex"], parse_json=True)["asm"]
         assert "CHECKSIG" not in ws_asm and "CHECKMULTISIG" not in ws_asm
 
-        # 8. Run all 5 negative/adversarial E2E proofs against the live node & soft-fork validator
-        adversarial_e2e = []
+        # 8. Run all 5 negative/negative-control E2E proofs against the live node & soft-fork validator
+        negative_control_e2e = []
 
-        # Attack 1: Replay a consumed pricklypair authority epoch -> HTTP 409, epoch_replay
+        # Negative control 1: Replay a consumed pricklypair authority epoch -> HTTP 409, epoch_replay
         # Allocate a clean lease, mine 1 share in Python at 20 zero bits? Wait: we already have a real mined share!
         # Let's allocate a fresh lease covering an existing qualifying nonce? No, lease must not overlap.
         # Better: use pa_metal_engine once on a fresh lease to get a real 20-zero-bit hit, then submit with stale authority_epoch=0!
-        _, attack_lease_1 = http_json(
+        _, control_lease_1 = http_json(
             "POST",
             f"{node_url}/v1/lease",
             body=json.dumps({"world_id": "world-sovereign-dice-a", "version_idx": 0, "count": 16777216}).encode("utf-8"),
@@ -429,7 +429,7 @@ def main() -> int:
                 "--mode", "particle",
                 "--header-hex", epoch_snapshot["header_template_hex"],
                 "--versions", "1",
-                "--base-nonce", str(attack_lease_1["base_nonce"]),
+                "--base-nonce", str(control_lease_1["base_nonce"]),
                 "--count", "16777216",
                 "--engines", "4",
                 "--target-zeros", "20",
@@ -438,16 +438,16 @@ def main() -> int:
             capture_output=True,
             text=True,
         )
-        attack_hits = json.loads(gpu_hit_proc.stdout)["hits"]
-        assert len(attack_hits) >= 1
-        ah0 = attack_hits[0]
+        control_hits = json.loads(gpu_hit_proc.stdout)["hits"]
+        assert len(control_hits) >= 1
+        ah0 = control_hits[0]
         replay_env = httpc_relay.pack_envelope(
             {
                 "epoch_id": epoch_snapshot["epoch_id"],
                 "epoch_root": epoch_snapshot["parent_commitment_hex"],
-                "lease_id": attack_lease_1["lease_id"],
+                "lease_id": control_lease_1["lease_id"],
                 "world_id": "world-sovereign-dice-a",
-                "work_id": hashlib.sha256(b"attack-replay-work-id").hexdigest(),
+                "work_id": hashlib.sha256(b"control-replay-work-id").hexdigest(),
                 "version_idx": 0,
                 "nonce": int(ah0["nonce"]),
                 "header_hex": ah0["header_hex"],
@@ -458,12 +458,12 @@ def main() -> int:
                 "authority_epoch": 0,  # Stale/consumed epoch 0 (world is already >= 1!)
             }
         )
-        atk1_code, atk1_resp = http_json("POST", f"{node_url}/v1/httpc/submit", body=replay_env, content_type="application/octet-stream")
-        assert atk1_code == 409 and atk1_resp.get("error") == "epoch_replay", f"Attack 1 unexpected: {atk1_code} {atk1_resp}"
-        adversarial_e2e.append({"attack": "epoch_replay", "http_status": atk1_code, "error": atk1_resp["error"], "rejected": True})
+        ctrl1_code, ctrl1_resp = http_json("POST", f"{node_url}/v1/httpc/submit", body=replay_env, content_type="application/octet-stream")
+        assert ctrl1_code == 409 and ctrl1_resp.get("error") == "epoch_replay", f"Negative control 1 unexpected: {ctrl1_code} {ctrl1_resp}"
+        negative_control_e2e.append({"control_case": "epoch_replay", "http_status": ctrl1_code, "error": ctrl1_resp["error"], "rejected": True})
 
-        # Attack 2: Submit an overlapping nonce lease -> HTTP 409, overlap
-        atk2_code, atk2_resp = http_json(
+        # Negative control 2: Submit an overlapping nonce lease -> HTTP 409, overlap
+        ctrl2_code, ctrl2_resp = http_json(
             "POST",
             f"{node_url}/v1/lease",
             body=json.dumps(
@@ -475,19 +475,19 @@ def main() -> int:
                 }
             ).encode("utf-8"),
         )
-        assert atk2_code == 409 and atk2_resp.get("error") == "overlap", f"Attack 2 unexpected: {atk2_code} {atk2_resp}"
-        adversarial_e2e.append({"attack": "overlap", "http_status": atk2_code, "error": atk2_resp["error"], "rejected": True})
+        assert ctrl2_code == 409 and ctrl2_resp.get("error") == "overlap", f"Negative control 2 unexpected: {ctrl2_code} {ctrl2_resp}"
+        negative_control_e2e.append({"control_case": "overlap", "http_status": ctrl2_code, "error": ctrl2_resp["error"], "rejected": True})
 
-        # Attack 3: Submit a wrong-source header share -> HTTP 400, wrong_source
+        # Negative control 3: Submit a wrong-source header share -> HTTP 400, wrong_source
         bad_hdr_bytes = bytearray.fromhex(ah0["header_hex"])
         bad_hdr_bytes[8] ^= 0xFF  # Corrupt prev_block_hash
         wrong_src_env = httpc_relay.pack_envelope(
             {
                 "epoch_id": epoch_snapshot["epoch_id"],
                 "epoch_root": epoch_snapshot["parent_commitment_hex"],
-                "lease_id": attack_lease_1["lease_id"],
+                "lease_id": control_lease_1["lease_id"],
                 "world_id": "world-sovereign-dice-a",
-                "work_id": hashlib.sha256(b"attack-wrong-source-id").hexdigest(),
+                "work_id": hashlib.sha256(b"fault condition-wrong-source-id").hexdigest(),
                 "version_idx": 0,
                 "nonce": int(ah0["nonce"]),
                 "header_hex": bytes(bad_hdr_bytes).hex(),
@@ -497,23 +497,23 @@ def main() -> int:
                 "payout_p2mr_root": p2mr_a["p2mr_root_hex"],
             }
         )
-        atk3_code, atk3_resp = http_json("POST", f"{node_url}/v1/httpc/submit", body=wrong_src_env, content_type="application/octet-stream")
-        assert atk3_code == 400 and atk3_resp.get("error") == "wrong_source", f"Attack 3 unexpected: {atk3_code} {atk3_resp}"
-        adversarial_e2e.append({"attack": "wrong_source", "http_status": atk3_code, "error": atk3_resp["error"], "rejected": True})
+        ctrl3_code, ctrl3_resp = http_json("POST", f"{node_url}/v1/httpc/submit", body=wrong_src_env, content_type="application/octet-stream")
+        assert ctrl3_code == 400 and ctrl3_resp.get("error") == "wrong_source", f"Negative control 3 unexpected: {ctrl3_code} {ctrl3_resp}"
+        negative_control_e2e.append({"control_case": "wrong_source", "http_status": ctrl3_code, "error": ctrl3_resp["error"], "rejected": True})
 
-        # Attack 4: Validate a tampered child coinbase (wrong_payout by 1 satoshi) -> rejected by soft-fork validator
-        tampered_h1 = {
+        # Negative control 4: Validate a altered child coinbase (wrong_payout by 1 satoshi) -> rejected by soft-fork validator
+        altered_h1 = {
             "height": sf_block_h1["height"],
             "reward_sats": 5_000_000_000,
             "payout_outputs": [dict(o) for o in sf_block_h1["payout_outputs"]],
         }
-        tampered_h1["payout_outputs"][0]["payout_sats"] -= 1
-        tampered_h1["payout_outputs"][1]["payout_sats"] += 1
-        atk4_ok, atk4_err = minefield_node.validate_block_softfork(sf_block_h, tampered_h1, admitted_shares)
+        altered_h1["payout_outputs"][0]["payout_sats"] -= 1
+        altered_h1["payout_outputs"][1]["payout_sats"] += 1
+        atk4_ok, atk4_err = minefield_node.validate_block_softfork(sf_block_h, altered_h1, admitted_shares)
         assert not atk4_ok and atk4_err == "ERR_WRONG_PAYOUT"
-        adversarial_e2e.append({"attack": "wrong_payout_1_sat", "validator_code": atk4_err, "rejected": True})
+        negative_control_e2e.append({"control_case": "wrong_payout_1_sat", "validator_code": atk4_err, "rejected": True})
 
-        # Attack 5: Omit a witnessed share with a valid pricklypair quorum receipt -> ERR_OMISSION_CENSORSHIP
+        # Negative control 5: Omit a witnessed share with a valid pricklypair quorum receipt -> ERR_OMISSION_CENSORSHIP
         censored_shares = admitted_shares[:-1]
         omitted = admitted_shares[-1]
         _, censored_op_ret = minefield_node.build_parent_commitment(censored_shares)
@@ -531,7 +531,7 @@ def main() -> int:
             omission_proofs=[{"admission_receipt": omitted["admission_receipt"]}],
         )
         assert not atk5_ok and atk5_err == "ERR_OMISSION_CENSORSHIP"
-        adversarial_e2e.append({"attack": "omission_censorship", "validator_code": atk5_err, "rejected": True})
+        negative_control_e2e.append({"control_case": "omission_censorship", "validator_code": atk5_err, "rejected": True})
 
         # v0.3.0 Live E2E Checks against running minefield_node (port 18550):
         # (1) Live bidirectional 4,096-byte HTTPC02 protocol air-gap across wallet, miner, and node roles
@@ -607,8 +607,8 @@ def main() -> int:
         temp_bitcoind_stopped
         and node_stopped
         and protected_untouched
-        and len(adversarial_e2e) == 5
-        and all(a["rejected"] for a in adversarial_e2e)
+        and len(negative_control_e2e) == 5
+        and all(a["rejected"] for a in negative_control_e2e)
         and bip_vectors["status"] == "PASS"
     )
 
@@ -686,10 +686,10 @@ def main() -> int:
             "onchain_pubkeys": 0,
             "confirmed_on_bitcoind_31_3": True,
         },
-        "adversarial_e2e_proofs": {
+        "negative_control_e2e_proofs": {
             "tested": 5,
-            "rejected": sum(1 for a in adversarial_e2e if a["rejected"]),
-            "cases": adversarial_e2e,
+            "rejected": sum(1 for a in negative_control_e2e if a["rejected"]),
+            "cases": negative_control_e2e,
         },
         "v0_4_0_hardening_live": {
             "httpc02_bidirectional_airgap_4096b": airgap_live_checks,
@@ -723,7 +723,7 @@ def main() -> int:
                 "child_settlement_txid": settlement_txid,
                 "keyless_dice_spend_txid": keyless_spend_txid,
                 "ecdsa_or_schnorr_signatures": 0,
-                "adversarial_rejected": "5/5",
+                "negative_controls_rejected": "5/5",
                 "protected_services_untouched": protected_untouched,
             },
             indent=2,

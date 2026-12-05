@@ -144,35 +144,35 @@
     "onchain_pubkeys": 0,
     "confirmed_on_bitcoind_31_3": true
   },
-  "adversarial_e2e_proofs": {
+  "negative_control_e2e_proofs": {
     "tested": 5,
     "rejected": 5,
     "cases": [
       {
-        "attack": "epoch_replay",
+        "control_case": "epoch_replay",
         "http_status": 409,
         "error": "epoch_replay",
         "rejected": true
       },
       {
-        "attack": "overlap",
+        "control_case": "overlap",
         "http_status": 409,
         "error": "overlap",
         "rejected": true
       },
       {
-        "attack": "wrong_source",
+        "control_case": "wrong_source",
         "http_status": 400,
         "error": "wrong_source",
         "rejected": true
       },
       {
-        "attack": "wrong_payout_1_sat",
+        "control_case": "wrong_payout_1_sat",
         "validator_code": "ERR_WRONG_PAYOUT",
         "rejected": true
       },
       {
-        "attack": "omission_censorship",
+        "control_case": "omission_censorship",
         "validator_code": "ERR_OMISSION_CENSORSHIP",
         "rejected": true
       }

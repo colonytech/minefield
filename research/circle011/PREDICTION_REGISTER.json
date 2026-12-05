@@ -88,7 +88,7 @@
       "law": "Participant net value equals exact allocated reward less complete contribution and coordination cost",
       "domain": "Frozen parent ledger, bounded inclusion, optional plan, delayed fee and provider allocation",
       "evidence": "Private BIP Cooperative Work and Plan Selection v0.2.0; accepted CIRCLE010 exact payout",
-      "next_use": "Solve contribution inclusion, withholding, fairness, participation thresholds, partial-adoption concentration, and node-led activation"
+      "next_use": "Solve contribution inclusion, selective omission, fairness, participation thresholds, partial-adoption concentration, and node-led activation"
     },
     {
       "id": "P11-QUADRATIC-ENERGY",
@@ -113,7 +113,7 @@
       "status": "exact included-only observational-equivalence counterexample in independent protocol oracle",
       "law": "Identical included-proof blocks can arise from a never-submitted or a submitted-but-censored valid proof",
       "domain": "included-only consensus; off-chain witness not a consensus rule",
-      "evidence": "ADVERSARIAL-SIGNET-001 real SHA256d, omitted proof changes owner payout 671377 lab satoshis if included",
+      "evidence": "NEGATIVE-CONTROL-SIGNET-001 real SHA256d, omitted proof changes owner payout 671377 lab satoshis if included",
       "source_commit": "0ae2e41c8185797c9ee8f493f7ebc06f26bfcbda",
       "next_use": "Test witnessed admission and fair inclusion in patched signet"
     },
@@ -145,7 +145,7 @@
       "next_use": "Test on a second device generation, and on hardware with lane currents separate execution order from rail order (P06, P12)"
     }
   ],
-  "single_next_action": "Test signer-authenticated custom signet with three patched Core validators and unmodified control; re-solve otherwise valid malicious blocks, test parent ledger pruning/snapshot/reorg, source turnover, withholding, witnessed acknowledgments and inclusion economics. Preserve parallel physical phase/rail/buffer measurement. In parallel: STONEMINER-HARDWARE-002 (wall-metered whole machine, a second device, lane currents).",
+  "single_next_action": "Test signer-authenticated custom signet with three patched Core validators and unmodified control; re-solve otherwise valid nonconforming blocks, test parent ledger pruning/snapshot/reorg, source turnover, selective omission, witnessed acknowledgments and inclusion economics. Preserve parallel physical phase/rail/buffer measurement. In parallel: STONEMINER-HARDWARE-002 (wall-metered whole machine, a second device, lane currents).",
   "canonical_paths": {
     "global_current": "/MineField-Workspace/CURRENT.md",
     "global_head": "/MineField-Workspace/LAB_HEAD.json",

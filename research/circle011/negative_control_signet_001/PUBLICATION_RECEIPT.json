@@ -1,6 +1,6 @@
 {
   "status": "PUBLISHED_AND_READBACK_VERIFIED",
-  "experiment": "ADVERSARIAL-SIGNET-001",
+  "experiment": "NEGATIVE-CONTROL-SIGNET-001",
   "source_commit": "0ae2e41c8185797c9ee8f493f7ebc06f26bfcbda",
   "cursor_commit": "9a72751770cb96398cdf33aad4c554bd8f16be91",
   "files": 8,

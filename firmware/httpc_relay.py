@@ -506,7 +506,7 @@ def unpack_binary_batch_airgap_frame(
     if expected_direction is not None and direction != expected_direction:
         raise ValueError(f"ERR_HTTPC_DIRECTION_MISMATCH:{direction}!={expected_direction}")
     if expected_state_root is not None and state_root_hex != expected_state_root.lower():
-        raise ValueError("ERR_HTTPC_SPOOFED_STATE_ROOT")
+        raise ValueError("ERR_HTTPC_MISMATCHED_STATE_ROOT")
 
     next_state_root_hex = hashlib.sha256(
         b"httpc.airgap.next.bin.v2\x00" + state_root_b + obs_expected
@@ -598,7 +598,7 @@ def unpack_airgap_frame(
     if expected_direction is not None and direction != expected_direction:
         raise ValueError(f"ERR_HTTPC_DIRECTION_MISMATCH:{direction}!={expected_direction}")
     if expected_state_root is not None and state_root != expected_state_root:
-        raise ValueError("ERR_HTTPC_SPOOFED_STATE_ROOT")
+        raise ValueError("ERR_HTTPC_MISMATCHED_STATE_ROOT")
 
     obs_expected, next_expected = compute_airgap_effect_digest(
         role=role,
@@ -818,14 +818,14 @@ def run_self_test() -> Dict[str, Any]:
         secret_rejected = "ERR_HTTPC_SECRET_FIELD_FORBIDDEN" in str(exc)
     assert secret_rejected
 
-    # Verify spoofed server state root is rejected fail-closed by endpoint
-    spoof_rejected = False
+    # Verify mismatched server state root is rejected fail-closed by endpoint
+    mismatched_state_rejected = False
     try:
         bad_resp = pack_airgap_frame("wallet", "response", "world-01", "ff" * 32, "prepare_p2mr_spend", {"accepted": True})
         unpack_airgap_frame(bad_resp, expected_direction="response", expected_state_root="12" * 32)
     except ValueError as exc:
-        spoof_rejected = "ERR_HTTPC_SPOOFED_STATE_ROOT" in str(exc)
-    assert spoof_rejected
+        mismatched_state_rejected = "ERR_HTTPC_MISMATCHED_STATE_ROOT" in str(exc)
+    assert mismatched_state_rejected
 
     return {
         "status": "PASS",
@@ -834,7 +834,7 @@ def run_self_test() -> Dict[str, Any]:
         "uniform_bidirectional_bytes": HTTPC_ENVELOPE_BYTES,
         "geometry_delta_bytes": 0,
         "secret_key_wire_injection_rejected": secret_rejected,
-        "spoofed_server_state_rejected": spoof_rejected,
+        "mismatched_server_state_rejected": mismatched_state_rejected,
     }
 
 

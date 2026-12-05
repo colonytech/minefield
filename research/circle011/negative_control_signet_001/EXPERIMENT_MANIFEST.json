@@ -1,16 +1,16 @@
 {
-  "schema": "minefield.circle011.adversarial-signet-001.manifest.v1",
+  "schema": "minefield.circle011.negative-control-signet-001.manifest.v1",
   "date": "2026-11-15",
-  "experiment": "ADVERSARIAL-SIGNET-001",
+  "experiment": "NEGATIVE-CONTROL-SIGNET-001",
   "predecessor": "BUFFER-CLOSURE-001",
   "source_environment": "ChatGPT internal Linux",
   "source": "bitcoin-28.1.tar.gz; libevent-2.1.12-stable.tar.gz; Python 3.13.5 cryptography",
   "native_signet": "PASS_UNMODIFIED_CUSTOM_SIGNET_BASELINE",
-  "adversarial_oracle": "PASS_REAL_SHA256D_AND_ED25519_PROOFS",
+  "negative_control_oracle": "PASS_REAL_SHA256D_AND_ED25519_PROOFS",
   "hardware_measurement": "none",
   "patched_signet_consensus": "next acceptance",
   "files": {
-    "adversarial_signet_lab.py": {
+    "negative_control_signet_lab.py": {
       "bytes": 14293,
       "sha256": "5100f438af7b86d710c932bd426b4d58d28d63d004236a05b79295a75be70ba4"
     },
@@ -18,7 +18,7 @@
       "bytes": 4068,
       "sha256": "7dc923a18f9e9032c6e79f7b339a6cca942c0303e014adc17bd409c2bbeab9ef"
     },
-    "ADVERSARIAL_RESULT.json": {
+    "NEGATIVE_CONTROL_RESULT.json": {
       "bytes": 3409,
       "sha256": "2d523de21eb210a22834d1afa703c5e66e784a955cab1df5aa7289d5b29fe6fc"
     },

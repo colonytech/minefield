@@ -1,6 +1,6 @@
 {
   "schema": "colony.minefield.bip-test-vectors.v4",
-  "timestamp_utc": "2026-12-05T18:32:38.757194+00:00",
+  "timestamp_utc": "2026-12-05T21:26:09.989227+00:00",
   "status": "PASS",
   "contributors_count": 17,
   "admitted_shares_count": 33,
@@ -9,9 +9,9 @@
   "exact_conservation": true,
   "parent_commitment_c_h": "f2b80579fbe614ce139057acc6b5f5d14bc0739329a5fd5e59af04eb6f0f30b3",
   "parent_op_return_hex": "6a244d463031f2b80579fbe614ce139057acc6b5f5d14bc0739329a5fd5e59af04eb6f0f30b3",
-  "adversarial_controls_tested": 7,
-  "adversarial_controls_rejected": 7,
-  "adversarial_cases": [
+  "negative_controls_tested": 7,
+  "negative_controls_rejected": 7,
+  "negative_control_cases": [
     {
       "case": "duplicate_work_id",
       "rejected": true,
@@ -33,7 +33,7 @@
       "code": "ERR_EPOCH_ROLLBACK"
     },
     {
-      "case": "tampered_parent_commitment",
+      "case": "altered_parent_commitment",
       "rejected": true,
       "code": "ERR_BAD_PARENT_COMMITMENT"
     },
@@ -236,7 +236,7 @@
     "sha256_compressions": 682,
     "working_state_bytes": 6864,
     "fits_32kib_sram_mcu": true,
-    "single_thread_verify_us": 499.88,
+    "single_thread_verify_us": 495.21,
     "estimated_validation_energy_uj_per_block": 0.0341,
     "estimated_avg_validation_power_uw": 5.7e-05,
     "subwatt_cooperative_node_budget_w": 0.18,
@@ -253,7 +253,7 @@
     "uniform_bidirectional_bytes": 4096,
     "geometry_delta_bytes": 0,
     "secret_key_wire_injection_rejected": true,
-    "spoofed_server_state_rejected": true
+    "mismatched_server_state_rejected": true
   },
   "agent_grants_and_org_delegation": {
     "passed": true,

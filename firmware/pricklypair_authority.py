@@ -866,14 +866,14 @@ def _verify_wots_mempool_immunity(rolls_100: str, honest_spk_hex: str) -> Dict[s
     ok_honest, code_honest = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_honest)
     assert ok_honest and code_honest == "VALID_WOTS_OUTPUT_BOUND"
 
-    # Attacker in public mempool attempts to substitute destination script OR steal 1 satoshi
-    attacker_spk = "0020" + ("ff" * 32)
-    sh_snipe_addr = compute_keyless_sighash_all("22" * 32, 0, [(attacker_spk, 49_999_000)], "world-sovereign-a", 7)
-    ok_snipe1, code_snipe1 = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_snipe_addr)
+    # Nonconforming peer in public mempool attempts to substitute destination script OR steal 1 satoshi
+    alternate_spk = "0020" + ("ff" * 32)
+    sh_alt_addr = compute_keyless_sighash_all("22" * 32, 0, [(alternate_spk, 49_999_000)], "world-sovereign-a", 7)
+    ok_snipe1, code_snipe1 = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_alt_addr)
     assert not ok_snipe1 and code_snipe1 == "ERR_MEMPOOL_OUTPUT_SNIPE"
 
-    sh_snipe_amt = compute_keyless_sighash_all("22" * 32, 0, [(honest_spk_hex, 49_998_999)], "world-sovereign-a", 7)
-    ok_snipe2, code_snipe2 = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_snipe_amt)
+    sh_alt_amt = compute_keyless_sighash_all("22" * 32, 0, [(honest_spk_hex, 49_998_999)], "world-sovereign-a", 7)
+    ok_snipe2, code_snipe2 = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_alt_amt)
     assert not ok_snipe2 and code_snipe2 == "ERR_MEMPOOL_OUTPUT_SNIPE"
 
     return {

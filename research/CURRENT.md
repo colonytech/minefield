@@ -1,7 +1,7 @@
 # Minefield / CIRCLE011
 
 Current: `CIRCLE011-PERSISTENT-LEDGER-AND-MULTISOURCE-EPOCHS`  
-Last accepted: `STONEMINER-HARDWARE-001` (first hardware confirmation: identical verified SHA256d output through three execution paths on a metered GPU; reuse law and execution order in card joules); predecessor `ADVERSARIAL-SIGNET-001` (native signet recovery and adversarial work accounting); predecessor `BUFFER-CLOSURE-001` (exact bidirectional source ledger, optimal reversible buffer and continuous equilibrium voltage); predecessor `COMPOSITION-ENERGY-001`
+Last accepted: `STONEMINER-HARDWARE-001` (first hardware confirmation: identical verified SHA256d output through three execution paths on a metered GPU; reuse law and execution order in card joules); predecessor `NEGATIVE-CONTROL-SIGNET-001` (native signet recovery and negative-control work accounting); predecessor `BUFFER-CLOSURE-001` (exact bidirectional source ledger, optimal reversible buffer and continuous equilibrium voltage); predecessor `COMPOSITION-ENERGY-001`
 Next: `CIRCLE011-SIGNET-002-PATCHED-CONSENSUS-AND-ADMISSION-ACCOUNTABILITY`  
 Repository branch: `main`  
 Research: [UNIFIED_RESEARCH.md](research/circle011/UNIFIED_RESEARCH.md)  
@@ -23,7 +23,7 @@ Prediction data: [PREDICTION_REGISTER.json](research/circle011/PREDICTION_REGIST
 
 | COMPOSITION-ENERGY-001 | 64 matched SHA256d identities; exact rational state/cost; complete model energy −24.861153%; continuous lower bound −24.101017%; all-time rail floor ≥0.813972874 | Quadratic retained composition and rational RLC error enclosure |
 | BUFFER-CLOSURE-001 | 64 distinct SHA256d identities; exact source/loss/storage balance; complete model energy −30.579762%; reversible capacity 82.327997× lower; peak step-power 15.957045× lower; continuous rail floor 0.800784 | State-dependent prefix monoid and exact 16-lane RLC/paired-load model |
-| ADVERSARIAL-SIGNET-001 | Five unmodified Core 28.1 custom-signet nodes, seven blocks, offline/reorg/restart; separate real-SHA256d oracle with 2,048 included proofs, seven malicious cases, signed witnesses and payout conservation | Native signet network baseline and independent adversarial protocol oracle; patched Core signet next |
+| NEGATIVE-CONTROL-SIGNET-001 | Five unmodified Core 28.1 custom-signet nodes, seven blocks, offline/reorg/restart; separate real-SHA256d oracle with 2,048 included proofs, seven nonconforming cases, signed witnesses and payout conservation | Native signet network baseline and independent negative-control protocol oracle; patched Core signet next |
 
 | STONEMINER-HARDWARE-001 | 21,474,836,480 distinct SHA256d candidates through three paths, the same four verified hits; 9,001.5 J against 3,121.6 J by the card's own meter; `S(N)=ρ(1−1/N)` on hardware with ρ 0.168 to 0.170 in joules for N = 2 to 5; order alone −19.6% energy per candidate; live 522.4 MH/s, 15 of 15 shares accepted | GTX 1050 Ti, GPU board power by the card's sensor; external reference ccminer at 404 to 433 MH/s (best outside kernel 433) |
 
@@ -54,9 +54,9 @@ Quadratic retained energy includes cross-terms: `Q=Q_A+F_A^T Q_B F_A`, `q=q_A+F_
 
 Source work, resistor loss and stored-energy change close exactly at every bilinear RLC step. The paired schedule reaches the global minimum buffer excursion in the declared 64-work family. The fixed-energy order-only capacity reduction is 5.6×. The constant-input continuous voltage floor is `249V/250`, with minimum permitted supply `200/249`; the modeled tuned supply `201/250` yields 0.800784. A parameter box retains at least 21.602557% modeled complete-energy saving with full declared overhead. [Theorem](research/circle011/buffer_closure_001/BUFFER_CLOSURE_THEOREM.md) · [Exact results](research/circle011/buffer_closure_001/BUFFER_CLOSURE_RESULT.json) · [Vector traces](research/circle011/buffer_closure_001/BUFFER_TRACE.svg).
 
-## ADVERSARIAL-SIGNET-001
+## NEGATIVE-CONTROL-SIGNET-001
 
-Five unmodified Bitcoin Core 28.1 nodes accepted seven mined blocks on isolated OP_TRUE custom signet, recovering after an offline peer, competing chain and restart. Separately, the adversarial protocol oracle processed 65,536 actual SHA256d candidate headers, checked 2,048 included proofs with direct and retained hashing, rejected seven invalid model-envelope cases and allocated 5 billion laboratory satoshis exactly. An omitted qualifying proof changes owner payout by 671,377 lab sats in the declared example; an included-only block cannot prove whether omitted work was submitted. Independent 5-of-7 Ed25519 acknowledgments make receipt observable outside consensus with an explicit liveness tradeoff. Patched-node signet consensus remains the next test. [Full report](research/circle011/adversarial_signet_001/EXPERIMENT_REPORT.md), [protocol results](research/circle011/adversarial_signet_001/ADVERSARIAL_RESULT.json), [native signet results](research/circle011/adversarial_signet_001/NATIVE_SIGNET_RESULT.json).
+Five unmodified Bitcoin Core 28.1 nodes accepted seven mined blocks on isolated OP_TRUE custom signet, recovering after an offline peer, competing chain and restart. Separately, the negative-control protocol oracle processed 65,536 actual SHA256d candidate headers, checked 2,048 included proofs with direct and retained hashing, rejected seven invalid model-envelope cases and allocated 5 billion laboratory satoshis exactly. An omitted qualifying proof changes owner payout by 671,377 lab sats in the declared example; an included-only block cannot prove whether omitted work was submitted. Independent 5-of-7 Ed25519 acknowledgments make receipt observable outside consensus with an explicit liveness tradeoff. Patched-node signet consensus remains the next test. [Full report](research/circle011/negative_control_signet_001/EXPERIMENT_REPORT.md), [protocol results](research/circle011/negative_control_signet_001/NEGATIVE_CONTROL_RESULT.json), [native signet results](research/circle011/negative_control_signet_001/NATIVE_SIGNET_RESULT.json).
 
 ## STONEMINER-HARDWARE-001
 
@@ -64,9 +64,9 @@ The lab's first hardware confirmation. One GTX 1050 Ti, its own power samples as
 
 ## Next experiment
 
-1. Install the accepted private consensus rule on three Bitcoin Core validators in a signer-authenticated custom signet, with an unmodified control. Re-solve otherwise-valid malicious blocks; record patched rejections and control acceptance.
+1. Install the accepted private consensus rule on three Bitcoin Core validators in a signer-authenticated custom signet, with an unmodified control. Re-solve otherwise-valid nonconforming blocks; record patched rejections and control acceptance.
 2. Test frozen source ledger across prune, snapshot, restart, source turnover and reorganization.
-3. Exercise proof withholding, producer censorship, witnessed submission deadlines and witness availability; quantify inclusion fairness and economic incentives.
+3. Exercise proof selective omission, producer censorship, witnessed submission deadlines and witness availability; quantify inclusion fairness and economic incentives.
 4. In parallel, extract lane-current spectra, supply impedance, phase control, voltage and buffer requirements for complete modeled and measured joules per distinct work.
 
 5. STONEMINER-HARDWARE-002, beside the above: the three execution paths of STONEMINER-HARDWARE-001 with a wall meter on the whole machine, on a second device of another generation, and on a device that exposes lane currents.

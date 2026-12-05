@@ -73,7 +73,7 @@ class MinefieldSignetJourney(BitcoinTestFramework):
         assert all(x.getbestblockhash()==winning for x in self.nodes)
         result['cases']['restart_persistence']={'height':7,'tip':winning,'agree':True}
         result['status']='PASS_UNMODIFIED_CUSTOM_SIGNET_BASELINE'
-        target='/mnt/data/minefield-next-lab/CIRCLE011-ADVERSARIAL-SIGNET-001/NATIVE_SIGNET_RESULT.json'
+        target='/mnt/data/minefield-next-lab/CIRCLE011-NEGATIVE-CONTROL-SIGNET-001/NATIVE_SIGNET_RESULT.json'
         with open(target,'w') as f:json.dump(result,f,indent=2)
         self.log.info('MINEFIELD_NATIVE_RESULT='+json.dumps(result,sort_keys=True))
 if __name__=='__main__':MinefieldSignetJourney(__file__).main()

@@ -124,11 +124,11 @@ CIRCLE010's private BIP v0.2.0 defines a canonical block source, disjoint nonce 
 
 The accepted rule has 256-member and 4,096-extra-proof limits. A direct verifier uses `3N` SHA compression blocks for `N` positive extra proofs. The retained first-block verifier uses `1+2N`. The full-node experiment observed 32.42% lower paired CPU inside the added verification operation.
 
-CLOCK-BOUNDARY-001 then bound 3,027 signed share receipts to three changing software source epochs. The model froze 2,010 ancestor shares and replayed an alternate tip with 1,040 valid shares. Five malicious receipt conditions failed. The integer allocation conserved the laboratory subsidy in every tested epoch.
+CLOCK-BOUNDARY-001 then bound 3,027 signed share receipts to three changing software source epochs. The model froze 2,010 ancestor shares and replayed an alternate tip with 1,040 valid shares. Five nonconforming receipt conditions failed. The integer allocation conserved the laboratory subsidy in every tested epoch.
 
 The next construction puts that persistent signed ledger into the existing patched Bitcoin Core path. It retains the original source identity and immutable accepted CIRCLE010 fixtures. It adds parent-ledger state across pruning, snapshot import, restart, source turnover, and reorganization.
 
-The economic design ties verified work and exact settlement to resource cost. Work receipts prove assigned contribution under the rule. Meter data supplies the joules. The protocol must define delayed fees, withholding, proof inclusion, fairness under the bounded member list, and node-led activation. Broad validating-node adoption can make the efficiency gain a public coordination benefit. Partial adoption can create a concentration advantage. These are one incentive-design problem, not separate research programs.
+The economic design ties verified work and exact settlement to resource cost. Work receipts prove assigned contribution under the rule. Meter data supplies the joules. The protocol must define delayed fees, selective omission, proof inclusion, fairness under the bounded member list, and node-led activation. Broad validating-node adoption can make the efficiency gain a public coordination benefit. Partial adoption can create a concentration advantage. These are one incentive-design problem, not separate research programs.
 
 ## 7. Evidence and next measurements
 
@@ -170,9 +170,9 @@ Publish each result to `main`, then update the prediction register and three roo
 
 **Next experiment:** Apply the accepted state-dependent prefix-energy envelopes to extracted lane currents, capacitor/ESR limits, timing, control losses and complete joules; close the persisted ledger in patched Core under snapshots, pruning and reorganization.
 
-## CIRCLE011 adversarial signet and admission accountability (2026-11-15)
+## CIRCLE011 negative-control signet and admission accountability (2026-11-15)
 
-The external expert review identifies full-node attribution, hidden producer censorship, source ownership and adverse economic concentration as core protocol risks. The accepted native five-node OP_TRUE signet fixture demonstrates real block network recovery but runs unmodified Core. The separate source-bound SHA256d oracle demonstrates included-work validity, exact conservation, omitted-proof indistinguishability, signed 5-of-7 receipt availability and payout effects. Producer admission fairness and node enforcement are separate gates. The next patched-signet test includes a legacy control and signer-authenticated challenge, with source-turnover, pruning and snapshot recovery. Physical phase/rail tests continue in the active CIRCLE011 program. [Evidence](research/circle011/adversarial_signet_001/EXPERIMENT_REPORT.md).
+The external expert review identifies full-node attribution, hidden producer censorship, source ownership and adverse economic concentration as core protocol risks. The accepted native five-node OP_TRUE signet fixture demonstrates real block network recovery but runs unmodified Core. The separate source-bound SHA256d oracle demonstrates included-work validity, exact conservation, omitted-proof indistinguishability, signed 5-of-7 receipt availability and payout effects. Producer admission fairness and node enforcement are separate gates. The next patched-signet test includes a legacy control and signer-authenticated challenge, with source-turnover, pruning and snapshot recovery. Physical phase/rail tests continue in the active CIRCLE011 program. [Evidence](research/circle011/negative_control_signet_001/EXPERIMENT_REPORT.md).
 
 ## CIRCLE011 first hardware confirmation (2026-11-16)
 

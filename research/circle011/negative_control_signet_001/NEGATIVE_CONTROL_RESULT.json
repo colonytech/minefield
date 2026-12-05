@@ -94,6 +94,6 @@
     "share_factor": 4096,
     "witness_threshold": "5-of-7"
   },
-  "schema": "minefield.circle011.adversarial-signet-001.v1",
+  "schema": "minefield.circle011.negative-control-signet-001.v1",
   "scope": "real SHA256d and Ed25519 signatures; standalone exact consensus-rule oracle, not Bitcoin Core block acceptance"
 }

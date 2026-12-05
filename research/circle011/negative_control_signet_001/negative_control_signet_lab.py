@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CIRCLE011 adversarial admission lab. Exact SHA256d and BIP arithmetic; modeled consensus boundary.
+"""CIRCLE011 negative-control admission lab. Exact SHA256d and BIP arithmetic; modeled consensus boundary.
 The blocks here are protocol envelopes, not serialized valid signet blocks.
 """
 import hashlib, hmac, itertools, json, math, struct, time, random
@@ -122,7 +122,7 @@ def availability(p,silent=0):
 
 def main():
     t0=time.process_time()
-    results={'schema':'minefield.circle011.adversarial-signet-001.v1','scope':'real SHA256d and Ed25519 signatures; standalone exact consensus-rule oracle, not Bitcoin Core block acceptance','network':'simulated custom-signet source domain (no deployed signet chain)','parameters':{'max_members':256,'max_proofs':4096,'reward_sats':REWARD,'share_factor':4096,'witness_threshold':'5-of-7','max_equivocators':2}}
+    results={'schema':'minefield.circle011.negative-control-signet-001.v1','scope':'real SHA256d and Ed25519 signatures; standalone exact consensus-rule oracle, not Bitcoin Core block acceptance','network':'simulated custom-signet source domain (no deployed signet chain)','parameters':{'max_members':256,'max_proofs':4096,'reward_sats':REWARD,'share_factor':4096,'witness_threshold':'5-of-7','max_equivocators':2}}
     pref,eligible,digest_count=get_eligible(1)
     assert len(eligible)>1024
     # Fixed noncemap, four payout scripts, exact BIP target weights and integer values.
@@ -140,7 +140,7 @@ def main():
         st=state.copy();st.update(pref[64:]+struct.pack('<I',p['nonce']));retained[p['nonce']]=H(st.digest())
     assert direct==retained
     b0=payout(weights_from_proofs(proofs,SCRIPTS[0]))
-    # Test malicious changes with independently computed expected reason.
+    # Test nonconforming changes with independently computed expected reason.
     invalid={}
     mut=proofs.copy();mut[10]=dict(mut[10]);mut[10]['nonce']=mut[9]['nonce'];invalid['duplicate_nonce']=validate(1,pref,mut)
     bad_lease=LEASES.copy();a,b,c=bad_lease[1];bad_lease[1]=(a-1,b,c)
@@ -195,7 +195,7 @@ def main():
     ownership=omitted['owner']
     redistribution=pay_yes[ownership]-pay_wo[ownership]
     assert redistribution>0
-    # Control withhold: worker keeps proof private; miner has no evidence it existed.
+    # Control omit: worker keeps proof private; miner has no evidence it existed.
     withheld=receipt(1,pref,omitted)
     assert receipt_valid(withheld)
     # Source churn: branch and nonces must require new source-bound IDs.
@@ -242,6 +242,6 @@ def main():
      'witness_availability_at_95pct_online_2_silent':availability(.95,2),
      'process_cpu_seconds':time.process_time()-t0
     }
-    (ROOT/'ADVERSARIAL_RESULT.json').write_text(json.dumps(results,indent=2,sort_keys=True)+'\n')
+    (ROOT/'NEGATIVE_CONTROL_RESULT.json').write_text(json.dumps(results,indent=2,sort_keys=True)+'\n')
     print(json.dumps({k:v for k,v in results['observed'].items() if k not in ('payout_with_omitted_proof','payout_without_omitted_proof','censored_omitted_valid_work_id','identical_onchain_commitment_after_censorship')},indent=2))
 if __name__=='__main__':main()

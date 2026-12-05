@@ -3,7 +3,7 @@
   "status": "PASS_IDENTICAL_VERIFIED_OUTPUT_AND_CARD_METERED_ENERGY",
   "experiment": "STONEMINER-HARDWARE-001",
   "date_utc": "2026-11-16",
-  "source_predecessor": "ADVERSARIAL-SIGNET-001",
+  "source_predecessor": "NEGATIVE-CONTROL-SIGNET-001",
   "predictions_addressed": [
     "P01-EXACT-REUSE",
     "P09-COMPLETE-JOULES",

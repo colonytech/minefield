@@ -4,7 +4,7 @@
 **Date:** 2026-11-16  
 **Device:** NVIDIA GeForce GTX 1050 Ti (Pascal, sm_61, 6 multiprocessors, 4 GB), driver 580.178.04, VBIOS 86.07.39.40.99, CUDA 12.4.131, Linux 7.0.0-43, graphics clock offset +160 MHz as the machine boots, fans at fixed speed (wired to 12 V)  
 **Meter:** the card's own power samples (`nvidia-smi -q -d POWER`, "Power Samples", read every 5 s under load), its temperature and its clock. GPU board power only, uncalibrated; no wall meter  
-**Parent:** ADVERSARIAL-SIGNET-001 (cursor). Predictions addressed: P01 (reuse law), P09 (joules per distinct verified work). New entry: P16 (order alone on a power-limited device)  
+**Parent:** NEGATIVE-CONTROL-SIGNET-001 (cursor). Predictions addressed: P01 (reuse law), P09 (joules per distinct verified work). New entry: P16 (order alone on a power-limited device)  
 **Source:** branch `stoneminer` of this repository at `1180b57b94fb603769705f11181e24c04abf667a` (snapshot of the private StoneMiner laboratory, branch `fast-path`, at `540702182a35b0e1ffb1ec523b6ac98c38cde43a`); scripts and logs in this folder
 
 ## Results
