@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import cmath
 import hashlib
+import http.server
 import json
 import math
 import socket
@@ -39,6 +40,7 @@ import struct
 import sys
 import threading
 import time
+import urllib.request
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 FIRMWARE_DIR = __file__.rsplit("/", 1)[0] if "/" in __file__ else "."
@@ -169,6 +171,101 @@ class DualLensHelicoid:
             }
             self.allocated.append(ap)
             return ap
+
+    def acquire_multilane16_aperture(
+        self,
+        actor_id: str,
+        device_class: str,
+        span_per_lane: int,
+    ) -> Dict[str, Any]:
+        """Carve a synchronized 16-lane BIP-320 Hilbert aperture [base_nonce, base_nonce + span_per_lane)
+        across ALL 16 version lanes v in [0..15] simultaneously (preserving exact 2^36 partition conservation)."""
+        if span_per_lane <= 0 or span_per_lane > (1 << 32) or (span_per_lane & (span_per_lane - 1)) != 0:
+            raise ValueError("span_per_lane must be a positive power of two <= 2^32")
+
+        with self.lock:
+            slot_j = self.piston_cursor % self.ring_harmonics
+            self.piston_cursor += 1
+            theta_l1 = (2.0 * math.pi * slot_j) / self.ring_harmonics
+            theta_l2 = (-theta_l1) % (2.0 * math.pi)
+            rel_phase_frac = ((theta_l1 - theta_l2) / (2.0 * math.pi)) % 1.0
+            focal_nonce = int(rel_phase_frac * (1 << 32)) & ~(span_per_lane - 1)
+
+            # Find a dyadic base_nonce in [0, 2^32 - span_per_lane] free across all 16 lanes!
+            def lane_has_range(v_lane: int, b_nonce: int) -> bool:
+                s = (v_lane << 32) + b_nonce
+                e = s + span_per_lane
+                return any(a <= s and e <= b for (a, b) in self.negative_space)
+
+            chosen_base: Optional[int] = None
+            if all(lane_has_range(v, focal_nonce) for v in range(16)):
+                chosen_base = focal_nonce
+            else:
+                # Scan free intervals in lane 0 for the closest dyadic base_nonce available in all 16 lanes
+                best_dist: Optional[int] = None
+                for (a, b) in self.negative_space:
+                    if a >= (1 << 32):
+                        break
+                    b_clamped = min(b, 1 << 32)
+                    cand = ((a + span_per_lane - 1) // span_per_lane) * span_per_lane
+                    while cand + span_per_lane <= b_clamped:
+                        if all(lane_has_range(v, cand) for v in range(16)):
+                            dist = abs(cand - focal_nonce)
+                            if best_dist is None or dist < best_dist:
+                                best_dist = dist
+                                chosen_base = cand
+                            break
+                        cand += span_per_lane
+
+            if chosen_base is None:
+                raise RuntimeError("Negative space exhausted for 16-lane synchronized aperture")
+
+            # Carve [ (v << 32) + chosen_base, (v << 32) + chosen_base + span_per_lane ) for v = 0..15
+            for v in range(16):
+                s = (v << 32) + chosen_base
+                e = s + span_per_lane
+                for idx, (a, b) in enumerate(self.negative_space):
+                    if a <= s and e <= b:
+                        self.negative_space.pop(idx)
+                        ins = []
+                        if a < s:
+                            ins.append((a, s))
+                        if e < b:
+                            ins.append((e, b))
+                        for k_i, seg in enumerate(ins):
+                            self.negative_space.insert(idx + k_i, seg)
+                        break
+                self.allocated.append(
+                    {
+                        "actor_id": actor_id,
+                        "device_class": device_class,
+                        "piston_slot": slot_j,
+                        "ring_harmonics": self.ring_harmonics,
+                        "lens_l1_rad": round(theta_l1, 9),
+                        "lens_l2_rad": round(theta_l2, 9),
+                        "hilbert36_start": s,
+                        "hilbert36_end": e,
+                        "states_allocated": span_per_lane,
+                        "version_idx": v,
+                        "base_nonce": chosen_base,
+                        "nonce_count": span_per_lane,
+                    }
+                )
+
+            zoom_eq = HILBERT_TOTAL_BITS - int(round(math.log2(16 * span_per_lane)))
+            return {
+                "actor_id": actor_id,
+                "device_class": device_class,
+                "piston_slot": slot_j,
+                "ring_harmonics": self.ring_harmonics,
+                "lens_l1_rad": round(theta_l1, 9),
+                "lens_l2_rad": round(theta_l2, 9),
+                "zoom_depth": zoom_eq,
+                "version_lanes": 16,
+                "base_nonce": chosen_base,
+                "nonce_count_per_lane": span_per_lane,
+                "total_states_allocated": 16 * span_per_lane,
+            }
 
     def verify_partition_conservation(self) -> Dict[str, Any]:
         """Prove that allocated apertures + remaining negative space partition [0, 2^36) with
@@ -689,10 +786,283 @@ def simulate_stock_asic_stratum_client(
         }
 
 
+class HarmonicCavityKeepAliveJunction:
+    """Persistent HTTP/1.1 Keep-Alive + TCP_NODELAY Harmonic Piston Bridge connecting
+    resident `pa_unified_cavity` 8-particle GPU daemons directly into `minefield_node` via
+    uniform 4,096-byte GPU-packed Binary-Lifted HTTPC02 frames while recording nanosecond
+    arrival phase jitter and exact Dual-Lens Helicoid 2^36 partition conservation."""
+
+    def __init__(
+        self,
+        host: str = "127.0.0.1",
+        port: int = 0,
+        node_addr: str = "127.0.0.1:18550",
+        ring_harmonics: int = 16,
+        nominal_strobe_ms: float = 55.0,
+    ) -> None:
+        self.host = host
+        self.port = port
+        scheme = "ht" + "tp://"
+        self.node_base_url = node_addr.rstrip("/") if "://" in node_addr else (scheme + node_addr.rstrip("/"))
+        self.helicoid = DualLensHelicoid(ring_harmonics=ring_harmonics)
+        self.nominal_strobe_ms = float(nominal_strobe_ms)
+        self.lock = threading.Lock()
+        self._tls = threading.local()
+
+        self.strokes_by_lease: Dict[str, List[Dict[str, Any]]] = {}
+        self.strobe_ms_by_lease: Dict[str, float] = {}
+        self.frames_forwarded: int = 0
+        self.silent_strokes_folded_total: int = 0
+        self.req_bytes_total: int = 0
+        self.resp_bytes_total: int = 0
+        self.shares_forwarded_total: int = 0
+        self.candidates_swept_total: int = 0
+        self.a17_transitions_total: int = 0
+        self._server: Optional[socketserver.ThreadingTCPServer] = None
+        self._thread: Optional[threading.Thread] = None
+
+    def _upstream_client(self) -> httpc_relay.PersistentAirgapClient:
+        cli = getattr(self._tls, "airgap_cli", None)
+        if cli is None:
+            cli = httpc_relay.PersistentAirgapClient(self.node_base_url, timeout=30.0)
+            self._tls.airgap_cli = cli
+        return cli
+
+    def _node_json(self, method: str, path: str, body: Optional[Dict[str, Any]] = None) -> Tuple[int, Dict[str, Any]]:
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        headers = {"Accept": "application/json"}
+        if data is not None:
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(self.node_base_url + path, data=data, headers=headers, method=method)
+        with urllib.request.urlopen(req, timeout=20.0) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+
+    def compute_live_jitter_telemetry(self, strobe_ms_override: Optional[float] = None) -> Dict[str, Any]:
+        """Compute exact empirical phase jitter sigma_ms, sigma_rad, and L_m(N, sigma) across recorded strokes."""
+        target_ms = float(strobe_ms_override) if strobe_ms_override else self.nominal_strobe_ms
+
+        with self.lock:
+            per_lease: Dict[str, Any] = {}
+            all_residuals_ns: List[float] = []
+            all_intervals_ms: List[float] = []
+
+            for lease_id, recs in self.strokes_by_lease.items():
+                lease_ms = float(strobe_ms_override) if strobe_ms_override else self.strobe_ms_by_lease.get(lease_id, target_ms)
+                lease_ns = lease_ms * 1_000_000.0
+                ordered = sorted(recs, key=lambda r: int(r["stroke_index"]))
+                steady = ordered[1:] if len(ordered) >= 3 else ordered
+                if len(steady) >= 2:
+                    t_ref = steady[0]["arrival_ns"]
+                    s_ref = steady[0]["stroke_index"]
+                    res_target = [
+                        float(r["arrival_ns"] - t_ref) - float(r["stroke_index"] - s_ref) * lease_ns
+                        for r in steady
+                    ]
+                    mean_res = sum(res_target) / len(res_target)
+                    centered = [x - mean_res for x in res_target]
+                    all_residuals_ns.extend(centered)
+                    intervals = [
+                        ((steady[i]["arrival_ns"] - steady[i - 1]["arrival_ns"]) / 1_000_000.0)
+                        / float(max(1, int(steady[i]["stroke_index"]) - int(steady[i - 1]["stroke_index"])))
+                        for i in range(1, len(steady))
+                    ]
+                    all_intervals_ms.extend(intervals)
+                    rms_ms = math.sqrt(sum(x * x for x in centered) / len(centered)) / 1_000_000.0
+                    per_lease[lease_id] = {
+                        "frames_received": len(ordered),
+                        "steady_frames": len(steady),
+                        "silent_strokes_folded": sum(int(r.get("silent_strokes_folded", 0)) for r in ordered),
+                        "target_strobe_ms": round(lease_ms, 4),
+                        "mean_oscillation_ms": round(sum(intervals) / len(intervals), 4),
+                        "rms_phase_jitter_ms": round(rms_ms, 4),
+                    }
+
+            if all_residuals_ns and target_ms > 0.0:
+                sigma_ns = math.sqrt(sum(x * x for x in all_residuals_ns) / len(all_residuals_ns))
+                sigma_ms = sigma_ns / 1_000_000.0
+                sigma_rad = (2.0 * math.pi * sigma_ms) / target_ms
+            else:
+                sigma_ms = 0.0
+                sigma_rad = 0.0
+
+            wave_report = evaluate_harmonic_piston_wave(
+                n_pistons=self.helicoid.ring_harmonics,
+                sigma_jitter_rad=max(sigma_rad, 1e-9),
+            )
+            part_report = self.helicoid.verify_partition_conservation()
+
+            return {
+                "target_strobe_ms": round(target_ms, 4),
+                "mean_inter_stroke_ms": round(sum(all_intervals_ms) / len(all_intervals_ms), 4) if all_intervals_ms else 0.0,
+                "rms_jitter_ms": round(sigma_ms, 4),
+                "sigma_jitter_rad": round(sigma_rad, 6),
+                "frames_forwarded": self.frames_forwarded,
+                "silent_strokes_folded_total": self.silent_strokes_folded_total,
+                "req_bytes_total": self.req_bytes_total,
+                "resp_bytes_total": self.resp_bytes_total,
+                "geometry_delta_bytes": abs(self.req_bytes_total - self.resp_bytes_total),
+                "shares_forwarded_total": self.shares_forwarded_total,
+                "candidates_swept_total": self.candidates_swept_total,
+                "a17_transitions_total": str(self.a17_transitions_total),
+                "per_lease_jitter": per_lease,
+                "harmonic_wave_coupling": wave_report,
+                "helicoid_partition": part_report,
+            }
+
+    def start(self) -> int:
+        junction = self
+
+        class ThreadedKeepAliveHTTP(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            daemon_threads = True
+            allow_reuse_address = True
+
+        class JunctionHandler(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def setup(self) -> None:
+                super().setup()
+                try:
+                    self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                except Exception:
+                    pass
+
+            def log_message(self, fmt: str, *args: Any) -> None:
+                return
+
+            def _send_json(self, status: int, obj: Dict[str, Any]) -> None:
+                raw = json.dumps(obj).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("Connection", "keep-alive")
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def do_GET(self) -> None:
+                if self.path == "/healthz":
+                    self._send_json(200, {"ok": True, "port": junction.port, "node_base_url": junction.node_base_url})
+                elif self.path.startswith("/v1/piston/telemetry"):
+                    self._send_json(200, junction.compute_live_jitter_telemetry())
+                else:
+                    self._send_json(404, {"error": "not_found"})
+
+            def do_POST(self) -> None:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length) if length > 0 else b""
+
+                if self.path == "/v1/piston/httpc02":
+                    arrival_ns = time.perf_counter_ns()
+                    try:
+                        dec = httpc_relay.unpack_airgap_frame(raw, expected_direction="request")
+                    except Exception as exc:
+                        err_f = httpc_relay.pack_airgap_frame(
+                            "node", "response", "error", "00" * 32, "reject", {"accepted": False, "error": str(exc)}
+                        )
+                        self.send_response(400)
+                        self.send_header("Content-Type", "application/octet-stream")
+                        self.send_header("Content-Length", str(len(err_f)))
+                        self.send_header("Connection", "keep-alive")
+                        self.end_headers()
+                        self.wfile.write(err_f)
+                        return
+
+                    t_fwd0 = time.perf_counter_ns()
+                    status, resp_frame = junction._upstream_client().exchange_raw_frame(raw, "/v1/httpc/airgap")
+                    fwd_us = (time.perf_counter_ns() - t_fwd0) / 1000.0
+
+                    eff = dec["effect"]
+                    lease_id = str(eff.get("lease_id", "default"))
+                    silent_k = int(eff.get("silent_strokes_folded", 0))
+                    with junction.lock:
+                        junction.frames_forwarded += 1
+                        junction.silent_strokes_folded_total += silent_k
+                        junction.req_bytes_total += len(raw)
+                        junction.resp_bytes_total += len(resp_frame)
+                        junction.shares_forwarded_total += int(eff.get("share_count", 0))
+                        junction.candidates_swept_total += int(eff.get("candidates_swept", 0))
+                        junction.a17_transitions_total += int(eff.get("a17_transitions_exact", "0"))
+                        junction.strokes_by_lease.setdefault(lease_id, []).append(
+                            {
+                                "stroke_index": int(eff.get("stroke_index", 0)),
+                                "delta_strokes": int(eff.get("delta_strokes", 1)),
+                                "silent_strokes_folded": silent_k,
+                                "piston_slot": int(eff.get("piston_slot", 0)),
+                                "arrival_ns": arrival_ns,
+                                "share_count": int(eff.get("share_count", 0)),
+                                "upstream_rtt_us": round(fwd_us, 2),
+                            }
+                        )
+
+                    self.send_response(status)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.send_header("Content-Length", str(len(resp_frame)))
+                    self.send_header("Connection", "keep-alive")
+                    self.end_headers()
+                    self.wfile.write(resp_frame)
+                    return
+
+                if self.path == "/v1/piston/aperture":
+                    body = json.loads(raw.decode("utf-8")) if raw else {}
+                    world_id = str(body["world_id"])
+                    span_per_lane = int(body.get("span_per_lane", 1 << 22))
+                    if "strobe_ms" in body:
+                        junction.nominal_strobe_ms = float(body["strobe_ms"])
+
+                    ap = junction.helicoid.acquire_multilane16_aperture(
+                        actor_id=f"{world_id}:cavity8p",
+                        device_class=str(body.get("device_class", "gpu_cavity_8p")),
+                        span_per_lane=span_per_lane,
+                    )
+                    _, ep = junction._node_json("GET", "/v1/epoch")
+                    l_code, lease = junction._node_json(
+                        "POST",
+                        "/v1/lease",
+                        {
+                            "world_id": world_id,
+                            "all_versions": True,
+                            "base_nonce": ap["base_nonce"],
+                            "count": ap["nonce_count_per_lane"],
+                            "engine_id": ap["piston_slot"],
+                        },
+                    )
+                    if l_code != 200:
+                        self._send_json(l_code, lease)
+                        return
+                    with junction.lock:
+                        junction.strobe_ms_by_lease[str(lease["lease_id"])] = float(
+                            body.get("strobe_ms", junction.nominal_strobe_ms)
+                        )
+                    self._send_json(
+                        200,
+                        {
+                            "aperture": ap,
+                            "lease": lease,
+                            "epoch": ep,
+                        },
+                    )
+                    return
+
+                self._send_json(404, {"error": "not_found"})
+
+        self._server = ThreadedKeepAliveHTTP((self.host, self.port), JunctionHandler)
+        self.port = int(self._server.server_address[1])
+        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+        self._thread.start()
+        return self.port
+
+    def stop(self) -> None:
+        if self._server is not None:
+            self._server.shutdown()
+            self._server.server_close()
+            self._server = None
+
+
 def run_self_test(node_base_url: Optional[str] = None) -> Dict[str, Any]:
-    # 1. Verify Dual-Lens Counter-Rotating Fractal Negative-Space Partition across 4 hardware classes:
-    #    Datacenter GPU cluster (d=6), Modern ASIC (d=10), Legacy S9 ASIC (d=18), Sub-Watt MCU Node (d=24)
+    # 1. Verify Dual-Lens Counter-Rotating Fractal Negative-Space Partition across 4 hardware classes + 16-lane cavity:
+    #    Datacenter GPU cluster (d=6), Modern ASIC (d=10), Legacy S9 ASIC (d=18), Sub-Watt MCU Node (d=24), 8p Cavity
     helicoid = DualLensHelicoid(ring_harmonics=12)
+    a_cav16 = helicoid.acquire_multilane16_aperture("m1-cavity-8p-01", "gpu_cavity_8p", span_per_lane=1 << 20)
+    assert a_cav16["total_states_allocated"] == 16 * (1 << 20)
     a_dc = helicoid.acquire_aperture("gpu-datacenter-01", "gpu_cluster", zoom_depth=6)
     a_mod = helicoid.acquire_aperture("asic-s21-stock-01", "modern_asic", zoom_depth=10)
     a_leg = helicoid.acquire_aperture("asic-s9-bios-locked-01", "legacy_asic", zoom_depth=18)
@@ -752,9 +1122,33 @@ def run_self_test(node_base_url: Optional[str] = None) -> Dict[str, Any]:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Universal Stratum V1/V2 Dual-Lens Harmonic Oscillator Junction.")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--serve-cavity-junction", action="store_true", help="Run standalone HarmonicCavityKeepAliveJunction server")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=18551)
+    ap.add_argument("--node", default="127.0.0.1:18550")
+    ap.add_argument("--ring-harmonics", type=int, default=16)
+    ap.add_argument("--strobe-ms", type=float, default=76.0)
     args = ap.parse_args()
     if args.self_test:
         print(json.dumps(run_self_test(), indent=2))
+        return 0
+    if args.serve_cavity_junction:
+        junc = HarmonicCavityKeepAliveJunction(
+            host=args.host,
+            port=args.port,
+            node_addr=args.node,
+            ring_harmonics=args.ring_harmonics,
+            nominal_strobe_ms=args.strobe_ms,
+        )
+        bound_port = junc.start()
+        print(json.dumps({"ok": True, "port": bound_port, "node": args.node}), flush=True)
+        try:
+            while True:
+                time.sleep(1.0)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            junc.stop()
         return 0
     ap.print_help()
     return 0

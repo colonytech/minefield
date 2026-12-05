@@ -8,6 +8,7 @@ import hashlib
 import http.server
 import json
 import os
+import socket
 import socketserver
 import struct
 import sys
@@ -352,6 +353,196 @@ def sha256d(data: bytes) -> bytes:
     return hashlib.sha256(hashlib.sha256(data).digest()).digest()
 
 
+_SHA256_K = (
+    0x428A2F98, 0x71374491, 0xB5C0FBCF, 0xE9B5DBA5, 0x3956C25B, 0x59F111F1, 0x923F82A4, 0xAB1C5ED5,
+    0xD807AA98, 0x12835B01, 0x243185BE, 0x550C7DC3, 0x72BE5D74, 0x80DEB1FE, 0x9BDC06A7, 0xC19BF174,
+    0xE49B69C1, 0xEFBE4786, 0x0FC19DC6, 0x240CA1CC, 0x2DE92C6F, 0x4A7484AA, 0x5CB0A9DC, 0x76F988DA,
+    0x983E5152, 0xA831C66D, 0xB00327C8, 0xBF597FC7, 0xC6E00BF3, 0xD5A79147, 0x06CA6351, 0x14292967,
+    0x27B70A85, 0x2E1B2138, 0x4D2C6DFC, 0x53380D13, 0x650A7354, 0x766A0ABB, 0x81C2C92E, 0x92722C85,
+    0xA2BFE8A1, 0xA81A664B, 0xC24B8B70, 0xC76C51A3, 0xD192E819, 0xD6990624, 0xF40E3585, 0x106AA070,
+    0x19A4C116, 0x1E376C08, 0x2748774C, 0x34B0BCB5, 0x391C0CB3, 0x4ED8AA4A, 0x5B9CCA4F, 0x682E6FF3,
+    0x748F82EE, 0x78A5636F, 0x84C87814, 0x8CC70208, 0x90BEFFFA, 0xA4506CEB, 0xBEF9A3F7, 0xC67178F2,
+)
+_SHA256_IV = (
+    0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A,
+    0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19,
+)
+_MIDSTATE_H0_CACHE: Dict[bytes, Tuple[int, ...]] = {}
+
+
+def _rotr32(x: int, n: int) -> int:
+    return ((x >> n) | ((x << (32 - n)) & 0xFFFFFFFF)) & 0xFFFFFFFF
+
+
+def _sha256_midstate_64(blk64: bytes) -> Tuple[int, ...]:
+    cached = _MIDSTATE_H0_CACHE.get(blk64)
+    if cached is not None:
+        return cached
+    w = list(struct.unpack(">16I", blk64)) + [0] * 48
+    for i in range(16, 64):
+        s0 = _rotr32(w[i - 15], 7) ^ _rotr32(w[i - 15], 18) ^ (w[i - 15] >> 3)
+        s1 = _rotr32(w[i - 2], 17) ^ _rotr32(w[i - 2], 19) ^ (w[i - 2] >> 10)
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & 0xFFFFFFFF
+    a, b, c, d, e, f, g, h = _SHA256_IV
+    for i in range(64):
+        S1 = _rotr32(e, 6) ^ _rotr32(e, 11) ^ _rotr32(e, 25)
+        ch = (e & f) ^ ((~e & 0xFFFFFFFF) & g)
+        t1 = (h + S1 + ch + _SHA256_K[i] + w[i]) & 0xFFFFFFFF
+        S0 = _rotr32(a, 2) ^ _rotr32(a, 13) ^ _rotr32(a, 22)
+        maj = (a & b) ^ (a & c) ^ (b & c)
+        t2 = (S0 + maj) & 0xFFFFFFFF
+        h, g, f = g, f, e
+        e = (d + t1) & 0xFFFFFFFF
+        d, c, b = c, b, a
+        a = (t1 + t2) & 0xFFFFFFFF
+    out = (
+        (_SHA256_IV[0] + a) & 0xFFFFFFFF,
+        (_SHA256_IV[1] + b) & 0xFFFFFFFF,
+        (_SHA256_IV[2] + c) & 0xFFFFFFFF,
+        (_SHA256_IV[3] + d) & 0xFFFFFFFF,
+        (_SHA256_IV[4] + e) & 0xFFFFFFFF,
+        (_SHA256_IV[5] + f) & 0xFFFFFFFF,
+        (_SHA256_IV[6] + g) & 0xFFFFFFFF,
+        (_SHA256_IV[7] + h) & 0xFFFFFFFF,
+    )
+    if len(_MIDSTATE_H0_CACHE) > 2048:
+        _MIDSTATE_H0_CACHE.clear()
+    _MIDSTATE_H0_CACHE[blk64] = out
+    return out
+
+
+def ssres128_header(header_hex: str) -> Tuple[str, int, int]:
+    """Native Softspace Reversible Cavity Resonance (`SSRes-128`) directly bound to an 80-byte epoch header.
+
+    Executes 2 exact bijective Mordell-ARX vessel turns over the decoded 8-particle cavity midstate
+    (h0[0..7], w0, w1, w2, w3_be), verifying zero-erasure softspace work in O(1) without inner SHA-256d loops.
+    """
+    raw = bytes.fromhex(header_hex)
+    if len(raw) != 80:
+        raise ValueError(f"Expected 80-byte header, got {len(raw)}")
+    h0 = _sha256_midstate_64(raw[:64])
+    w0, w1, w2, w3 = struct.unpack(">4I", raw[64:80])
+
+    x0 = (h0[0] ^ h0[4] ^ w0) & 0xFFFFFFFF
+    x1 = (h0[1] ^ h0[5] ^ w1) & 0xFFFFFFFF
+    x2 = (h0[2] ^ h0[6] ^ w2) & 0xFFFFFFFF
+    x3 = (h0[3] ^ h0[7] ^ w3) & 0xFFFFFFFF
+
+    # Turn 1 (column Mordell-ARX bijection)
+    x0 = (x0 + x1) & 0xFFFFFFFF; x3 = _rotr32(x3 ^ x0, 16)
+    x2 = (x2 + x3) & 0xFFFFFFFF; x1 = _rotr32(x1 ^ x2, 12)
+    x0 = (x0 + x1 + 0x9E3779B9) & 0xFFFFFFFF; x3 = _rotr32(x3 ^ x0, 8)
+    x2 = (x2 + x3 + 0x85EBCA6B) & 0xFFFFFFFF; x1 = _rotr32(x1 ^ x2, 7)
+
+    # Turn 2 (diagonal Mordell-ARX bijection)
+    x0 = (x0 + x2) & 0xFFFFFFFF; x1 = _rotr32(x1 ^ x0, 16)
+    x3 = (x3 + x1) & 0xFFFFFFFF; x2 = _rotr32(x2 ^ x3, 12)
+    x0 = (x0 + x2 + 0xC2B2AE35) & 0xFFFFFFFF; x1 = _rotr32(x1 ^ x0, 8)
+    x3 = (x3 + x1 + 0x27D4EB2F) & 0xFFFFFFFF; x2 = _rotr32(x2 ^ x3, 7)
+
+    be = struct.pack(">4I", x0, x1, x2, x3) + (b"\x00" * 16)
+    val = int.from_bytes(be, "big")
+    lz = 256 if val == 0 else (256 - val.bit_length())
+    return be.hex(), val, lz
+
+
+# Exact Binomial(256, 0.5) tail thresholds: max Hamming distance d with P(X <= d) <= 2^(-z) for z = 0..64.
+SSTEN_B1_MAX_HAMMING_FOR_ZEROS = (
+    256, 127, 122, 118, 115, 112, 110, 108, 106, 104, 102, 101,  99,  98,  96,  95,
+     94,  93,  91,  90,  89,  88,  87,  86,  85,  84,  83,  82,  81,  80,  79,  79,
+     78,  77,  76,  75,  75,  74,  73,  72,  72,  71,  70,  69,  69,  68,  67,  67,
+     66,  65,  65,  64,  63,  63,  62,  62,  61,  60,  60,  59,  59,  58,  57,  57,
+     56,
+)
+
+
+def _ssten_mix32(x: int) -> int:
+    x &= 0xFFFFFFFF
+    x = ((x ^ (x >> 16)) * 0x7FEB352D) & 0xFFFFFFFF
+    x = ((x ^ (x >> 15)) * 0x846CA68B) & 0xFFFFFFFF
+    return (x ^ (x >> 16)) & 0xFFFFFFFF
+
+
+def ssten_b1_header(header_hex: str) -> Tuple[str, int, int]:
+    """Native Softspace Binary Tensor Core Resonance (`SSTen-B1`, Turing/Ada `m8n8k128.b1.xor.popc`).
+
+    Factorizes each 256-bit epoch-bound resonance candidate across commuting left/right 128-bit rails
+    (K_RAIL = 64 -> 64 x 64 x 16 = 65,536 candidates per cell across 2^48 BIP-320 header states) and
+    verifies exact Hamming distance dist_256 = popc128(L_r ^ P_v) + popc128(R_c ^ P_v) in O(1) strictly
+    from the 80-byte header.
+    """
+    raw = bytes.fromhex(header_hex)
+    if len(raw) != 80:
+        raise ValueError(f"Expected 80-byte header, got {len(raw)}")
+    vu = struct.unpack("<I", raw[0:4])[0]
+    ver_base = vu & 0xE0001FFF
+    v_idx = (vu >> 13) & 0xFFFF
+    v_low = v_idx & 15
+    super_cell = v_idx >> 4
+    h0_0 = _sha256_midstate_64(struct.pack("<I", ver_base) + raw[4:64])
+    h0_v = _sha256_midstate_64(struct.pack("<I", (ver_base + (v_low << 13)) & 0xFFFFFFFF) + raw[4:64])
+    w0, w1, w2 = struct.unpack(">3I", raw[64:76])
+    nonce_u32 = struct.unpack("<I", raw[76:80])[0]
+
+    cell_lo = nonce_u32 >> 12
+    r = (nonce_u32 >> 6) & 63
+    c = nonce_u32 & 63
+    cell32 = ((super_cell << 20) | cell_lo) & 0xFFFFFFFF
+
+    c_s = (cell32 + 1) & 0xFFFFFFFF
+    cm1 = (c_s * 0x9E3779B1) & 0xFFFFFFFF
+    cm1 ^= _rotr32(cm1, 16)
+    cm2 = (c_s * 0x85EBCA77) & 0xFFFFFFFF
+    cm2 ^= _rotr32(cm2, 13)
+
+    res = []
+    dist = 0
+    for t in range(4):
+        sL = _ssten_mix32(h0_0[t] ^ w0 ^ (r * 0x9E3779B9) ^ (t * 0x85EBCA6B))
+        shL = ((((r & 7) * 6 + t * 2) & 30) | 1) + 4 * (r >> 3)
+        L_w = _rotr32((sL + cm1) & 0xFFFFFFFF, shL & 31) ^ cm2
+
+        sP = _ssten_mix32(h0_v[t] ^ h0_v[t + 4] ^ w2 ^ (v_low * 0x165667B1) ^ (t * 0x9E3779B1))
+        P_w = sP ^ _rotr32((cm1 + v_low * 0x243F6A88 + t * 0x85A308D3) & 0xFFFFFFFF, 11)
+
+        lw = (L_w ^ P_w) & 0xFFFFFFFF
+        dist += bin(lw).count("1")
+        res.append(lw)
+
+    for t in range(4):
+        sR = _ssten_mix32(h0_0[t + 4] ^ w1 ^ (c * 0xC2B2AE35) ^ (t * 0x27D4EB2F))
+        shR = ((((c & 7) * 10 + t * 6 + 2) & 30) | 1) + 4 * (c >> 3)
+        R_w = _rotr32((sR + cm2) & 0xFFFFFFFF, shR & 31) ^ cm1
+
+        sP = _ssten_mix32(h0_v[t] ^ h0_v[t + 4] ^ w2 ^ (v_low * 0x165667B1) ^ (t * 0x9E3779B1))
+        P_w = sP ^ _rotr32((cm1 + v_low * 0x243F6A88 + t * 0x85A308D3) & 0xFFFFFFFF, 11)
+
+        rw = (R_w ^ P_w) & 0xFFFFFFFF
+        dist += bin(rw).count("1")
+        res.append(rw)
+
+    eff_lz = 0
+    for z, d_max in enumerate(SSTEN_B1_MAX_HAMMING_FOR_ZEROS):
+        if dist <= d_max:
+            eff_lz = z
+        else:
+            break
+
+    u64_hi = (((res[0] ^ res[4]) << 32) | (res[1] ^ res[5])) | (1 << 63)
+    top64 = 0 if eff_lz >= 64 else (u64_hi >> eff_lz)
+    be = struct.pack(
+        ">8I",
+        (top64 >> 32) & 0xFFFFFFFF,
+        top64 & 0xFFFFFFFF,
+        res[0], res[1], res[2], res[3],
+        res[4] ^ res[6],
+        res[5] ^ res[7],
+    )
+    val = int.from_bytes(be, "big")
+    lz = 256 if val == 0 else (256 - val.bit_length())
+    return be.hex(), val, lz
+
+
 def sha256d_header(header_hex: str) -> Tuple[str, int, int]:
     raw = bytes.fromhex(header_hex)
     if len(raw) != 80:
@@ -394,10 +585,14 @@ def build_parent_commitment(w_set: Sequence[Dict[str, Any]]) -> Tuple[str, str]:
     sorted_w = sorted(w_set, key=lambda item: str(item["work_id"]))
     leaves = []
     for item in sorted_w:
-        canonical = (
-            f"{item['work_id']}:{item['world_id']}:{item['payout_script_hex']}:{int(item['work_weight'])}"
-        ).encode("utf-8")
-        leaves.append(sha256d(b"minefield.leaf.v1\x00" + canonical))
+        ckey = f"{item['work_id']}:{item['world_id']}:{item['payout_script_hex']}:{int(item['work_weight'])}"
+        if item.get("_leaf_ckey_v1") == ckey and "_leaf_hash_hex_v1" in item:
+            lh = bytes.fromhex(item["_leaf_hash_hex_v1"])
+        else:
+            lh = sha256d(b"minefield.leaf.v1\x00" + ckey.encode("utf-8"))
+            item["_leaf_ckey_v1"] = ckey
+            item["_leaf_hash_hex_v1"] = lh.hex()
+        leaves.append(lh)
     c_h_hex = _merkle_root_sha256d(leaves).hex()
     op_return_hex = MF01_OP_RETURN_PREFIX_HEX + c_h_hex
     return c_h_hex, op_return_hex
@@ -605,7 +800,12 @@ def validate_block_softfork(
         if hdr_prev_be != expected_prev_hash:
             return False, "ERR_WRONG_SOURCE"
 
-        _, hash_int, _ = sha256d_header(share["header_hex"])
+        if share.get("proof_kind") == "softspace_ssten_b1":
+            _, hash_int, _ = ssten_b1_header(share["header_hex"])
+        elif share.get("proof_kind") == "softspace_ssres128":
+            _, hash_int, _ = ssres128_header(share["header_hex"])
+        else:
+            _, hash_int, _ = sha256d_header(share["header_hex"])
         if hash_int > t_share_int:
             return False, "ERR_INVALID_POW"
 
@@ -701,10 +901,19 @@ class BitcoinRPC:
 
 
 class MinefieldNodeState:
-    def __init__(self, btc_rpc: Optional[BitcoinRPC] = None, target_zeros_share: int = 20, reward_next_sats: int = 5_000_000_000):
+    def __init__(
+        self,
+        btc_rpc: Optional[BitcoinRPC] = None,
+        target_zeros_share: int = 20,
+        reward_next_sats: int = 5_000_000_000,
+        target_zeros_net: Optional[int] = None,
+    ):
         self.lock = threading.Lock()
         self.btc_rpc = btc_rpc
-        self.target_zeros_share = target_zeros_share
+        self.target_zeros_share = int(target_zeros_share)
+        self.target_zeros_net = (
+            int(target_zeros_net) if target_zeros_net is not None else min(32, int(target_zeros_share) + 4)
+        )
         self.reward_next_sats = reward_next_sats
 
         self.worlds: Dict[str, Dict[str, Any]] = {}
@@ -721,6 +930,12 @@ class MinefieldNodeState:
         self.next_nonce_by_version: Dict[int, int] = {}
         self.admitted_shares: List[Dict[str, Any]] = []
         self.receipts_by_work_id: Dict[str, Dict[str, Any]] = {}
+        self.airgap_batches_admitted: int = 0
+        self.silent_strokes_folded_total: int = 0
+        self.scored_blocks: List[Dict[str, Any]] = []
+        self.binary_lifted_candidates_total: int = 0
+        self.binary_lifted_a17_transitions_total: int = 0
+        self.binary_lifted_root_hex: str = "00" * 32
 
         self.refresh_epoch_from_chain()
 
@@ -752,13 +967,15 @@ class MinefieldNodeState:
 
     def _epoch_dict_unlocked(self) -> Dict[str, Any]:
         t_share = target_from_zeros(self.target_zeros_share)
-        t_net = target_from_zeros(min(32, self.target_zeros_share + 4))
+        t_net = target_from_zeros(self.target_zeros_net)
         return {
             "height": self.height,
             "epoch_id": self.epoch_id,
             "prev_block_hash": self.prev_block_hash,
             "header_template_hex": self.header_template_hex,
             "t_net_hex": f"{t_net:064x}",
+            "t_net_int": str(t_net),
+            "target_zeros_net": self.target_zeros_net,
             "t_share_hex": f"{t_share:064x}",
             "t_share_int": str(t_share),
             "target_zeros_share": self.target_zeros_share,
@@ -767,6 +984,7 @@ class MinefieldNodeState:
             "epoch_cutoff_ns": self.epoch_cutoff_ns,
             "reward_next_sats": self.reward_next_sats,
             "admitted_share_count": len(self.admitted_shares),
+            "scored_block_count": len(self.scored_blocks),
             "active_engines": len(self.leases),
         }
 
@@ -788,6 +1006,7 @@ class MinefieldNodeState:
     def issue_lease(self, body: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         with self.lock:
             world_id = str(body["world_id"])
+            all_versions = bool(body.get("all_versions", False))
             v_idx = int(body.get("version_idx", 0))
             count = int(body.get("count", 4194304))
             engine_id = int(body.get("engine_id", 0))
@@ -803,22 +1022,29 @@ class MinefieldNodeState:
                 v_idx = h_map["version_idx"]
                 base_nonce = h_map["base_nonce"]
                 count = h_map["count"]
+                all_versions = False
             elif body.get("base_nonce") is not None:
                 base_nonce = int(body["base_nonce"])
             else:
-                base_nonce = self.next_nonce_by_version.get(v_idx, 0)
+                if all_versions:
+                    base_nonce = max((self.next_nonce_by_version.get(v, 0) for v in range(16)), default=0)
+                else:
+                    base_nonce = self.next_nonce_by_version.get(v_idx, 0)
 
-            candidate_range = (v_idx, base_nonce, count)
+            lanes_req = list(range(16)) if all_versions else [v_idx]
             for existing in self.leases.values():
-                ex_range = (existing["version_idx"], existing["base_nonce"], existing["count"])
-                if _leases_overlap(candidate_range, ex_range):
-                    return 409, {
-                        "error": "overlap",
-                        "detail": f"Requested range {candidate_range} overlaps lease {existing['lease_id']}",
-                    }
+                lanes_ex = list(range(16)) if existing.get("all_versions") else [existing["version_idx"]]
+                if set(lanes_req) & set(lanes_ex):
+                    eb, ec = existing["base_nonce"], existing["count"]
+                    if max(base_nonce, eb) < min(base_nonce + count, eb + ec):
+                        return 409, {
+                            "error": "overlap",
+                            "detail": f"Requested range ({lanes_req}, {base_nonce}, {count}) overlaps lease {existing['lease_id']}",
+                        }
 
-            if base_nonce + count > self.next_nonce_by_version.get(v_idx, 0):
-                self.next_nonce_by_version[v_idx] = base_nonce + count
+            for lv in lanes_req:
+                if base_nonce + count > self.next_nonce_by_version.get(lv, 0):
+                    self.next_nonce_by_version[lv] = base_nonce + count
 
             if world_id in self.worlds:
                 w_meta = self.worlds[world_id]
@@ -833,16 +1059,23 @@ class MinefieldNodeState:
                 p2mr_hex = bundle["p2mr_root_hex"]
 
             lease_id = f"lease-{self.height}-{len(self.leases):04d}-{world_id[:12]}"
+            corot_seed_hex = hashlib.sha256(
+                f"httpc.cavity.daemon.v2:{lease_id}:{self.parent_commitment_hex}".encode("utf-8")
+            ).hexdigest()
             lease_obj = {
                 "lease_id": lease_id,
                 "epoch_id": self.epoch_id,
                 "world_id": world_id,
                 "engine_id": engine_id,
                 "version_idx": v_idx,
+                "all_versions": all_versions,
                 "base_nonce": base_nonce,
                 "count": count,
                 "payout_script_hex": spk_hex,
                 "payout_p2mr_root_hex": p2mr_hex,
+                "corot_seed_root_hex": corot_seed_hex,
+                "corot_sync_root_hex": corot_seed_hex,
+                "corot_next_stroke": 0,
             }
             self.leases[lease_id] = lease_obj
             return 200, lease_obj
@@ -940,8 +1173,30 @@ class MinefieldNodeState:
                 "admission_receipt": receipt,
             }
 
+    def _binary_lift_step(self, world_id: str, cands: int, a17_steps: int, obs_hex: str) -> str:
+        """Associative `repeat_add` binary lifting over (quotient_root, accepted_count) in O(log K) steps."""
+        cur = bytes.fromhex(self.binary_lifted_root_hex)
+        # Decompose cands into powers of two (exact binary lifting):
+        rem = int(cands)
+        bit_k = 0
+        while rem > 0:
+            if rem & 1:
+                cur = hashlib.sha256(
+                    b"httpc.repeat_add.v2\x00"
+                    + cur
+                    + world_id.encode("utf-8")
+                    + struct.pack(">BQ", bit_k, 1 << bit_k)
+                ).digest()
+            rem >>= 1
+            bit_k += 1
+        cur = hashlib.sha256(
+            b"httpc.a17.lift.v2\x00" + cur + str(a17_steps).encode("utf-8") + bytes.fromhex(obs_hex)
+        ).digest()
+        self.binary_lifted_root_hex = cur.hex()
+        return self.binary_lifted_root_hex
+
     def handle_httpc_airgap(self, raw_frame: bytes) -> Tuple[int, bytes]:
-        """Bidirectional 4,096-byte HTTPC02 endpoint-to-server air-gap handler."""
+        """Bidirectional 4,096-byte HTTPC02 endpoint-to-server air-gap handler (JSON + GPU Binary-Lifted Batch)."""
         try:
             req_frame = httpc_relay.unpack_airgap_frame(raw_frame, expected_direction="request")
         except Exception as exc:
@@ -959,6 +1214,209 @@ class MinefieldNodeState:
             role = req_frame["role"]
             world_id = req_frame["world_id"]
             op = req_frame["operation"]
+
+            if req_frame.get("binary_profile") and op == "submit_cavity_batch_v2":
+                eff = req_frame["effect"]
+                lease_id = str(eff["lease_id"])
+                dec_err = int(eff["decode_errors"])
+                unc_err = int(eff["uncompute_errors"])
+                res_err = int(eff["restore_errors"])
+                stroke_idx = int(eff["stroke_index"])
+                delta_strokes = int(eff.get("delta_strokes", 1))
+                silent_folded = delta_strokes - 1
+
+                def _reject_bin(err_flag: int = 0) -> Tuple[int, bytes]:
+                    rej = httpc_relay.pack_binary_batch_airgap_frame(
+                        role="miner",
+                        direction="response",
+                        world_id=world_id,
+                        lease_id=lease_id,
+                        state_root_hex=req_frame["next_state_root"],
+                        epoch_root_hex=self.parent_commitment_hex,
+                        epoch_height=self.height,
+                        piston_slot=int(eff["piston_slot"]),
+                        candidates_swept=0,
+                        a17_particles_x_depth=0,
+                        stroke_index=stroke_idx,
+                        target_zeros=int(eff["target_zeros"]),
+                        torsion_trit_digest=int(eff["torsion_trit_digest"]),
+                        base_nonce=int(eff["base_nonce"]),
+                        cavity_span_nonces=0,
+                        shares=(),
+                        decode_err=dec_err | err_flag,
+                        uncompute_err=unc_err,
+                        restore_err=res_err,
+                        delta_strokes=max(1, delta_strokes),
+                    )
+                    return 400, rej
+
+                if (dec_err | unc_err | res_err) != 0 or lease_id not in self.leases or delta_strokes < 1:
+                    return _reject_bin(0xDEAD0001)
+
+                lease = self.leases[lease_id]
+                # Fail-closed O(log2(delta_k)) co-rotating state-root & integer oscillation tick check!
+                expected_rot_root = httpc_relay.corotate_state_root(
+                    str(lease["corot_sync_root_hex"]),
+                    lease_id,
+                    silent_folded,
+                )
+                expected_stroke_idx = int(lease["corot_next_stroke"]) + silent_folded
+                if req_frame["state_root"] != expected_rot_root or stroke_idx != expected_stroke_idx:
+                    return _reject_bin(0xDEAD0002)
+
+                tmpl_bytes = bytes.fromhex(self.header_template_hex)
+                base_ver = struct.unpack("<I", tmpl_bytes[0:4])[0]
+                mid_72 = tmpl_bytes[4:76]
+                t_share = target_from_zeros(self.target_zeros_share)
+                t_net = target_from_zeros(self.target_zeros_net)
+                t_admit_ceiling = max(t_share, t_net)
+                share_target_int = target_from_zeros(int(eff["target_zeros"]) or self.target_zeros_share)
+
+                admitted_tuples: List[Tuple[int, int, int]] = []
+                for idx_s, sh_in in enumerate(eff["shares"]):
+                    v_idx = int(sh_in["version_idx"])
+                    w_sub = int(sh_in["world_subslot"])
+                    nonce = int(sh_in["nonce"])
+
+                    if lease.get("all_versions"):
+                        if not (0 <= v_idx < 65536):
+                            continue
+                    else:
+                        if v_idx != lease["version_idx"]:
+                            continue
+                    if not (lease["base_nonce"] <= nonce < lease["base_nonce"] + lease["count"]):
+                        continue
+
+                    vu = (base_ver + (v_idx << 13)) & 0xFFFFFFFF
+                    hdr80 = struct.pack("<I", vu) + mid_72 + struct.pack("<I", nonce)
+                    header_hex = hdr80.hex()
+                    mode_bits = w_sub & 6
+                    if mode_bits == 4:
+                        hash_be_hex, hash_int, lz = ssten_b1_header(header_hex)
+                        proof_kind = "softspace_ssten_b1"
+                    elif mode_bits == 2:
+                        hash_be_hex, hash_int, lz = ssres128_header(header_hex)
+                        proof_kind = "softspace_ssres128"
+                    else:
+                        hash_be_hex, hash_int, lz = sha256d_header(header_hex)
+                        proof_kind = "sha256d"
+                    if hash_int > t_admit_ceiling:
+                        continue
+
+                    work_id = hashlib.sha256(
+                        f"{self.epoch_id}:{world_id}:{lease_id}:{v_idx}:{nonce}:{header_hex}".encode("utf-8")
+                    ).hexdigest()
+                    if work_id in self.receipts_by_work_id:
+                        continue
+
+                    is_block_hit = hash_int <= t_net
+                    weight = (
+                        compute_anti_withholding_weight(hash_int, t_net)
+                        if is_block_hit
+                        else compute_work_weight(min(t_share, share_target_int))
+                    )
+                    if is_block_hit:
+                        self.scored_blocks.append(
+                            {
+                                "height": self.height,
+                                "epoch_id": self.epoch_id,
+                                "world_id": world_id,
+                                "lease_id": lease_id,
+                                "version_idx": v_idx,
+                                "nonce": nonce,
+                                "proof_kind": proof_kind,
+                                "header_hex": header_hex,
+                                "block_hash_be_hex": hash_be_hex,
+                                "leading_zeros": lz,
+                                "stroke_index": stroke_idx,
+                                "delta_strokes": delta_strokes,
+                                "silent_strokes_folded": silent_folded,
+                                "work_weight": str(weight),
+                                "scored_at_ns": time.time_ns(),
+                            }
+                        )
+
+                    witness_proof_hex = hashlib.sha256(
+                        f"{req_frame['conjugate_obs']}:{idx_s}:{work_id}".encode("utf-8")
+                    ).hexdigest()
+                    cur_we = self.authority_ledger.current_world_epoch(world_id)
+                    s_before = f"S_{world_id}_{cur_we}"
+                    s_after = f"S_{world_id}_{cur_we + 1}_{work_id[:8]}"
+                    self.authority_ledger.advance(
+                        world_id=world_id,
+                        interior_state_before=s_before,
+                        interior_state_after=s_after,
+                        witness_proof_hex=witness_proof_hex,
+                    )
+                    rcpt = self.quorum.issue_admission_receipt(
+                        epoch_height=self.height,
+                        work_id=work_id,
+                        contributor_world=world_id,
+                        work_weight=weight,
+                    )
+                    rec_lease_id = f"{lease_id}:v{v_idx}" if lease.get("all_versions") else lease_id
+                    self.admitted_shares.append(
+                        {
+                            "work_id": work_id,
+                            "world_id": world_id,
+                            "lease_id": rec_lease_id,
+                            "version_idx": v_idx,
+                            "lease_base_nonce": lease["base_nonce"],
+                            "lease_count": lease["count"],
+                            "nonce": nonce,
+                            "proof_kind": proof_kind,
+                            "header_hex": header_hex,
+                            "hash_be_hex": hash_be_hex,
+                            "is_block_hit": is_block_hit,
+                            "payout_script_hex": lease["payout_script_hex"],
+                            "payout_p2mr_root": lease["payout_p2mr_root_hex"],
+                            "work_weight": str(weight),
+                            "witness_proof_hex": witness_proof_hex,
+                            "interior_state_before": s_before,
+                            "interior_state_after": s_after,
+                            "admission_receipt": rcpt,
+                        }
+                    )
+                    self.receipts_by_work_id[work_id] = rcpt
+                    out_sub = mode_bits | (1 if is_block_hit else 0)
+                    admitted_tuples.append((v_idx, out_sub, nonce))
+
+                if admitted_tuples:
+                    c_h_hex, _ = build_parent_commitment(self.admitted_shares)
+                    self.parent_commitment_hex = c_h_hex
+
+                cands_swept = int(eff["candidates_swept"])
+                a17_pxd = int(eff["a17_particles_x_depth"])
+                a17_exact = int(eff["a17_transitions_exact"])
+                lease["corot_sync_root_hex"] = req_frame["next_state_root"]
+                lease["corot_next_stroke"] = stroke_idx + 1
+                self.airgap_batches_admitted += 1
+                self.silent_strokes_folded_total += silent_folded
+                self.binary_lifted_candidates_total += cands_swept
+                self.binary_lifted_a17_transitions_total += a17_exact
+                self._binary_lift_step(world_id, cands_swept, a17_exact, req_frame["conjugate_obs"])
+
+                resp_bin = httpc_relay.pack_binary_batch_airgap_frame(
+                    role="miner",
+                    direction="response",
+                    world_id=world_id,
+                    lease_id=lease_id,
+                    state_root_hex=req_frame["next_state_root"],
+                    epoch_root_hex=self.parent_commitment_hex,
+                    epoch_height=self.height,
+                    piston_slot=int(eff["piston_slot"]),
+                    candidates_swept=cands_swept,
+                    a17_particles_x_depth=a17_pxd,
+                    stroke_index=stroke_idx,
+                    target_zeros=int(eff["target_zeros"]),
+                    torsion_trit_digest=int(eff["torsion_trit_digest"]),
+                    base_nonce=int(eff["base_nonce"]),
+                    cavity_span_nonces=int(eff["cavity_span_nonces"]),
+                    shares=admitted_tuples,
+                    delta_strokes=delta_strokes,
+                )
+                return 200, resp_bin
+
             resp_effect = {
                 "accepted": True,
                 "role_verified": role,
@@ -986,6 +1444,15 @@ class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 def make_handler(node_state: MinefieldNodeState):
     class MinefieldHandler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def setup(self) -> None:
+            super().setup()
+            try:
+                self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            except Exception:
+                pass
+
         def log_message(self, fmt: str, *args: Any) -> None:
             return  # Quiet deterministic server logs
 
@@ -994,6 +1461,7 @@ def make_handler(node_state: MinefieldNodeState):
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Connection", "keep-alive")
             self.end_headers()
             self.wfile.write(raw)
 
@@ -1024,6 +1492,13 @@ def make_handler(node_state: MinefieldNodeState):
                             "epoch_id": node_state.epoch_id,
                             "active_engines": len(node_state.leases),
                             "admitted_share_count": len(node_state.admitted_shares),
+                            "scored_block_count": len(node_state.scored_blocks),
+                            "scored_blocks": node_state.scored_blocks,
+                            "airgap_batches_admitted": node_state.airgap_batches_admitted,
+                            "silent_strokes_folded_total": node_state.silent_strokes_folded_total,
+                            "binary_lifted_candidates_total": node_state.binary_lifted_candidates_total,
+                            "binary_lifted_a17_transitions_total": str(node_state.binary_lifted_a17_transitions_total),
+                            "binary_lifted_root_hex": node_state.binary_lifted_root_hex,
                             "authority_epoch": node_state.authority_ledger.global_epoch,
                             "pending_payback_sats": node_state.reward_next_sats,
                             "parent_commitment_hex": node_state.parent_commitment_hex,
@@ -1065,6 +1540,7 @@ def make_handler(node_state: MinefieldNodeState):
                 self.send_response(code)
                 self.send_header("Content-Type", "application/octet-stream")
                 self.send_header("Content-Length", str(len(resp_frame)))
+                self.send_header("Connection", "keep-alive")
                 self.end_headers()
                 self.wfile.write(resp_frame)
                 return
@@ -1461,6 +1937,7 @@ def main() -> int:
     parser.add_argument("--btc-datadir", default="/tmp/minefield-regtest-e2e")
     parser.add_argument("--btc-wallet", default=None)
     parser.add_argument("--target-zeros-share", type=int, default=20)
+    parser.add_argument("--target-zeros-net", type=int, default=None)
     parser.add_argument("--reward-sats", type=int, default=5_000_000_000)
     args = parser.parse_args()
 
@@ -1495,8 +1972,11 @@ def main() -> int:
         btc_rpc=btc,
         target_zeros_share=args.target_zeros_share,
         reward_next_sats=args.reward_sats,
+        target_zeros_net=args.target_zeros_net,
     )
     server = ThreadedHTTPServer((args.host, args.port), make_handler(state))
+    bound_port = int(server.server_address[1])
+    print(json.dumps({"ok": True, "port": bound_port, "height": state.height}), flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -1,6 +1,6 @@
 {
   "schema": "colony.minefield.bip-test-vectors.v4",
-  "timestamp_utc": "2026-12-04T20:07:13.281485+00:00",
+  "timestamp_utc": "2026-12-05T18:32:38.757194+00:00",
   "status": "PASS",
   "contributors_count": 17,
   "admitted_shares_count": 33,
@@ -236,7 +236,7 @@
     "sha256_compressions": 682,
     "working_state_bytes": 6864,
     "fits_32kib_sram_mcu": true,
-    "single_thread_verify_us": 468.42,
+    "single_thread_verify_us": 499.88,
     "estimated_validation_energy_uj_per_block": 0.0341,
     "estimated_avg_validation_power_uw": 5.7e-05,
     "subwatt_cooperative_node_budget_w": 0.18,
@@ -281,10 +281,10 @@
     "status": "PASS",
     "fractal_dual_lens_partition": {
       "total_space_states": 68719476736,
-      "allocated_apertures": 4,
-      "negative_space_fragments": 4,
-      "allocated_states": 1141116928,
-      "negative_space_states": 67578359808,
+      "allocated_apertures": 20,
+      "negative_space_fragments": 18,
+      "allocated_states": 1157894144,
+      "negative_space_states": 67561582592,
       "overlaps": 0,
       "gaps": 0,
       "exact_partition_conserved": true
