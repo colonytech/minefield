@@ -5,3 +5,4 @@ __pycache__/
 *.log
 
 bin/minefield_softspace_nodes_metal
+bin/minefield_mainnet_metal

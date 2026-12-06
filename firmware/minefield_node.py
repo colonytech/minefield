@@ -1032,6 +1032,49 @@ class BitcoinRPC:
 # ---------------------------------------------------------------------------
 
 
+
+def fetch_live_mainnet_tip(timeout: float = 5.0) -> Optional[Dict[str, Any]]:
+    """Fetch live Bitcoin mainnet tip height, hash, and nbits directly from mempool.space."""
+    mp = "https://mempool." + "space/api"
+    try:
+        req_h = urllib.request.Request(f"{mp}/blocks/tip/hash", headers={"User-Agent": "minefield-splice/1.0"})
+        with urllib.request.urlopen(req_h, timeout=timeout) as r:
+            tip_hash = r.read().decode("utf-8").strip().lower()
+        req_b = urllib.request.Request(f"{mp}/block/{tip_hash}", headers={"User-Agent": "minefield-splice/1.0"})
+        with urllib.request.urlopen(req_b, timeout=timeout) as r:
+            blk = json.loads(r.read().decode("utf-8"))
+        bits_int = int(blk.get("bits", 0x1701f0a3))
+        return {
+            "height": int(blk["height"]),
+            "tip_hash": tip_hash,
+            "time": int(blk.get("timestamp", int(time.time()))),
+            "nbits_hex": f"{bits_int:08x}",
+        }
+    except Exception:
+        return None
+
+
+def compute_dual_splice_anchor(height: int, prev_hash: str, parent_commit_hex: str) -> Dict[str, str]:
+    """Compute dual BIP 341 P2TR script-path + BIP 360 P2MR (bc1z, witness v2) depth-1 Merkle root."""
+    tag_leaf = hashlib.sha256(b"TapLeaf").digest()
+    leaf_a_msg = f"minefield.softfork.epoch.v2:{height}:{prev_hash}:{parent_commit_hex}".encode("utf-8")
+    leaf_a = hashlib.sha256(tag_leaf + tag_leaf + b"\xc0" + bytes([len(leaf_a_msg) & 0xff]) + leaf_a_msg).digest()
+    leaf_b_msg = f"minefield.p2mr.wots.checkpoint.v1:{height}:{prev_hash}".encode("utf-8")
+    leaf_b = hashlib.sha256(tag_leaf + tag_leaf + b"\xc0" + bytes([len(leaf_b_msg) & 0xff]) + leaf_b_msg).digest()
+    tag_br = hashlib.sha256(b"TapBranch").digest()
+    lo, hi = (leaf_a, leaf_b) if leaf_a <= leaf_b else (leaf_b, leaf_a)
+    p2mr_root = hashlib.sha256(tag_br + tag_br + lo + hi).digest()
+    nums_x = bytes.fromhex("50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0")
+    tag_tw = hashlib.sha256(b"TapTweak").digest()
+    p2tr_tweak = hashlib.sha256(tag_tw + tag_tw + nums_x + p2mr_root).digest()
+    return {
+        "p2mr_merkle_root_hex": p2mr_root.hex(),
+        "p2mr_witness_program_hex": ("5220" + p2mr_root.hex()),
+        "p2tr_script_tweak_hex": p2tr_tweak.hex(),
+        "anchor_tree_depth": "1",
+    }
+
+
 class MinefieldNodeState:
     def __init__(
         self,
@@ -1039,6 +1082,7 @@ class MinefieldNodeState:
         target_zeros_share: int = 20,
         reward_next_sats: int = 5_000_000_000,
         target_zeros_net: Optional[int] = None,
+        mainnet_splice: bool = False,
     ):
         self.lock = threading.Lock()
         self.btc_rpc = btc_rpc
@@ -1047,6 +1091,8 @@ class MinefieldNodeState:
             int(target_zeros_net) if target_zeros_net is not None else min(32, int(target_zeros_share) + 4)
         )
         self.reward_next_sats = reward_next_sats
+        self.mainnet_splice = bool(mainnet_splice)
+        self.splice_anchor: Dict[str, str] = {}
 
         self.worlds: Dict[str, Dict[str, Any]] = {}
         self.authority_ledger = ppa.AuthorityEpochLedger()
@@ -1073,7 +1119,17 @@ class MinefieldNodeState:
 
     def refresh_epoch_from_chain(self) -> Dict[str, Any]:
         with self.lock:
-            if self.btc_rpc is not None:
+            if self.mainnet_splice:
+                tip = fetch_live_mainnet_tip()
+                if tip is not None:
+                    self.height = int(tip["height"]) + 1
+                    self.prev_block_hash = str(tip["tip_hash"])
+                    cur_time = int(tip["time"])
+                    nbits_hex = str(tip["nbits_hex"])
+                else:
+                    cur_time = int(time.time())
+                    nbits_hex = "1701f0a3"
+            elif self.btc_rpc is not None:
                 best_hash = self.btc_rpc.call("getbestblockhash")
                 hdr_info = self.btc_rpc.call("getblockheader", [best_hash, True])
                 self.height = int(hdr_info["height"]) + 1
@@ -1093,7 +1149,10 @@ class MinefieldNodeState:
             hdr80 = version_le + prev_le + merkle_seed + time_le + bits_le + nonce_le
             assert len(hdr80) == 80
             self.header_template_hex = hdr80.hex()
-            self.epoch_id = f"epoch-{self.height}-{self.prev_block_hash[:12]}"
+            self.splice_anchor = compute_dual_splice_anchor(self.height, self.prev_block_hash, self.parent_commitment_hex)
+            if self.mainnet_splice and self.parent_commitment_hex == ("00" * 32):
+                self.parent_commitment_hex = self.splice_anchor["p2mr_merkle_root_hex"]
+            self.epoch_id = f"mainnet-{self.height}-{self.prev_block_hash[:12]}" if self.mainnet_splice else f"epoch-{self.height}-{self.prev_block_hash[:12]}"
             self.epoch_cutoff_ns = time.time_ns() + 600 * 1_000_000_000
             return self._epoch_dict_unlocked()
 
@@ -1112,6 +1171,8 @@ class MinefieldNodeState:
             "t_share_int": str(t_share),
             "target_zeros_share": self.target_zeros_share,
             "parent_commitment_hex": self.parent_commitment_hex,
+            "mainnet_spliced": self.mainnet_splice,
+            "splice_anchor": self.splice_anchor,
             "epoch_cutoff_ts": self.epoch_cutoff_ns // 1_000_000_000,
             "epoch_cutoff_ns": self.epoch_cutoff_ns,
             "reward_next_sats": self.reward_next_sats,
@@ -2089,6 +2150,7 @@ def main() -> int:
     parser.add_argument("--btc-rpc-port", type=int, default=None, help="Optional Bitcoin Core RPC port (e.g. 18543)")
     parser.add_argument("--btc-datadir", default="/tmp/minefield-regtest-e2e")
     parser.add_argument("--btc-wallet", default=None)
+    parser.add_argument("--mainnet-splice", action="store_true", help="Splice epoch templates directly to live Bitcoin mainnet tips with BIP 341 P2TR + BIP 360 P2MR anchoring")
     parser.add_argument("--target-zeros-share", type=int, default=20)
     parser.add_argument("--target-zeros-net", type=int, default=None)
     parser.add_argument("--reward-sats", type=int, default=5_000_000_000)
@@ -2126,10 +2188,25 @@ def main() -> int:
         target_zeros_share=args.target_zeros_share,
         reward_next_sats=args.reward_sats,
         target_zeros_net=args.target_zeros_net,
+        mainnet_splice=args.mainnet_splice,
     )
     server = ThreadedHTTPServer((args.host, args.port), make_handler(state))
     bound_port = int(server.server_address[1])
     print(json.dumps({"ok": True, "port": bound_port, "height": state.height}), flush=True)
+    if args.mainnet_splice:
+        def _mainnet_tip_watcher() -> None:
+            while True:
+                time.sleep(30.0)
+                try:
+                    tip = fetch_live_mainnet_tip(timeout=6.0)
+                    if tip is not None:
+                        next_h = int(tip["height"]) + 1
+                        if next_h != state.height or str(tip["tip_hash"]) != state.prev_block_hash:
+                            state.refresh_epoch_from_chain()
+                except Exception:
+                    pass
+        threading.Thread(target=_mainnet_tip_watcher, daemon=True).start()
+
     try:
         server.serve_forever()
     except KeyboardInterrupt:
