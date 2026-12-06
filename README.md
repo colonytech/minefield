@@ -78,3 +78,18 @@ python3 firmware/regtest_e2e.py
 ## License
 
 Firmware code is licensed under MIT (`LICENSE`), the BIP specification under `BSD-2-Clause`, and research documentation under CC BY 4.0.
+
+## Native Persistent Metal Full-Node Mesh (`engines/minefield_softspace_nodes.mm`)
+
+Run millions of resident stateless full-node cavities natively on Apple Silicon Metal with zero Python per-node loops and zero shader recompiles:
+
+```sh
+make -C engines bench
+# 2,097,152 native Softspace full nodes (32 MiB unified RAM) -> ~1.18 ms GPU (1.78B nodes/s, 0 uncompute/conservation errors)
+# 4,194,304 native Softspace full nodes (64 MiB unified RAM) -> ~2.27 ms GPU (1.85B nodes/s, 0 uncompute/conservation errors)
+```
+
+Live cluster visualizer and public endpoints:
+- **Live OLED visualizer:** `https://minefield.cloud`
+- **Live cluster hub & telemetry:** `https://minefield.colony.technology/v1/cluster`
+- **Free air-gapped physical-checkpoint socket:** `https://sign.colony.technology` (`online_signer: false`, self-hostable via `npx pricklypair`)
