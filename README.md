@@ -13,6 +13,7 @@ Legacy reusable private-key signing (ECDSA, Schnorr, Ed25519) is retired across 
 - **minefield** (soft-fork consensus node, BIP v0.4.1, Dual-Lens ASIC & Harmonic Cavity junction, co-rotating `HTTPC02` air-gap, `SSRes-128`/`SSTen-B1` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://github.com/colony-technology/minefield`
 - **particleaccelerator** (zero-flag native Softspace CUDA `SSTen-B1-4B` Tensor Core and Apple Metal `SSRes-128` cavity engines, co-rotating `HTTPC02` daemon, and `pa` CLI): `https://github.com/colony-technology/particleaccelerator`
 - **frac** (native Linux on Softspace built on Omarchy with BIOS 3-stage boot, elastic `10^15` B cavity paging, and zero-drift reversible snapshots): `https://github.com/colony-technology/frac`
+- **speedrunpapi** (local universal engine for exact native programs, R1CS circuit determinism proofs, and ONNX plan verification in Softspace): `https://github.com/colony-technology/speedrunpapi`
 - **pricklypair** (self-hosted keyless checkpoint socket and `189`-policy mirror algebra): `https://github.com/colony-technology/pricklypair`
 - **httpc** (conjugate state transfer and uniform `4,096`-byte air-gap envelopes, v0.3.0): `https://github.com/colony-technology/httpc`
 - **softspace** (IETF `draft-lmtlssss-softspace-00`, Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colony-technology/softspace`
