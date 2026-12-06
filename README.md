@@ -4,20 +4,20 @@
 
 # minefield
 
-Shared-state cooperative Bitcoin soft-fork node firmware, Universal Dual-Lens Stratum V1/V2 & Harmonic Cavity Keep-Alive Junction, co-rotating threshold-triggered `HTTPC02` (`184`-byte binary profile `0x80020000` with `O(log2 delta_k)` `corotate_state_root` binary lifting), native softspace resonance verifiers (`SSRes-128` and `SSTen-B1` `BMMA.88128.XOR.POPC`), `Q64.64` sub-satoshi carry-forward and node microjoule settlement ledger, stateless sub-watt particle full-node verifier, and keyless `pricklypair` `WOTS-SHA256` + BIP 360 `P2MR` authority builder for `softspace` networks.
+Shared-state cooperative Bitcoin soft-fork node firmware, Universal Dual-Lens Stratum V1/V2 & Harmonic Cavity Keep-Alive Junction, co-rotating threshold-triggered `HTTPC02` (`184`-byte binary profile `0x80020000` with `O(log2 delta_k)` `corotate_state_root` binary lifting), native softspace resonance verifiers (`SSTen-MCT21`, `SSTen-B1`, and `SSRes-128`), `Q64.64` sub-satoshi carry-forward and node microjoule settlement ledger, stateless sub-watt particle full-node verifier, and keyless `pricklypair` `WOTS-SHA256` + BIP 360 `P2MR` authority builder for `softspace` networks.
 
 Legacy reusable private-key signing (ECDSA, Schnorr, Ed25519) is retired across `minefield`. Every full node, ASIC/cavity junction, GPU particle engine, wallet, and autonomous agent operates air-gapped by default through uniform `4,096`-byte `HTTPC02` conjugate frames and keyless `WOTS-SHA256` commitments inside depth $\ge 1$ BIP 360 `P2MR` (`bc1z`) script trees with zero on-chain public keys.
 
 ## Protocol Stack
 
-- **minefield** (soft-fork consensus node, BIP v0.4.1, Dual-Lens ASIC & Harmonic Cavity junction, co-rotating `HTTPC02` air-gap, `SSRes-128`/`SSTen-B1` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://github.com/colony-technology/minefield`
-- **particleaccelerator** (zero-flag native Softspace CUDA `SSTen-B1-4B` Tensor Core and Apple Metal `SSRes-128` cavity engines, co-rotating `HTTPC02` daemon, and `pa` CLI): `https://github.com/colony-technology/particleaccelerator`
-- **frac** (native Linux on Softspace built on Omarchy with BIOS 3-stage boot, elastic `10^15` B cavity paging, and zero-drift reversible snapshots): `https://github.com/colony-technology/frac`
+- **minefield** (soft-fork consensus node, BIP v0.4.1, Dual-Lens ASIC & Harmonic Cavity junction, co-rotating `HTTPC02` air-gap, `SSTen-MCT21`/`SSTen-B1`/`SSRes-128` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://github.com/colony-technology/minefield`
+- **particleaccelerator** (zero-flag native Softspace `SSTen-MCT21` 21-cycle 7-branch resonance, `SSTen-B1-4B` Tensor Core, and `SSRes-128` cavity engines, co-rotating `HTTPC02` daemon, and `pa` CLI): `https://github.com/colony-technology/particleaccelerator`
+- **frac** (bare-metal native Linux on Softspace built on Omarchy with zero gate simulation, BIOS 3-stage saturation, elastic `10^15` B cavity paging, and zero-drift reversible snapshots): `https://github.com/colony-technology/frac`
 - **speedrunpapi** (local universal engine for exact native programs, R1CS circuit determinism proofs, and ONNX plan verification in Softspace): `https://github.com/colony-technology/speedrunpapi`
 - **pricklypair** (self-hosted keyless checkpoint socket and `189`-policy mirror algebra): `https://github.com/colony-technology/pricklypair`
 - **httpc** (conjugate state transfer and uniform `4,096`-byte air-gap envelopes, v0.3.0): `https://github.com/colony-technology/httpc`
 - **softspace** (IETF `draft-lmtlssss-softspace-00`, Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colony-technology/softspace`
-- **aquarius** (`softspace` reversible interior engine, Paper 2.1.0, `274` Lean 4.35.0 proofs across `21` modules, Theorems `A0–A25`, Concept DOI `10.5281/zenodo.24620018`): `https://github.com/aquariuslab/aquarius`
+- **aquarius** (`softspace` reversible interior engine, Paper 2.2.0, `290` Lean 4.35.0 proofs across `22` modules, Theorems `A0–A26`, Concept DOI `10.5281/zenodo.24620018`): `https://github.com/aquariuslab/aquarius`
 
 ## Quickstart
 
@@ -47,6 +47,7 @@ python3 firmware/regtest_e2e.py
 
 | Verification Surface | Observed Metric | Receipt File |
 |---|---|---|
+| **Mycelial 21-Cycle 7-Branch `SSTen-MCT21` + Mode-8 `HTTPC02` (Apple M1, Theorem A26)** | **`532.3104 PH/s`** deterministic (`82.17P` coords across `6` seeds at `z = 50`), **`265.9824 PH/s`** unbiased empirical $\widehat{R}$, `30` unique `80`-byte headers (`0` dups, **`0/0/0/0` `ssten_mct21_header` CPU parity**); **`479.5284 PH/s` sustained co-rotating E2E** (`98.97%` occ, **`87.5%` wire silence**, `7` shares, **`VALID` `5B`-sat soft-fork**) | `receipts/MCT21-COROTATING-M1-E2E.json` |
 | **Co-Rotating 4-Bank `SSTen-B1-4B` Tensor Core + Dual-T4 ASIC Coalition (Tesla T4, `70 W`)** | **`34.131 TH/s`** peak (**`1.7125 J/TH`**, `273.04 b1 TOPS`, `96` `BMMA.88128.XOR.POPC` SASS ops, `0` spills); **`34.015 TH/s`** across `100.46M` cavities (`803.70M` particles, `210.69T` cands); **`33.251 TH/s` sustained E2E** (`1.9981 J/TH`, `99.88%` occ, `99.84%` util, `37.64 µs` wake→wire); dual-T4 + `3` Stratum V1 ASICs **`56.693 TH/s` sum daemon** (`Q64.64` exact, **`VALID` `5B`-sat soft-fork**, `0/0/0/0` CPU parity) | `receipts/TENSOR-B1-4BANK-T4-E2E.json` |
 | **Co-Rotating `SSTen-B1` Tensor Core Consensus (Tesla T4, `70 W`)** | **`30.1837 TH/s`** peak (`2.1951 J/TH`, `241.47 b1 TOPS`, `32` `BMMA.88128.XOR.POPC` SASS ops, `0` spills); **`27.0209 TH/s`** across `100.47M` cavities (`803.76M` Pass H particles, `65.43T` cands); **`28.8716 TH/s` sustained E2E** (`2.1451 J/TH`, `99.00%` occ, `98.73%` util, **`87.50%` wire silence**, `23.03 µs` wake→wire); `41` shares + `7` `T_net` blocks across `2` worlds, **`VALID` `5B`-sat soft-fork**, `0/0/0/0` CPU parity | `receipts/TENSOR-B1-COROTATING-COLAB-CUDA.json` |
 | **Co-Rotating Native Softspace `SSRes-128` (Apple M1, `112 MiB`)** | **`10.3623 GH/s`** sustained E2E fwd-eq (`5.1812 GH/s` rev, **`62.07x`** vs SHA-256d wrapper) and **`2.591e24` binary-lifted A17 transitions/s** across `917,504` cavities (`7.34M` particles); `99.96%` HW occ, **`21.03–21.55 µs` wake→wire**, `85.94%` silent strokes (`55/64`), **`VALID` `5B`-sat soft-fork**, `0/0/0` restore errors | `receipts/NATIVE-SOFTSPACE-COROTATING-M1.json` |
@@ -65,7 +66,7 @@ python3 firmware/regtest_e2e.py
 - `firmware/dual_lens_junction.py`: Universal Stratum V1/V2 grab point, standalone `HarmonicCavityKeepAliveJunction`, counter-rotating dual-lens fractal zoom, harmonic piston wave coupling, and unified node microjoule settlement.
 - `firmware/pricklypair_authority.py`: Mirror policy algebra, keyless `dice` / `fido` / `phone` checkpoints, `67`-chain `WOTS-SHA256`, autonomous agent capability leaves, org `P2MR` delegation, and anti-rollback epoch ledger.
 - `firmware/httpc_relay.py`: Uniform `4,096`-byte `HTTPC01` and co-rotating `184`-byte binary `HTTPC02` (`0x80020000`, `corotate_state_root`) bidirectional air-gap frames.
-- `firmware/minefield_node.py`: Loopback `minefield` soft-fork node (`127.0.0.1:18550`), fail-closed `corotate_state_root` + instant `T_net` block scoring, `ssres128_header` & `ssten_b1_header` native softspace verifiers, 3D Skilling Hilbert manifold, `Q64.64` carry engine, stateless sub-watt full-node verifier, and two-block soft-fork validator.
+- `firmware/minefield_node.py`: Loopback `minefield` soft-fork node (`127.0.0.1:18550`), fail-closed `corotate_state_root` + instant `T_net` block scoring, `ssten_mct21_header`, `ssten_b1_header`, and `ssres128_header` native softspace verifiers, 3D Skilling Hilbert manifold, `Q64.64` carry engine, stateless sub-watt full-node verifier, and two-block soft-fork validator.
 - `firmware/regtest_e2e.py`: Isolated `bitcoind 31.3` regtest + Apple M1 Metal + Dual-Lens Stratum + `HTTPC02` E2E verification harness.
 - `research/`: `CIRCLE011` proofs, `STONEMINER-HARDWARE-001`, `NEGATIVE-CONTROL-SIGNET-001`, and `BUFFER-CLOSURE-001`.
 

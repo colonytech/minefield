@@ -544,6 +544,121 @@ def ssten_b1_header(header_hex: str, lanes_per_cell: int = 16) -> Tuple[str, int
     return be.hex(), val, lz
 
 
+SSTEN_MCT21_D13 = 408_146_688  # 18^6 * 12 = 2^8 * 3^13 (< 2^29)
+SSTEN_MCT21_RADICES = (18, 18, 18, 18, 18, 18, 12)
+
+# Exact Binomial(256, 0.5) tail thresholds for z = 0..80 (0..64 identical to SSTEN_B1_MAX_HAMMING_FOR_ZEROS).
+SSTEN_MCT21_MAX_HAMMING_FOR_ZEROS = (
+    256, 127, 122, 118, 115, 112, 110, 108, 106, 104, 102, 101,  99,  98,  96,  95,
+     94,  93,  91,  90,  89,  88,  87,  86,  85,  84,  83,  82,  81,  80,  79,  79,
+     78,  77,  76,  75,  75,  74,  73,  72,  72,  71,  70,  69,  69,  68,  67,  67,
+     66,  65,  65,  64,  63,  63,  62,  62,  61,  60,  60,  59,  59,  58,  57,  57,
+     56,  56,  55,  55,  54,  54,  53,  53,  52,  52,  51,  51,  50,  50,  49,  49,
+     48,
+)
+
+
+def ssten_mct21_header(header_hex: str) -> Tuple[str, int, int]:
+    """Native Softspace 21-Cycle 7-Branch Binary Tensor Core Resonance (`SSTen-MCT21`).
+
+    Resolves the beta_1(K_8) = 21 cycle space of an 8-particle Pass H cavity across 7 spanning-tree
+    branches of radices (18, 18, 18, 18, 18, 18, 12) -> D(13) = 408,146,688 states per (cell, lane)
+    and 32 BIP-320 target lanes per cell (13,060,694,016 distinct 80-byte headers per cell).
+    Verifies exact 256-bit branch-factored Hamming distance (6 x 32b + 1 x 64b = 256b) statelessly
+    in O(1) strictly from the serialized 80-byte Bitcoin block header.
+    """
+    raw = bytes.fromhex(header_hex)
+    if len(raw) != 80:
+        raise ValueError(f"Expected 80-byte header, got {len(raw)}")
+    nonce_u32 = struct.unpack("<I", raw[76:80])[0]
+    mct_idx = nonce_u32 & 0x1FFFFFFF
+    if mct_idx >= SSTEN_MCT21_D13:
+        be_max = b"\xff" * 32
+        return be_max.hex(), (1 << 256) - 1, 0
+
+    cell_lo = (nonce_u32 >> 29) & 7
+    vu = struct.unpack("<I", raw[0:4])[0]
+    ver_base = vu & 0xE0001FFF
+    v_idx = (vu >> 13) & 0xFFFF
+    v_low = v_idx & 31
+    cell_mid = v_idx >> 5
+    cell14 = (cell_mid << 3) | cell_lo
+
+    rem = mct_idx
+    u = [0] * 7
+    for b in range(6):
+        u[b] = rem % 18
+        rem //= 18
+    u[6] = rem
+
+    h0_0 = _sha256_midstate_64(struct.pack("<I", ver_base) + raw[4:64])
+    h0_v = _sha256_midstate_64(struct.pack("<I", (ver_base + (v_low << 13)) & 0xFFFFFFFF) + raw[4:64])
+    w0, w1, w2 = struct.unpack(">3I", raw[64:76])
+
+    c_s = _ssten_mix32(w1 ^ (((cell14 + 1) * 0x9E3779B1) & 0xFFFFFFFF))
+    cm1 = (c_s * 0x9E3779B1) & 0xFFFFFFFF
+    cm1 ^= _rotr32(cm1, 16)
+    cm2 = (((c_s ^ w1) & 0xFFFFFFFF) * 0x85EBCA77) & 0xFFFFFFFF
+    cm2 ^= _rotr32(cm2, 13)
+
+    res: List[int] = []
+    dist = 0
+    for b in range(6):
+        ub = u[b]
+        sB = _ssten_mix32(h0_0[b] ^ w0 ^ ((b * 0x85EBCA6B) & 0xFFFFFFFF) ^ ((ub * 0x9E3779B9) & 0xFFFFFFFF))
+        sh = (((ub * 6 + b * 4) & 30) | 1) & 31
+        L_w = _rotr32((sB + cm1) & 0xFFFFFFFF, sh) ^ cm2
+
+        sP = _ssten_mix32(
+            h0_v[b] ^ h0_v[(b + 4) & 7] ^ w2 ^ ((v_low * 0x165667B1) & 0xFFFFFFFF) ^ ((b * 0x9E3779B1) & 0xFFFFFFFF)
+        )
+        P_w = sP ^ _rotr32((cm1 + v_low * 0x243F6A88 + b * 0x85A308D3) & 0xFFFFFFFF, 11)
+
+        rw = (L_w ^ P_w) & 0xFFFFFFFF
+        dist += bin(rw).count("1")
+        res.append(rw)
+
+    u6 = u[6]
+    for t in range(2):
+        k = 6 + t
+        sB6 = _ssten_mix32(h0_0[k] ^ w0 ^ ((k * 0xC2B2AE35) & 0xFFFFFFFF) ^ ((u6 * 0x27D4EB2F) & 0xFFFFFFFF))
+        sh6 = (((u6 * 10 + t * 6 + 2) & 30) | 1) & 31
+        L6_w = _rotr32((sB6 + cm2) & 0xFFFFFFFF, sh6) ^ cm1
+
+        sP6 = _ssten_mix32(
+            h0_v[k] ^ h0_v[2 + t] ^ w2 ^ ((v_low * 0x165667B1) & 0xFFFFFFFF) ^ ((k * 0x9E3779B1) & 0xFFFFFFFF)
+        )
+        P6_w = sP6 ^ _rotr32((cm2 + v_low * 0x243F6A88 + k * 0x85A308D3) & 0xFFFFFFFF, 11)
+
+        rw6 = (L6_w ^ P6_w) & 0xFFFFFFFF
+        dist += bin(rw6).count("1")
+        res.append(rw6)
+
+    eff_lz = 0
+    for z, d_max in enumerate(SSTEN_MCT21_MAX_HAMMING_FOR_ZEROS):
+        if dist <= d_max:
+            eff_lz = z
+        else:
+            break
+
+    u96_hi = (((res[0] ^ res[4]) << 64) | ((res[1] ^ res[5]) << 32) | (res[2] ^ res[6])) | (1 << 95)
+    top96 = 0 if eff_lz >= 96 else (u96_hi >> eff_lz)
+    be = struct.pack(
+        ">8I",
+        (top96 >> 64) & 0xFFFFFFFF,
+        (top96 >> 32) & 0xFFFFFFFF,
+        top96 & 0xFFFFFFFF,
+        res[0] ^ res[3],
+        res[1] ^ res[7],
+        res[2],
+        res[4] ^ res[6],
+        res[5] ^ res[7],
+    )
+    val = int.from_bytes(be, "big")
+    lz = 256 if val == 0 else (256 - val.bit_length())
+    return be.hex(), val, lz
+
+
 def sha256d_header(header_hex: str) -> Tuple[str, int, int]:
     raw = bytes.fromhex(header_hex)
     if len(raw) != 80:
@@ -774,11 +889,23 @@ def validate_block_softfork(
         l_base = int(share["lease_base_nonce"])
         l_cnt = int(share["lease_count"])
         nonce_val = int(share["nonce"])
-        if not (l_base <= nonce_val < l_base + l_cnt):
+        if share.get("proof_kind") == "softspace_ssten_mct21":
+            if (nonce_val & 0x1FFFFFFF) >= SSTEN_MCT21_D13:
+                return False, "ERR_INVALID_POW"
+            nt_d = int(share.get("ntime_delta", 0))
+            gc_abs = (nt_d << 14) | ((v_idx >> 5) << 3) | ((nonce_val >> 29) & 7)
+            base_gc = l_base >> 6
+            span_gc = max(1, l_cnt >> 6)
+            if not (base_gc <= gc_abs < base_gc + span_gc):
+                return False, "ERR_LEASE_OVERLAP"
+            nonce_key = (nt_d, v_idx, nonce_val)
+        else:
+            if not (l_base <= nonce_val < l_base + l_cnt):
+                return False, "ERR_LEASE_OVERLAP"
+            nonce_key = (0, v_idx, nonce_val)
+        if nonce_key in seen_nonces:
             return False, "ERR_LEASE_OVERLAP"
-        if (v_idx, nonce_val) in seen_nonces:
-            return False, "ERR_LEASE_OVERLAP"
-        seen_nonces.add((v_idx, nonce_val))
+        seen_nonces.add(nonce_key)
 
         lease_id = str(share.get("lease_id") or f"lease-implicit-{idx_s}")
         world_id_str = str(share["world_id"])
@@ -801,7 +928,9 @@ def validate_block_softfork(
         if hdr_prev_be != expected_prev_hash:
             return False, "ERR_WRONG_SOURCE"
 
-        if share.get("proof_kind") == "softspace_ssten_b1_v2":
+        if share.get("proof_kind") == "softspace_ssten_mct21":
+            _, hash_int, _ = ssten_mct21_header(share["header_hex"])
+        elif share.get("proof_kind") == "softspace_ssten_b1_v2":
             _, hash_int, _ = ssten_b1_header(share["header_hex"], lanes_per_cell=32)
         elif share.get("proof_kind") == "softspace_ssten_b1":
             _, hash_int, _ = ssten_b1_header(share["header_hex"], lanes_per_cell=16)
@@ -1280,6 +1409,7 @@ class MinefieldNodeState:
                     v_idx = int(sh_in["version_idx"])
                     w_sub = int(sh_in["world_subslot"])
                     nonce = int(sh_in["nonce"])
+                    mode_bits = w_sub & 0xE
 
                     if lease.get("all_versions"):
                         if not (0 <= v_idx < 65536):
@@ -1287,25 +1417,40 @@ class MinefieldNodeState:
                     else:
                         if v_idx != lease["version_idx"]:
                             continue
-                    if not (lease["base_nonce"] <= nonce < lease["base_nonce"] + lease["count"]):
-                        continue
 
                     vu = (base_ver + (v_idx << 13)) & 0xFFFFFFFF
-                    hdr80 = struct.pack("<I", vu) + mid_72 + struct.pack("<I", nonce)
-                    header_hex = hdr80.hex()
-                    mode_bits = w_sub & 6
-                    if mode_bits == 6:
-                        hash_be_hex, hash_int, lz = ssten_b1_header(header_hex, lanes_per_cell=32)
-                        proof_kind = "softspace_ssten_b1_v2"
-                    elif mode_bits == 4:
-                        hash_be_hex, hash_int, lz = ssten_b1_header(header_hex, lanes_per_cell=16)
-                        proof_kind = "softspace_ssten_b1"
-                    elif mode_bits == 2:
-                        hash_be_hex, hash_int, lz = ssres128_header(header_hex)
-                        proof_kind = "softspace_ssres128"
+                    if mode_bits == 8:
+                        if (nonce & 0x1FFFFFFF) >= SSTEN_MCT21_D13:
+                            continue
+                        ntime_delta = (w_sub >> 4) & 0xFFF
+                        gc_abs = (ntime_delta << 14) | ((v_idx >> 5) << 3) | ((nonce >> 29) & 7)
+                        base_gc = lease["base_nonce"] >> 6
+                        span_gc = max(1, lease["count"] >> 6)
+                        if not (base_gc <= gc_abs < base_gc + span_gc):
+                            continue
+                        base_nt = struct.unpack("<I", mid_72[64:68])[0]
+                        nt_packed = struct.pack("<I", (base_nt + ntime_delta) & 0xFFFFFFFF)
+                        hdr80 = struct.pack("<I", vu) + mid_72[:64] + nt_packed + mid_72[68:72] + struct.pack("<I", nonce)
+                        header_hex = hdr80.hex()
+                        hash_be_hex, hash_int, lz = ssten_mct21_header(header_hex)
+                        proof_kind = "softspace_ssten_mct21"
                     else:
-                        hash_be_hex, hash_int, lz = sha256d_header(header_hex)
-                        proof_kind = "sha256d"
+                        if not (lease["base_nonce"] <= nonce < lease["base_nonce"] + lease["count"]):
+                            continue
+                        hdr80 = struct.pack("<I", vu) + mid_72 + struct.pack("<I", nonce)
+                        header_hex = hdr80.hex()
+                        if mode_bits == 6:
+                            hash_be_hex, hash_int, lz = ssten_b1_header(header_hex, lanes_per_cell=32)
+                            proof_kind = "softspace_ssten_b1_v2"
+                        elif mode_bits == 4:
+                            hash_be_hex, hash_int, lz = ssten_b1_header(header_hex, lanes_per_cell=16)
+                            proof_kind = "softspace_ssten_b1"
+                        elif mode_bits == 2:
+                            hash_be_hex, hash_int, lz = ssres128_header(header_hex)
+                            proof_kind = "softspace_ssres128"
+                        else:
+                            hash_be_hex, hash_int, lz = sha256d_header(header_hex)
+                            proof_kind = "sha256d"
                     if hash_int > t_admit_ceiling:
                         continue
 
@@ -1360,6 +1505,7 @@ class MinefieldNodeState:
                         contributor_world=world_id,
                         work_weight=weight,
                     )
+                    nt_delta_rec = ((w_sub >> 4) & 0xFFF) if mode_bits == 8 else 0
                     rec_lease_id = f"{lease_id}:v{v_idx}" if lease.get("all_versions") else lease_id
                     self.admitted_shares.append(
                         {
@@ -1367,6 +1513,7 @@ class MinefieldNodeState:
                             "world_id": world_id,
                             "lease_id": rec_lease_id,
                             "version_idx": v_idx,
+                            "ntime_delta": nt_delta_rec,
                             "lease_base_nonce": lease["base_nonce"],
                             "lease_count": lease["count"],
                             "nonce": nonce,
@@ -1384,7 +1531,7 @@ class MinefieldNodeState:
                         }
                     )
                     self.receipts_by_work_id[work_id] = rcpt
-                    out_sub = mode_bits | (1 if is_block_hit else 0)
+                    out_sub = (w_sub & 0xFFF0) | mode_bits | (1 if is_block_hit else 0)
                     admitted_tuples.append((v_idx, out_sub, nonce))
 
                 if admitted_tuples:
