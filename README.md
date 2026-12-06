@@ -16,7 +16,7 @@ Legacy reusable private-key signing (ECDSA, Schnorr, Ed25519) is retired across 
 - **pricklypair** (self-hosted keyless checkpoint socket and `189`-policy mirror algebra): `https://github.com/colony-technology/pricklypair`
 - **httpc** (conjugate state transfer and uniform `4,096`-byte air-gap envelopes, v0.3.0): `https://github.com/colony-technology/httpc`
 - **softspace** (IETF `draft-lmtlssss-softspace-00`, Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colony-technology/softspace`
-- **aquarius** (`softspace` reversible interior engine, Paper 1.9.0, `159` Lean 4.35.0 proofs across `19` modules, DOI `10.5281/zenodo.24807975`): `https://github.com/aquariuslab/aquarius`
+- **aquarius** (`softspace` reversible interior engine, Paper 2.1.0, `274` Lean 4.35.0 proofs across `21` modules, Theorems `A0–A25`, Concept DOI `10.5281/zenodo.24620018`): `https://github.com/aquariuslab/aquarius`
 
 ## Quickstart
 
@@ -46,6 +46,7 @@ python3 firmware/regtest_e2e.py
 
 | Verification Surface | Observed Metric | Receipt File |
 |---|---|---|
+| **Co-Rotating 4-Bank `SSTen-B1-4B` Tensor Core + Dual-T4 ASIC Coalition (Tesla T4, `70 W`)** | **`34.131 TH/s`** peak (**`1.7125 J/TH`**, `273.04 b1 TOPS`, `96` `BMMA.88128.XOR.POPC` SASS ops, `0` spills); **`34.015 TH/s`** across `100.46M` cavities (`803.70M` particles, `210.69T` cands); **`33.251 TH/s` sustained E2E** (`1.9981 J/TH`, `99.88%` occ, `99.84%` util, `37.64 µs` wake→wire); dual-T4 + `3` Stratum V1 ASICs **`56.693 TH/s` sum daemon** (`Q64.64` exact, **`VALID` `5B`-sat soft-fork**, `0/0/0/0` CPU parity) | `receipts/TENSOR-B1-4BANK-T4-E2E.json` |
 | **Co-Rotating `SSTen-B1` Tensor Core Consensus (Tesla T4, `70 W`)** | **`30.1837 TH/s`** peak (`2.1951 J/TH`, `241.47 b1 TOPS`, `32` `BMMA.88128.XOR.POPC` SASS ops, `0` spills); **`27.0209 TH/s`** across `100.47M` cavities (`803.76M` Pass H particles, `65.43T` cands); **`28.8716 TH/s` sustained E2E** (`2.1451 J/TH`, `99.00%` occ, `98.73%` util, **`87.50%` wire silence**, `23.03 µs` wake→wire); `41` shares + `7` `T_net` blocks across `2` worlds, **`VALID` `5B`-sat soft-fork**, `0/0/0/0` CPU parity | `receipts/TENSOR-B1-COROTATING-COLAB-CUDA.json` |
 | **Co-Rotating Native Softspace `SSRes-128` (Apple M1, `112 MiB`)** | **`10.3623 GH/s`** sustained E2E fwd-eq (`5.1812 GH/s` rev, **`62.07x`** vs SHA-256d wrapper) and **`2.591e24` binary-lifted A17 transitions/s** across `917,504` cavities (`7.34M` particles); `99.96%` HW occ, **`21.03–21.55 µs` wake→wire**, `85.94%` silent strokes (`55/64`), **`VALID` `5B`-sat soft-fork**, `0/0/0` restore errors | `receipts/NATIVE-SOFTSPACE-COROTATING-M1.json` |
 | **Co-Rotating `HTTPC02` SHA-256d Compat (Apple M1, separate procs)** | **`166.95 MH/s`** sustained E2E fwd-eq (`100.00%` HW occ, `99.80%` wall util, `40.25 µs` wake→wire, **`92.19%` silent strokes** `59/64`, `4.174e22` A17/s); `14` `T_net` blocks scored across `2` worlds, **`VALID` `5B`-sat soft-fork**; mismatched co-rotation desync rejected fail-closed (`HTTP 400`, `0xe0010002`) | `receipts/COROTATING-HTTPC02-CAVITY-DAEMON-M1.json` |
