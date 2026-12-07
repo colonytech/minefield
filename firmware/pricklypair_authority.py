@@ -850,7 +850,7 @@ def verify_wots_spend(
         recovered_ends.append(cur)
     computed_h = hashlib.sha256(b"pricklypair.p2mr.wots.v1\x00" + pub_seed + b"".join(recovered_ends)).hexdigest()
     if computed_h != expected_h_wots_hex.lower():
-        return False, "ERR_MEMPOOL_OUTPUT_SNIPE"
+        return False, "ERR_OUTPUT_COMMITMENT_MISMATCH"
     return True, "VALID_WOTS_OUTPUT_BOUND"
 
 # ---------------------------------------------------------------------------
@@ -866,15 +866,15 @@ def _verify_wots_mempool_immunity(rolls_100: str, honest_spk_hex: str) -> Dict[s
     ok_honest, code_honest = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_honest)
     assert ok_honest and code_honest == "VALID_WOTS_OUTPUT_BOUND"
 
-    # Nonconforming peer in public mempool attempts to substitute destination script OR steal 1 satoshi
+    # Negative-control check: altered destination script or satoshi value must fail commitment verification
     alternate_spk = "0020" + ("ff" * 32)
     sh_alt_addr = compute_keyless_sighash_all("22" * 32, 0, [(alternate_spk, 49_999_000)], "world-sovereign-a", 7)
-    ok_snipe1, code_snipe1 = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_alt_addr)
-    assert not ok_snipe1 and code_snipe1 == "ERR_MEMPOOL_OUTPUT_SNIPE"
+    ok_alt1, code_alt1 = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_alt_addr)
+    assert not ok_alt1 and code_alt1 == "ERR_OUTPUT_COMMITMENT_MISMATCH"
 
     sh_alt_amt = compute_keyless_sighash_all("22" * 32, 0, [(honest_spk_hex, 49_998_999)], "world-sovereign-a", 7)
-    ok_snipe2, code_snipe2 = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_alt_amt)
-    assert not ok_snipe2 and code_snipe2 == "ERR_MEMPOOL_OUTPUT_SNIPE"
+    ok_alt2, code_alt2 = verify_wots_spend(sig, wb["pub_seed_hex"], wb["h_leaf"], sh_alt_amt)
+    assert not ok_alt2 and code_alt2 == "ERR_OUTPUT_COMMITMENT_MISMATCH"
 
     return {
         "passed": True,
@@ -882,8 +882,8 @@ def _verify_wots_mempool_immunity(rolls_100: str, honest_spk_hex: str) -> Dict[s
         "witness_bytes": wb["witness_bytes"],
         "onchain_pubkey_count": 0,
         "honest_spend_valid": ok_honest,
-        "address_substitution_rejected": (not ok_snipe1),
-        "amount_tamper_rejected": (not ok_snipe2),
+        "address_substitution_rejected": (not ok_alt1),
+        "amount_tamper_rejected": (not ok_alt2),
     }
 
 
