@@ -272,6 +272,7 @@ def verify_subwatt_particle_block(
     q64_summary: Dict[str, Any],
     quorum_receipt: Dict[str, Any],
     httpc_airgap_frame: bytes,
+    witness_registry: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Stateless Sub-Watt Particle Full-Node Block Verifier (< 16 KiB RAM, pure SHA-256 + uint128).
 
@@ -279,6 +280,9 @@ def verify_subwatt_particle_block(
     and minefield (MF01 + Q64.64 carry root + SHA256d state proof) eliminate secp256k1 elliptic
     curves and multi-gigabyte UTXO RAM sets, a sub-watt (< 0.5 W) processor validates 100% of
     consensus rules and contributes Hilbert micro-cells using one SHA-256 particle primitive.
+
+    `quorum_receipt` is a sealed admission receipt; it is accepted only when it opens against the
+    registered witness commitments in `witness_registry` at the >= 3-of-5 consensus threshold.
     """
     t0_ns = time.perf_counter_ns()
     sha256_compressions = 0
@@ -313,18 +317,37 @@ def verify_subwatt_particle_block(
     dec_frame = httpc_relay.unpack_airgap_frame(httpc_airgap_frame, expected_direction="request")
     sha256_compressions += 132
 
-    # 5. Causal witness quorum check + L1 Q64.64 conservation check
-    if not ppa.WitnessQuorum.verify_admission_receipt(quorum_receipt):
+    # 5. Causal witness quorum check + L1 Q64.64 conservation check. The receipt is accepted only
+    #    when every listed WOTS-SHA256 attestation opens against a registered witness commitment
+    #    (>= 3 of 5 distinct witnesses); the declared threshold inside the receipt carries no authority.
+    quorum_meter: Dict[str, int] = {}
+    ok_quorum, _ = ppa.WitnessQuorum.check_admission_receipt(
+        quorum_receipt, witness_registry, stats=quorum_meter
+    )
+    if not ok_quorum:
         return {"valid": False, "error": "ERR_WITNESS_QUORUM"}
-    sha256_compressions += 10
+    # Metered quorum work: one 67-chain WOTS-SHA256 opening per attestation (same 67 * 8 model as
+    # step 3) + every Merkle node folded + every receipt / registry / seal digest.
+    sha256_compressions += (
+        quorum_meter["wots_openings"] * 67 * 8 + quorum_meter["merkle_nodes"] + quorum_meter["digest_hashes"]
+    )
     if not q64_summary.get("total_l1_sats_conserved"):
         return {"valid": False, "error": "ERR_Q64_CONSERVATION"}
     if len(parent_mf01_root_hex) != 64:
         return {"valid": False, "error": "ERR_MF01_ROOT"}
 
     elapsed_us = (time.perf_counter_ns() - t0_ns) / 1000.0
-    # Peak working state: 80B header + 4096B HTTPC02 frame + 2144B WOTS witness + 1024B Merkle scratch = 7,344 bytes (< 8 KiB!)
-    working_state_bytes = 80 + len(httpc_airgap_frame) + 2144 + len(utxo_merkle_branch) * 32 + 512
+    # Peak working state: 80B header + 4096B HTTPC02 frame + 2144B WOTS witness + Merkle scratch.
+    # Quorum attestations stream one at a time through the same 2144B WOTS witness buffer; the
+    # longest quorum Merkle path (transcript branch or seal-leaf path) is held like the UTXO branch.
+    quorum_seal = quorum_receipt["quorum_seal"]
+    quorum_path_nodes = max(
+        len(quorum_seal["merkle_branch_hex"]),
+        max(len(att["auth_path_hex"]) for att in quorum_seal["seal"]["attestations"]),
+    )
+    working_state_bytes = (
+        80 + len(httpc_airgap_frame) + 2144 + (len(utxo_merkle_branch) + quorum_path_nodes) * 32 + 512
+    )
     # At 50 pJ per SHA-256 compression on a sub-watt embedded core / particle slice + 0.18 W micro-mining duty:
     validation_energy_uj = round(sha256_compressions * 0.00005, 4)  # microjoules per 10-minute block!
     avg_validation_power_uw = round(validation_energy_uj / 600.0, 6)
@@ -341,6 +364,8 @@ def verify_subwatt_particle_block(
         "estimated_avg_validation_power_uw": avg_validation_power_uw,
         "subwatt_cooperative_node_budget_w": 0.18,
         "airgap_role_verified": dec_frame["role"],
+        "quorum_wots_openings": quorum_meter["wots_openings"],
+        "quorum_merkle_nodes": quorum_meter["merkle_nodes"],
     }
 
 
@@ -659,6 +684,93 @@ def ssten_mct21_header(header_hex: str) -> Tuple[str, int, int]:
     return be.hex(), val, lz
 
 
+
+SSTEN_VESSEL60_MAX_HAMMING = (
+    255, 127, 122, 118, 115, 112, 110, 108, 106, 104, 102, 101,  99,  98,  96,  95,
+     94,  93,  91,  90,  89,  88,  87,  86,  85,  84,  83,  82,  81,  80,  79,  79,
+     78,  77,  76,  75,  75,  74,  73,  72,  72,  71,  70,  69,  69,  68,  67,  67,
+     66,  65,  65,  64,  63,  63,  62,  62,  61,  60,  60,  59,  59,  58,  57,  57,
+     56,  56,  55,  55,  54,  54,  53,  53,  52,  52,  51,  51,  50,  50,  49,  49,
+     48,  48,  47,  47,  46,  46,  45,  45,  44,  44,  44,  43,  43,  42,  42,  41,
+     41,  41,  40,  40,  39,  39,  38,  38,  38,  37,  37,  36,  36,  36,  35,  35,
+     35,  34,  34,  33,  33,  33,  32,  32,  32,
+)
+
+
+def ssten_mainnet_vessel60_header(
+    header_hex: str,
+    ntime_base_le: int,
+    ver_mask_u32: int = 0x1FFFE000,
+) -> Tuple[str, int, int, int]:
+    """Stateless O(1) verifier for native Softspace SSTen-MainnetVessel60 80-byte Bitcoin headers."""
+    raw = bytes.fromhex(header_hex)
+    if len(raw) != 80:
+        raise ValueError(f"Expected 80-byte header, got {len(raw)}")
+    ver_u32 = struct.unpack("<I", raw[0:4])[0]
+    eff_mask = int(ver_mask_u32) & 0x1FFFE000
+    ver_base = ver_u32 & ~eff_mask
+    bip320 = ((ver_u32 ^ ver_base) & eff_mask) >> 13
+    ntime_le = struct.unpack("<I", raw[68:72])[0]
+    nt_delta = (ntime_le - int(ntime_base_le)) & 0xFFFFFFFF
+    if nt_delta >= 4096:
+        raise ValueError(f"ERR_NTIME_WINDOW:{nt_delta}")
+    nonce_le = struct.unpack("<I", raw[76:80])[0]
+    w0, _w1, nbits_be = struct.unpack(">3I", raw[64:76])
+    prev_be = struct.unpack(">8I", raw[4:36])
+
+    u = (
+        (nonce_le >> 0) & 15, (nonce_le >> 4) & 15, (nonce_le >> 8) & 15, (nonce_le >> 12) & 15,
+        (nonce_le >> 16) & 15, (nonce_le >> 20) & 15, (nonce_le >> 24) & 15, (nonce_le >> 28) & 15,
+        (bip320 >> 0) & 15, (bip320 >> 4) & 15, (bip320 >> 8) & 15, (bip320 >> 12) & 15,
+        (nt_delta >> 0) & 7, (nt_delta >> 3) & 7, (nt_delta >> 6) & 7, (nt_delta >> 9) & 7,
+    )
+
+    h0 = _sha256_midstate_64(struct.pack("<I", ver_base) + raw[4:64])
+    r_words: List[int] = []
+    dist = 0
+    for k in range(8):
+        u_lo = u[2 * k]
+        u_hi = u[2 * k + 1]
+        raw_lo = (prev_be[k] ^ nbits_be ^ ver_base ^ ((k * 0x85EBCA6B) & 0xFFFFFFFF) ^ ((u_lo * 0x9E3779B9) & 0xFFFFFFFF)) & 0xFFFFFFFF
+        raw_hi = (prev_be[k] ^ nbits_be ^ ver_base ^ ((k * 0x85EBCA6B) & 0xFFFFFFFF) ^ ((u_hi * 0x9E3779B9) & 0xFFFFFFFF)) & 0xFFFFFFFF
+        L_lo = _rotr32(_ssten_mix32(raw_lo), (((u_lo * 6 + k * 4) & 30) | 1) & 31) & 0xFFFF
+        L_hi = (_rotr32(_ssten_mix32(raw_hi), (((u_hi * 6 + k * 4) & 30) | 1) & 31) >> 16) & 0xFFFF
+        Pk = _ssten_mix32(h0[k] ^ h0[(k + 4) & 7] ^ w0 ^ ((k * 0x9E3779B1) & 0xFFFFFFFF))
+        r_lo = L_lo ^ (Pk & 0xFFFF)
+        r_hi = L_hi ^ ((Pk >> 16) & 0xFFFF)
+        rw = (r_hi << 16) | r_lo
+        dist += bin(rw).count("1")
+        r_words.append(rw)
+
+    eff_lz = 0
+    for z, d_max in enumerate(SSTEN_VESSEL60_MAX_HAMMING):
+        if dist <= d_max:
+            eff_lz = z
+        else:
+            break
+
+    u128 = (
+        (((r_words[0] ^ r_words[4]) | 0x80000000) << 96)
+        | ((r_words[1] ^ r_words[5]) << 64)
+        | ((r_words[2] ^ r_words[6]) << 32)
+        | (r_words[3] ^ r_words[7])
+    )
+    top128 = 0 if eff_lz >= 128 else (u128 >> eff_lz)
+    ss_be = struct.pack(
+        ">8I",
+        (top128 >> 96) & 0xFFFFFFFF,
+        (top128 >> 64) & 0xFFFFFFFF,
+        (top128 >> 32) & 0xFFFFFFFF,
+        top128 & 0xFFFFFFFF,
+        r_words[0] ^ r_words[3],
+        r_words[1] ^ r_words[7],
+        r_words[2] ^ r_words[5],
+        r_words[4] ^ r_words[6],
+    )
+    val = int.from_bytes(ss_be, "big")
+    return ss_be.hex(), val, eff_lz, dist
+
+
 def sha256d_header(header_hex: str) -> Tuple[str, int, int]:
     raw = bytes.fromhex(header_hex)
     if len(raw) != 80:
@@ -694,6 +806,11 @@ def _merkle_root_sha256d(leaves: List[bytes]) -> bytes:
             nxt.append(sha256d(level[i] + level[i + 1]))
         level = nxt
     return level[0]
+
+
+# Leaf-hash memo fields `build_parent_commitment` writes onto the node's own share records. They are a
+# local speed-up only: the consensus validator drops them and recomputes every leaf from the share fields.
+_LEAF_MEMO_KEYS = ("_leaf_ckey_v1", "_leaf_hash_hex_v1")
 
 
 def build_parent_commitment(w_set: Sequence[Dict[str, Any]]) -> Tuple[str, str]:
@@ -784,11 +901,41 @@ def compute_next_block_payouts(w_set: Sequence[Dict[str, Any]], reward_next_sats
 
 
 
+# State-proof functions the validator can evaluate. Which of them carry weight in an epoch is
+# parent-block context (`block_h["proof_kinds"]`); the consensus SHA-256d column is the default.
+CONSENSUS_PROOF_KIND = "sha256d"
+PROOF_KINDS = (
+    CONSENSUS_PROOF_KIND,
+    "softspace_ssres128",
+    "softspace_ssten_b1",
+    "softspace_ssten_b1_v2",
+    "softspace_ssten_mct21",
+    "softspace_ssten_vessel60",
+)
+
+
 def compute_anti_withholding_weight(achieved_hash_int: int, t_net_int: int) -> int:
     """Evaluate weight at max(H_i, T_net) so full block solutions earn maximum bounded weight
-    (eliminating selective-omission drift while preventing lucky-outlier lottery variance)."""
+    (eliminating selective-omission drift while preventing lucky-outlier lottery variance).
+
+    This is the single consensus weight of every admitted state proof:
+    `w_i = floor(2^256 / (T_eff,i + 1))` with `T_eff,i = max(H_i, T_net,h)`. Every admission path
+    assigns it from the achieved hash, and `validate_block_softfork` recomputes it from the
+    committed header; a sender-declared target or weight is never an input.
+    """
     t_eff = max(int(achieved_hash_int), int(t_net_int))
     return (1 << 256) // (t_eff + 1)
+
+
+def _parse_declared_weight(value: Any) -> Optional[int]:
+    """Exact non-negative integer (int or ASCII decimal string); every other encoding yields None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value >= 0 else None
+    if isinstance(value, str) and value.isascii() and value.isdigit():
+        return int(value)
+    return None
 
 
 def compute_planetary_settlement_rollup(
@@ -844,11 +991,17 @@ def verify_causal_epoch_finality(
     fork_ancestor_height: int,
     fork_epochs_witness_quorums: Sequence[Optional[Dict[str, Any]]],
     k_final: int = 6,
+    witness_registry: Optional[Dict[str, Any]] = None,
 ) -> Tuple[bool, str]:
-    """Reject deep secret shadow-mining reorgs lacking live independent pricklypair witness quorums."""
+    """Reject deep secret shadow-mining reorgs lacking live independent pricklypair witness quorums.
+
+    Every fork epoch carries a sealed receipt that opens against the registered witness commitments
+    in `witness_registry` at the >= 3-of-5 consensus threshold; without registered commitments no
+    epoch counts as witnessed.
+    """
     reorg_depth = int(local_settled_tip_height) - int(fork_ancestor_height)
     for q_rcpt in fork_epochs_witness_quorums:
-        if not q_rcpt or not ppa.WitnessQuorum.verify_admission_receipt(q_rcpt):
+        if not q_rcpt or not ppa.WitnessQuorum.verify_admission_receipt(q_rcpt, witness_registry):
             return False, "ERR_UNWITNESSED_PRIVATE_REORG"
     if reorg_depth > int(k_final):
         return False, "ERR_SETTLEMENT_FINALITY_LOCKED"
@@ -869,21 +1022,63 @@ def validate_block_softfork(
     w_set: Sequence[Dict[str, Any]],
     omission_proofs: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> Tuple[bool, str]:
-    """Enforce full minefield + pricklypair soft-fork consensus rules across parent h and child h+1."""
+    """Enforce full minefield + pricklypair soft-fork consensus rules across parent h and child h+1.
+
+    Share weight is consensus-derived, never declared: for every admitted state proof the validator
+    recomputes `w_i = floor(2^256 / (T_eff,i + 1))` with `T_eff,i = max(H_i, T_net,h)` from the
+    committed 80-byte header and `block_h["t_net_int"]`, rejects any share whose declared
+    `work_weight` differs (`ERR_WRONG_WEIGHT`), and builds both `C_h` and the child payback from the
+    recomputed weights. Every input of that recomputation comes from the header or the parent-block
+    context: the state-proof functions that carry weight are `block_h["proof_kinds"]` (default: the
+    consensus `sha256d` column), and a Vessel60 share names one job registered in
+    `block_h["vessel60_jobs"]`. One achieved header backs one share: the declared nonce equals the
+    header's own nonce field and each 80-byte header appears once. Omission challenges count only
+    sealed receipts that open against the registered witness commitments in
+    `block_h["witness_registry"]` at the >= 3-of-5 threshold. The registry root is the pin: it stays
+    constant while witnesses roll to later generations, and any registry carrying that root is
+    self-authenticating, so pass the current registry rather than an earlier snapshot.
+    """
     seen_work_ids = set()
     seen_nonces = set()
+    seen_headers = set()
     seen_leases_by_id: Dict[str, Tuple[str, int, int, int]] = {}
     ledger_check = ppa.AuthorityEpochLedger()
+    canonical_w_set: List[Dict[str, Any]] = []
 
     expected_prev_hash = str(block_h["prev_block_hash"]).lower()
     t_share_int = int(block_h["t_share_int"])
     cutoff_ns = int(block_h["epoch_cutoff_ns"])
+    # T_net,h is a required parent-block consensus parameter: without it no weight is derivable.
+    try:
+        t_net_int = int(block_h["t_net_int"])
+    except (KeyError, TypeError, ValueError):
+        return False, "ERR_NET_TARGET_REQUIRED"
+    if t_net_int < 0:
+        return False, "ERR_NET_TARGET_REQUIRED"
+    # Epoch context for the recomputation: enabled state-proof functions and registered Vessel60 jobs.
+    enabled_kinds = block_h.get("proof_kinds", (CONSENSUS_PROOF_KIND,))
+    if (
+        not isinstance(enabled_kinds, (list, tuple))
+        or not enabled_kinds
+        or any(kind not in PROOF_KINDS for kind in enabled_kinds)
+    ):
+        return False, "ERR_PROOF_KIND_OUTSIDE_EPOCH"
+    try:
+        vessel60_jobs = {
+            (int(job["ntime_base_le"]), int(job["ver_mask"])) for job in block_h.get("vessel60_jobs", ())
+        }
+    except (KeyError, TypeError, ValueError):
+        return False, "ERR_VESSEL60_JOB_OUTSIDE_EPOCH"
 
     for idx_s, share in enumerate(w_set):
         wid = str(share["work_id"])
         if wid in seen_work_ids:
             return False, "ERR_DUPLICATE_WORK_ID"
         seen_work_ids.add(wid)
+        # A share record alone never selects its state-proof function: the epoch context enables it.
+        proof_kind = share.get("proof_kind", CONSENSUS_PROOF_KIND)
+        if proof_kind not in enabled_kinds:
+            return False, "ERR_PROOF_KIND_OUTSIDE_EPOCH"
 
         v_idx = int(share["version_idx"])
         l_base = int(share["lease_base_nonce"])
@@ -928,7 +1123,31 @@ def validate_block_softfork(
         if hdr_prev_be != expected_prev_hash:
             return False, "ERR_WRONG_SOURCE"
 
-        if share.get("proof_kind") == "softspace_ssten_mct21":
+        # One achieved header backs one share: the declared nonce is the header's own nonce field
+        # (so the lease checks above bind the header itself) and each header appears once in W_h.
+        if struct.unpack("<I", hdr_bytes[76:80])[0] != nonce_val:
+            return False, "ERR_NONCE_HEADER_MISMATCH"
+        if hdr_bytes in seen_headers:
+            return False, "ERR_DUPLICATE_HEADER"
+        seen_headers.add(hdr_bytes)
+
+        # A Vessel60 share names one job registered in the epoch context; unregistered job
+        # parameters (ntime base, BIP 320 mask) carry no weight.
+        if proof_kind == "softspace_ssten_vessel60":
+            try:
+                vessel60_job = (int(share.get("ntime_base_le", 0)), int(share.get("ver_mask", 0x1FFFE000)))
+            except (TypeError, ValueError):
+                return False, "ERR_VESSEL60_JOB_OUTSIDE_EPOCH"
+            if vessel60_job not in vessel60_jobs:
+                return False, "ERR_VESSEL60_JOB_OUTSIDE_EPOCH"
+
+        if share.get("proof_kind") == "softspace_ssten_vessel60":
+            _, hash_int, _, _ = ssten_mainnet_vessel60_header(
+                share["header_hex"],
+                int(share.get("ntime_base_le", 0)),
+                int(share.get("ver_mask", 0x1FFFE000)),
+            )
+        elif share.get("proof_kind") == "softspace_ssten_mct21":
             _, hash_int, _ = ssten_mct21_header(share["header_hex"])
         elif share.get("proof_kind") == "softspace_ssten_b1_v2":
             _, hash_int, _ = ssten_b1_header(share["header_hex"], lanes_per_cell=32)
@@ -941,6 +1160,16 @@ def validate_block_softfork(
         if hash_int > t_share_int:
             return False, "ERR_INVALID_POW"
 
+        # Weight bound to the achieved hash of the committed header: T_eff,i = max(H_i, T_net,h).
+        canonical_weight = compute_anti_withholding_weight(hash_int, t_net_int)
+        if _parse_declared_weight(share.get("work_weight")) != canonical_weight:
+            return False, "ERR_WRONG_WEIGHT"
+        # The canonical record carries the header-derived weight and no caller-supplied leaf-hash memo,
+        # so `C_h` below is recomputed leaf by leaf from the share's own fields.
+        canonical_share = {key: val for key, val in share.items() if key not in _LEAF_MEMO_KEYS}
+        canonical_share["work_weight"] = str(canonical_weight)
+        canonical_w_set.append(canonical_share)
+
         try:
             ledger_check.advance(
                 str(share["world_id"]),
@@ -952,25 +1181,32 @@ def validate_block_softfork(
         except ppa.EpochRollbackError:
             return False, "ERR_EPOCH_ROLLBACK"
 
-    # Check omission challenge proofs prior to parent commitment acceptance
+    # Check omission challenge proofs prior to parent commitment acceptance. A receipt counts only
+    # when it opens against the registered witness commitments at the >= 3-of-5 consensus threshold;
+    # a receipt assembled outside the quorum (any declared threshold) carries no weight here.
     if omission_proofs:
+        witness_registry = block_h.get("witness_registry")
         for proof in omission_proofs:
-            rcpt = proof.get("admission_receipt", {})
-            if not ppa.WitnessQuorum.verify_admission_receipt(rcpt):
+            rcpt = proof.get("admission_receipt") if isinstance(proof, dict) else None
+            ok_rcpt, code_rcpt = ppa.WitnessQuorum.check_admission_receipt(rcpt, witness_registry)
+            if code_rcpt in ("ERR_WITNESS_REGISTRY_REQUIRED", "ERR_WITNESS_REGISTRY_NONCONFORMING"):
+                # An omission challenge is adjudicated only against conforming registered commitments.
+                return False, "ERR_WITNESS_REGISTRY_REQUIRED"
+            if not ok_rcpt:
                 continue
             if int(rcpt["epoch_height"]) == int(block_h["height"]) and int(rcpt["timestamp_ns"]) <= cutoff_ns:
                 if str(rcpt["work_id"]) not in seen_work_ids:
                     return False, "ERR_OMISSION_CENSORSHIP"
 
-    # Verify parent block h coinbase/commitment carries exact MF01 || C_h
-    _, expected_op_return = build_parent_commitment(w_set)
+    # Verify parent block h coinbase/commitment carries exact MF01 || C_h over header-derived weights
+    _, expected_op_return = build_parent_commitment(canonical_w_set)
     parent_scripts = [str(s).lower() for s in block_h.get("commitment_scripts_hex", [])]
     if expected_op_return.lower() not in parent_scripts:
         return False, "ERR_BAD_PARENT_COMMITMENT"
 
-    # Verify child block h+1 deterministic proportional payback conservation
+    # Verify child block h+1 deterministic proportional payback conservation over header-derived weights
     r_next = int(block_h1["reward_sats"])
-    expected_payouts = compute_next_block_payouts(w_set, r_next)
+    expected_payouts = compute_next_block_payouts(canonical_w_set, r_next)
     expected_vec = [(p["payout_script_hex"].lower(), int(p["payout_sats"])) for p in expected_payouts]
     actual_vec = [
         (str(o["payout_script_hex"]).lower(), int(o["payout_sats"]))
@@ -1107,10 +1343,14 @@ class MinefieldNodeState:
         self.leases: Dict[str, Dict[str, Any]] = {}
         self.next_nonce_by_version: Dict[int, int] = {}
         self.admitted_shares: List[Dict[str, Any]] = []
+        # 80-byte headers that already back an admitted share, in admission order (all three paths).
+        self.admitted_headers: Dict[bytes, None] = {}
+        self.admitted_shares_total: int = 0
         self.receipts_by_work_id: Dict[str, Dict[str, Any]] = {}
         self.airgap_batches_admitted: int = 0
         self.silent_strokes_folded_total: int = 0
         self.scored_blocks: List[Dict[str, Any]] = []
+        self.scored_blocks_total: int = 0
         self.binary_lifted_candidates_total: int = 0
         self.binary_lifted_a17_transitions_total: int = 0
         self.binary_lifted_root_hex: str = "00" * 32
@@ -1176,10 +1416,29 @@ class MinefieldNodeState:
             "epoch_cutoff_ts": self.epoch_cutoff_ns // 1_000_000_000,
             "epoch_cutoff_ns": self.epoch_cutoff_ns,
             "reward_next_sats": self.reward_next_sats,
-            "admitted_share_count": len(self.admitted_shares),
-            "scored_block_count": len(self.scored_blocks),
+            "admitted_share_count": max(self.admitted_shares_total, len(self.admitted_shares)),
+            "scored_block_count": max(self.scored_blocks_total, len(self.scored_blocks)),
             "active_engines": len(self.leases),
         }
+
+    def witness_registry(self) -> Dict[str, Any]:
+        """Public registered witness commitments that every admission receipt of this node opens against."""
+        with self.lock:
+            return self.quorum.witness_registry()
+
+    def sealed_admission_receipt(
+        self, work_id: str, attestation_limit: Optional[int] = None
+    ) -> Optional[Dict[str, Any]]:
+        """Portable bound form (receipt + Merkle branch + quorum seal) of the admission receipt for
+        `work_id`; None when the work_id is outside the retained quorum transcript."""
+        with self.lock:
+            rcpt = self.receipts_by_work_id.get(str(work_id))
+            if rcpt is None:
+                return None
+            try:
+                return self.quorum.sealed_receipt(rcpt, attestation_limit=attestation_limit)
+            except (KeyError, ValueError):
+                return None
 
     def register_world(self, body: Dict[str, Any]) -> Dict[str, Any]:
         with self.lock:
@@ -1302,6 +1561,13 @@ class MinefieldNodeState:
             if len(hdr_bytes) != 80 or hdr_bytes[4:76] != tmpl_bytes[4:76]:
                 return 400, {"error": "wrong_source", "detail": "Header prev_hash/merkle/time/nbits mismatch"}
 
+            # One achieved header backs one share: the declared nonce is the header's own nonce field,
+            # and a header already admitted under any work_id is not admitted again.
+            if struct.unpack("<I", hdr_bytes[76:80])[0] != nonce:
+                return 400, {"error": "nonce_header_mismatch"}
+            if hdr_bytes in self.admitted_headers:
+                return 409, {"error": "duplicate_header", "work_id": work_id}
+
             hash_be_hex, hash_int, lz = sha256d_header(header_hex)
             t_share = target_from_zeros(self.target_zeros_share)
             if hash_int > t_share:
@@ -1323,8 +1589,10 @@ class MinefieldNodeState:
             except ppa.EpochRollbackError as exc:
                 return 409, {"error": "epoch_replay", "detail": str(exc)}
 
-            share_target_int = target_from_zeros(int(payload.get("target_zeros", self.target_zeros_share)))
-            weight = compute_work_weight(min(t_share, share_target_int))
+            # Weight is bound to the achieved hash: T_eff = max(H_i, T_net). The sender-declared
+            # `target_zeros` field stays on the wire for older clients and is never a weight input.
+            t_net = target_from_zeros(self.target_zeros_net)
+            weight = compute_anti_withholding_weight(hash_int, t_net)
             receipt = self.quorum.issue_admission_receipt(
                 epoch_height=self.height,
                 work_id=work_id,
@@ -1351,6 +1619,7 @@ class MinefieldNodeState:
                 "admission_receipt": receipt,
             }
             self.admitted_shares.append(share_record)
+            self.admitted_headers[hdr_bytes] = None
             self.receipts_by_work_id[work_id] = receipt
             c_h_hex, _ = build_parent_commitment(self.admitted_shares)
             self.parent_commitment_hex = c_h_hex
@@ -1463,7 +1732,7 @@ class MinefieldNodeState:
                 t_share = target_from_zeros(self.target_zeros_share)
                 t_net = target_from_zeros(self.target_zeros_net)
                 t_admit_ceiling = max(t_share, t_net)
-                share_target_int = target_from_zeros(int(eff["target_zeros"]) or self.target_zeros_share)
+                # The frame-declared `target_zeros` is echoed back unchanged and is never a weight input.
 
                 admitted_tuples: List[Tuple[int, int, int]] = []
                 for idx_s, sh_in in enumerate(eff["shares"]):
@@ -1514,6 +1783,8 @@ class MinefieldNodeState:
                             proof_kind = "sha256d"
                     if hash_int > t_admit_ceiling:
                         continue
+                    if hdr80 in self.admitted_headers:
+                        continue  # this header already backs an admitted share
 
                     work_id = hashlib.sha256(
                         f"{self.epoch_id}:{world_id}:{lease_id}:{v_idx}:{nonce}:{header_hex}".encode("utf-8")
@@ -1522,11 +1793,8 @@ class MinefieldNodeState:
                         continue
 
                     is_block_hit = hash_int <= t_net
-                    weight = (
-                        compute_anti_withholding_weight(hash_int, t_net)
-                        if is_block_hit
-                        else compute_work_weight(min(t_share, share_target_int))
-                    )
+                    # Every share: weight bound to its achieved hash, T_eff = max(H_i, T_net).
+                    weight = compute_anti_withholding_weight(hash_int, t_net)
                     if is_block_hit:
                         self.scored_blocks.append(
                             {
@@ -1592,6 +1860,7 @@ class MinefieldNodeState:
                         }
                     )
                     self.receipts_by_work_id[work_id] = rcpt
+                    self.admitted_headers[hdr80] = None
                     out_sub = (w_sub & 0xFFF0) | mode_bits | (1 if is_block_hit else 0)
                     admitted_tuples.append((v_idx, out_sub, nonce))
 
@@ -1630,6 +1899,236 @@ class MinefieldNodeState:
                     delta_strokes=delta_strokes,
                 )
                 return 200, resp_bin
+
+            if op == "settle_softspace_vessel60":
+                eff = req_frame["effect"]
+                lease_id = str(eff.get("lease_id", ""))
+                pass_h_errs = eff.get("pass_h_errors", [1, 1, 1])
+                if (
+                    lease_id not in self.leases
+                    or not isinstance(pass_h_errs, list)
+                    or len(pass_h_errs) != 3
+                    or any(int(x) != 0 for x in pass_h_errs)
+                ):
+                    rej = httpc_relay.pack_airgap_frame(
+                        role=role,
+                        direction="response",
+                        world_id=world_id,
+                        state_root=req_frame["next_state_root"],
+                        operation=op,
+                        effect_body={
+                            "accepted": False,
+                            "error": "ERR_INVALID_LEASE_OR_PASS_H",
+                            "height": self.height,
+                        },
+                    )
+                    return 400, rej
+
+                lease = self.leases[lease_id]
+                req_height = int(eff.get("height", self.height))
+                req_prev = str(eff.get("prev_block_hash", "")).lower()
+                if (
+                    self.mainnet_splice
+                    and len(req_prev) == 64
+                    and req_height >= self.height
+                    and req_prev != self.prev_block_hash
+                ):
+                    self.height = req_height
+                    self.prev_block_hash = req_prev
+                    self.epoch_id = f"mainnet-{self.height}-{self.prev_block_hash[:12]}"
+                    self.splice_anchor = compute_dual_splice_anchor(
+                        self.height, self.prev_block_hash, self.parent_commitment_hex
+                    )
+                    self.epoch_cutoff_ns = time.time_ns() + 600 * 1_000_000_000
+                    # Roll per-epoch admitted share ring cleanly on new mainnet block height
+                    if len(self.admitted_shares) > 256:
+                        self.admitted_shares = self.admitted_shares[-256:]
+
+                ntime_base_le = int(eff.get("ntime_base_le", 0))
+                ver_mask = int(eff.get("ver_mask", 0x1FFFE000))
+                t_share = target_from_zeros(self.target_zeros_share)
+                t_net = target_from_zeros(self.target_zeros_net)
+                t_admit_ceiling = max(t_share, t_net)
+
+                witnesses = eff.get("witnesses", [])
+                admitted_now = 0
+                scored_now = 0
+                invalid_now = 0
+                admitted_work_ids: List[str] = []
+
+                for idx_w, w_in in enumerate(witnesses):
+                    try:
+                        hdr_hex = str(w_in["header_hex"]).lower()
+                        hdr_bytes = bytes.fromhex(hdr_hex)
+                        if len(hdr_bytes) != 80:
+                            invalid_now += 1
+                            continue
+                        hdr_prev_be = hdr_bytes[4:36][::-1].hex()
+                        if hdr_prev_be != self.prev_block_hash:
+                            invalid_now += 1
+                            continue
+                        ss_be, hash_int, eff_lz, dist = ssten_mainnet_vessel60_header(
+                            hdr_hex, ntime_base_le, ver_mask
+                        )
+                        if hash_int > t_admit_ceiling:
+                            invalid_now += 1
+                            continue
+                    except Exception:
+                        invalid_now += 1
+                        continue
+
+                    work_id = hashlib.sha256(
+                        f"{self.epoch_id}:{world_id}:{lease_id}:vessel60:{hdr_hex}".encode("utf-8")
+                    ).hexdigest()
+                    if work_id in self.receipts_by_work_id:
+                        continue
+                    if hdr_bytes in self.admitted_headers:
+                        continue  # this header already backs an admitted share under another world or lease
+
+                    ver_u32 = struct.unpack("<I", hdr_bytes[0:4])[0]
+                    nonce_u32 = struct.unpack("<I", hdr_bytes[76:80])[0]
+                    v_idx = ((ver_u32 & (ver_mask & 0x1FFFE000)) >> 13) & 0xFFFF
+                    is_block_hit = hash_int <= t_net
+                    # Every share: weight bound to its achieved hash, T_eff = max(H_i, T_net).
+                    weight = compute_anti_withholding_weight(hash_int, t_net)
+
+                    witness_proof_hex = hashlib.sha256(
+                        f"{req_frame['conjugate_obs']}:{idx_w}:{work_id}".encode("utf-8")
+                    ).hexdigest()
+                    cur_we = self.authority_ledger.current_world_epoch(world_id)
+                    s_before = f"S_{world_id}_{cur_we}"
+                    s_after = f"S_{world_id}_{cur_we + 1}_{work_id[:8]}"
+                    self.authority_ledger.advance(
+                        world_id=world_id,
+                        interior_state_before=s_before,
+                        interior_state_after=s_after,
+                        witness_proof_hex=witness_proof_hex,
+                    )
+                    rcpt = self.quorum.issue_admission_receipt(
+                        epoch_height=self.height,
+                        work_id=work_id,
+                        contributor_world=world_id,
+                        work_weight=weight,
+                    )
+
+                    if is_block_hit:
+                        scored_now += 1
+                        self.scored_blocks_total += 1
+                        self.scored_blocks.append(
+                            {
+                                "height": self.height,
+                                "epoch_id": self.epoch_id,
+                                "world_id": world_id,
+                                "lease_id": lease_id,
+                                "version_idx": v_idx,
+                                "nonce": nonce_u32,
+                                "proof_kind": "softspace_ssten_vessel60",
+                                "header_hex": hdr_hex,
+                                "block_hash_be_hex": ss_be,
+                                "leading_zeros": eff_lz,
+                                "hamming_dist": dist,
+                                "work_weight": str(weight),
+                                "scored_at_ns": time.time_ns(),
+                            }
+                        )
+                        if len(self.scored_blocks) > 64:
+                            self.scored_blocks = self.scored_blocks[-64:]
+
+                    self.admitted_shares_total += 1
+                    self.admitted_shares.append(
+                        {
+                            "work_id": work_id,
+                            "world_id": world_id,
+                            "lease_id": lease_id,
+                            "version_idx": v_idx,
+                            "ntime_base_le": ntime_base_le,
+                            "ver_mask": ver_mask,
+                            "lease_base_nonce": lease["base_nonce"],
+                            "lease_count": lease["count"],
+                            "nonce": nonce_u32,
+                            "proof_kind": "softspace_ssten_vessel60",
+                            "header_hex": hdr_hex,
+                            "hash_be_hex": ss_be,
+                            "leading_zeros": eff_lz,
+                            "hamming_dist": dist,
+                            "is_block_hit": is_block_hit,
+                            "payout_script_hex": lease["payout_script_hex"],
+                            "payout_p2mr_root": lease["payout_p2mr_root_hex"],
+                            "work_weight": str(weight),
+                            "witness_proof_hex": witness_proof_hex,
+                            "interior_state_before": s_before,
+                            "interior_state_after": s_after,
+                            "admission_receipt": rcpt,
+                        }
+                    )
+                    if len(self.admitted_shares) > 1024:
+                        self.admitted_shares = self.admitted_shares[-1024:]
+                    self.receipts_by_work_id[work_id] = rcpt
+                    if len(self.receipts_by_work_id) > 8192:
+                        # Evict oldest receipts to bound RAM while preserving recent dedup window
+                        drop_n = len(self.receipts_by_work_id) - 4096
+                        for old_k in list(self.receipts_by_work_id.keys())[:drop_n]:
+                            del self.receipts_by_work_id[old_k]
+                    self.admitted_headers[hdr_bytes] = None
+                    if len(self.admitted_headers) > 8192:
+                        # Same bounded window as the receipt map: the share ring above keeps 1,024
+                        # records, so the 4,096 most recent headers cover every share still resident.
+                        drop_h = len(self.admitted_headers) - 4096
+                        for old_h in list(self.admitted_headers.keys())[:drop_h]:
+                            del self.admitted_headers[old_h]
+                    admitted_now += 1
+                    admitted_work_ids.append(work_id[:16])
+
+                if witnesses and admitted_now == 0 and invalid_now > 0:
+                    rej = httpc_relay.pack_airgap_frame(
+                        role=role,
+                        direction="response",
+                        world_id=world_id,
+                        state_root=req_frame["next_state_root"],
+                        operation=op,
+                        effect_body={
+                            "accepted": False,
+                            "error": "ERR_INVALID_SOFTSPACE_WITNESS",
+                            "invalid_count": invalid_now,
+                            "height": self.height,
+                        },
+                    )
+                    return 400, rej
+
+                if admitted_now > 0:
+                    c_h_hex, _ = build_parent_commitment(self.admitted_shares)
+                    self.parent_commitment_hex = c_h_hex
+
+                cands_swept = int(eff.get("candidates_swept", 0))
+                a17_steps = int(eff.get("merkle_roots_folded", 0))
+                self.airgap_batches_admitted += 1
+                self.binary_lifted_candidates_total += cands_swept
+                self.binary_lifted_a17_transitions_total += a17_steps
+                self._binary_lift_step(world_id, max(1, cands_swept), max(1, a17_steps), req_frame["conjugate_obs"])
+
+                resp_frame = httpc_relay.pack_airgap_frame(
+                    role=role,
+                    direction="response",
+                    world_id=world_id,
+                    state_root=req_frame["next_state_root"],
+                    operation=op,
+                    effect_body={
+                        "accepted": True,
+                        "role_verified": role,
+                        "operation": op,
+                        "height": self.height,
+                        "epoch_id": self.epoch_id,
+                        "admitted_count": admitted_now,
+                        "scored_blocks_added": scored_now,
+                        "invalid_count": invalid_now,
+                        "admitted_share_count": max(self.admitted_shares_total, len(self.admitted_shares)),
+                        "scored_block_count": max(self.scored_blocks_total, len(self.scored_blocks)),
+                        "parent_commitment_hex": self.parent_commitment_hex,
+                        "authority_epoch": self.authority_ledger.global_epoch,
+                        "admitted_work_ids": admitted_work_ids[:8],
+                    },
+                )
+                return 200, resp_frame
 
             resp_effect = {
                 "accepted": True,
@@ -1705,9 +2204,9 @@ def make_handler(node_state: MinefieldNodeState):
                             "height": node_state.height,
                             "epoch_id": node_state.epoch_id,
                             "active_engines": len(node_state.leases),
-                            "admitted_share_count": len(node_state.admitted_shares),
-                            "scored_block_count": len(node_state.scored_blocks),
-                            "scored_blocks": node_state.scored_blocks,
+                            "admitted_share_count": max(node_state.admitted_shares_total, len(node_state.admitted_shares)),
+                            "scored_block_count": max(node_state.scored_blocks_total, len(node_state.scored_blocks)),
+                            "scored_blocks": node_state.scored_blocks[-32:],
                             "airgap_batches_admitted": node_state.airgap_batches_admitted,
                             "silent_strokes_folded_total": node_state.silent_strokes_folded_total,
                             "binary_lifted_candidates_total": node_state.binary_lifted_candidates_total,
@@ -1737,6 +2236,8 @@ def make_handler(node_state: MinefieldNodeState):
             elif self.path == "/v1/worlds":
                 with node_state.lock:
                     self._send_json(200, {"worlds": list(node_state.worlds.values())})
+            elif self.path == "/v1/quorum":
+                self._send_json(200, {"witness_registry": node_state.witness_registry()})
             else:
                 self._send_json(404, {"error": "not_found"})
 
@@ -1774,6 +2275,20 @@ def make_handler(node_state: MinefieldNodeState):
             elif self.path == "/v1/epoch/refresh":
                 ep = node_state.refresh_epoch_from_chain()
                 self._send_json(200, ep)
+            elif self.path == "/v1/quorum/receipt":
+                work_id = str(body.get("work_id", ""))
+                sealed = node_state.sealed_admission_receipt(work_id)
+                if sealed is None:
+                    self._send_json(404, {"error": "unknown_receipt", "work_id": work_id})
+                else:
+                    self._send_json(
+                        200,
+                        {
+                            "work_id": work_id,
+                            "admission_receipt": sealed,
+                            "witness_registry": node_state.witness_registry(),
+                        },
+                    )
             else:
                 self._send_json(404, {"error": "not_found"})
 
@@ -1781,12 +2296,362 @@ def make_handler(node_state: MinefieldNodeState):
 
 
 # ---------------------------------------------------------------------------
-# Deterministic BIP Test Vectors & 7 Negative-Control Controls (`--verify`)
+# Deterministic BIP Test Vectors & 10 Negative-Control Controls (`--verify`)
 # ---------------------------------------------------------------------------
 
 
+def _verify_admission_weight_binding(reward_sats: int = 5_000_000_000) -> Dict[str, Any]:
+    """Negative control at the admission layer: `target_zeros` declared far above the achieved hash.
+
+    Drives one in-process node through its three admission paths (HTTPC01 JSON envelope, HTTPC02
+    binary cavity batch, HTTPC02 `settle_softspace_vessel60`). Each sender declares 64 target zero
+    bits while achieving 8..12. Every admitted weight must equal
+    `floor(2^256 / (max(H_i, T_net) + 1))` exactly, the node's own admitted set must validate, its
+    receipts must open against its registered witness commitments, and the same set restated at the
+    declared-target tier must resolve to `ERR_WRONG_WEIGHT`. One achieved header backs one share: the
+    same header resubmitted under a second work_id, a restated nonce, or the other frame profile is held.
+    """
+    share_zeros, net_zeros, declared_zeros = 8, 12, 64
+    ver_mask = 0x1FFFE000
+    node = MinefieldNodeState(
+        btc_rpc=None, target_zeros_share=share_zeros, target_zeros_net=net_zeros, reward_next_sats=reward_sats
+    )
+    t_share = target_from_zeros(share_zeros)
+    t_net = target_from_zeros(net_zeros)
+    w_max = compute_anti_withholding_weight(0, t_net)
+    declared_tier_weight = compute_work_weight(min(t_share, target_from_zeros(declared_zeros)))
+    assert w_max == (1 << net_zeros) and declared_tier_weight == (1 << declared_zeros)
+
+    tmpl = bytes.fromhex(node.header_template_hex)
+    base_ver = struct.unpack("<I", tmpl[0:4])[0]
+    mid_72 = tmpl[4:76]
+    ntime_base_le = struct.unpack("<I", tmpl[68:72])[0]
+
+    def lane_header(v_idx: int, nonce: int, ntime_delta: int = 0) -> str:
+        return (
+            struct.pack("<I", (base_ver + (v_idx << 13)) & 0xFFFFFFFF)
+            + mid_72[:64]
+            + struct.pack("<I", (ntime_base_le + ntime_delta) & 0xFFFFFFFF)
+            + mid_72[68:72]
+            + struct.pack("<I", nonce)
+        ).hex()
+
+    def vessel60_hash(header_hex: str) -> int:
+        return ssten_mainnet_vessel60_header(header_hex, ntime_base_le, ver_mask)[1]
+
+    def vessel60_plain_share(v_idx: int) -> Tuple[int, int, int]:
+        """Digit-wise descent to one Vessel60 header with T_net < H <= T_share.
+
+        Each nonce nibble and each 3-bit ntime digit selects one independent half-word of the
+        resonance, so the descent fixes one digit at a time to the smallest hash still above T_net.
+        """
+        nonce, ntime_delta = 0, 0
+        digit_slots = [("nonce", 4 * pos, 16) for pos in range(8)] + [("ntime", 3 * pos, 8) for pos in range(4)]
+        for field, shift, radix in digit_slots:
+            best: Optional[Tuple[int, int, int]] = None
+            for digit in range(radix):
+                cand_nonce, cand_delta = nonce, ntime_delta
+                if field == "nonce":
+                    cand_nonce = (nonce & ~((radix - 1) << shift) & 0xFFFFFFFF) | (digit << shift)
+                else:
+                    cand_delta = (ntime_delta & ~((radix - 1) << shift)) | (digit << shift)
+                h_int = vessel60_hash(lane_header(v_idx, cand_nonce, cand_delta))
+                if h_int > t_net and (best is None or h_int < best[2]):
+                    best = (cand_nonce, cand_delta, h_int)
+            if best is None:
+                continue
+            nonce, ntime_delta = best[0], best[1]
+            if best[2] <= t_share:
+                return best
+        raise AssertionError("Expected a Vessel60 header inside the plain-share window")
+
+    def sha256d_hash(header_hex: str) -> int:
+        return sha256d_header(header_hex)[1]
+
+    def first_nonce(v_idx: int, hash_fn: Any, above: int, at_or_under: int, start: int = 0) -> Tuple[int, int]:
+        for nonce in range(start, 1 << 18):
+            h_int = hash_fn(lane_header(v_idx, nonce))
+            if above < h_int <= at_or_under:
+                return nonce, h_int
+        raise AssertionError("Expected a qualifying header inside the 2^18-nonce lease")
+
+    # Lanes 0 and 1 lease 2^18 nonces each; the Vessel60 lane leases the full 32-bit nonce digit space.
+    leases: Dict[int, Dict[str, Any]] = {}
+    for v_idx, w_id, span in (
+        (0, "world-weight-json", 1 << 18),
+        (1, "world-weight-batch", 1 << 18),
+        (2, "world-weight-vessel", 1 << 32),
+    ):
+        l_code, lease = node.issue_lease({"world_id": w_id, "version_idx": v_idx, "base_nonce": 0, "count": span})
+        assert l_code == 200
+        leases[v_idx] = lease
+
+    submitted: List[Dict[str, Any]] = []
+
+    # Path 1: HTTPC01 JSON envelope, one plain share (T_net < H <= T_share) and one block hit (H <= T_net).
+    lease = leases[0]
+    plain_nonce, plain_hash = first_nonce(0, sha256d_hash, t_net, t_share)
+    hit_nonce, hit_hash = first_nonce(0, sha256d_hash, -1, t_net)
+    for label, nonce, h_int in (("plain_share", plain_nonce, plain_hash), ("block_hit", hit_nonce, hit_hash)):
+        hdr_hex = lane_header(0, nonce)
+        work_id = hashlib.sha256(
+            f"{node.epoch_id}:{lease['world_id']}:{lease['lease_id']}:0:{nonce}:{hdr_hex}".encode("utf-8")
+        ).hexdigest()
+        envelope = httpc_relay.pack_envelope(
+            {
+                "epoch_id": node.epoch_id,
+                "epoch_root": node.parent_commitment_hex,
+                "lease_id": lease["lease_id"],
+                "world_id": lease["world_id"],
+                "work_id": work_id,
+                "version_idx": 0,
+                "nonce": nonce,
+                "header_hex": hdr_hex,
+                "target_zeros": declared_zeros,
+                "payout_script_hex": lease["payout_script_hex"],
+                "payout_p2mr_root": lease["payout_p2mr_root_hex"],
+            }
+        )
+        s_code, s_resp = node.submit_httpc_share(envelope)
+        assert s_code == 200 and s_resp["admitted"], f"JSON envelope share unexpectedly held: {s_resp}"
+        assert int(s_resp["work_weight"]) == compute_anti_withholding_weight(h_int, t_net)
+        submitted.append({"admission_path": "httpc01_json_envelope", "kind": label, "work_id": work_id, "hash_int": h_int})
+
+    # One achieved header backs one share. The plain-share header again: (a) under a second work_id,
+    # (b) with a restated declared nonce, (c) through the binary cavity frame profile of the same lease.
+    def resubmit_json(declared_nonce: int, tag: str) -> Tuple[int, Dict[str, Any]]:
+        return node.submit_httpc_share(
+            httpc_relay.pack_envelope(
+                {
+                    "epoch_id": node.epoch_id,
+                    "epoch_root": node.parent_commitment_hex,
+                    "lease_id": lease["lease_id"],
+                    "world_id": lease["world_id"],
+                    "work_id": hashlib.sha256(tag.encode("utf-8")).hexdigest(),
+                    "version_idx": 0,
+                    "nonce": declared_nonce,
+                    "header_hex": lane_header(0, plain_nonce),
+                    "target_zeros": declared_zeros,
+                    "payout_script_hex": lease["payout_script_hex"],
+                    "payout_p2mr_root": lease["payout_p2mr_root_hex"],
+                }
+            )
+        )
+
+    dup_code, dup_resp = resubmit_json(plain_nonce, "second-work-id-same-header")
+    assert dup_code == 409 and dup_resp["error"] == "duplicate_header"
+    alt_code, alt_resp = resubmit_json(plain_nonce + 1, "restated-nonce-same-header")
+    assert alt_code == 400 and alt_resp["error"] == "nonce_header_mismatch"
+    replay_frame = httpc_relay.pack_binary_batch_airgap_frame(
+        role="miner",
+        direction="request",
+        world_id=lease["world_id"],
+        lease_id=lease["lease_id"],
+        state_root_hex=lease["corot_sync_root_hex"],
+        epoch_root_hex=node.parent_commitment_hex,
+        epoch_height=node.height,
+        piston_slot=int(lease["engine_id"]),
+        candidates_swept=1,
+        a17_particles_x_depth=0,
+        stroke_index=0,
+        target_zeros=declared_zeros,
+        torsion_trit_digest=0,
+        base_nonce=int(lease["base_nonce"]),
+        cavity_span_nonces=1,
+        shares=[(0, 0, plain_nonce)],
+    )
+    rp_code, rp_raw = node.handle_httpc_airgap(replay_frame)
+    rp_resp = httpc_relay.unpack_airgap_frame(rp_raw, expected_direction="response")
+    assert rp_code == 200 and rp_resp["effect"]["shares"] == [] and len(node.admitted_shares) == 2
+
+    # Path 2: HTTPC02 binary cavity batch frame carrying target_zeros = 64 in its header.
+    lease = leases[1]
+    b_nonce, b_hash = first_nonce(1, sha256d_hash, t_net, t_share)
+    frame = httpc_relay.pack_binary_batch_airgap_frame(
+        role="miner",
+        direction="request",
+        world_id=lease["world_id"],
+        lease_id=lease["lease_id"],
+        state_root_hex=lease["corot_sync_root_hex"],
+        epoch_root_hex=node.parent_commitment_hex,
+        epoch_height=node.height,
+        piston_slot=int(lease["engine_id"]),
+        candidates_swept=b_nonce + 1,
+        a17_particles_x_depth=0,
+        stroke_index=0,
+        target_zeros=declared_zeros,
+        torsion_trit_digest=0,
+        base_nonce=int(lease["base_nonce"]),
+        cavity_span_nonces=b_nonce + 1,
+        shares=[(1, 0, b_nonce)],
+    )
+    f_code, f_resp_raw = node.handle_httpc_airgap(frame)
+    f_resp = httpc_relay.unpack_airgap_frame(f_resp_raw, expected_direction="response")
+    assert f_code == 200 and len(f_resp["effect"]["shares"]) == 1, "Binary cavity batch share unexpectedly held"
+    submitted.append(
+        {
+            "admission_path": "httpc02_binary_cavity_batch",
+            "kind": "plain_share",
+            "work_id": node.admitted_shares[-1]["work_id"],
+            "hash_int": b_hash,
+        }
+    )
+
+    # Path 3: HTTPC02 `settle_softspace_vessel60` frame (native softspace SSTen-MainnetVessel60 header).
+    lease = leases[2]
+    v_nonce, v_ntime_delta, v_hash = vessel60_plain_share(2)
+    v_frame = httpc_relay.pack_airgap_frame(
+        role="miner",
+        direction="request",
+        world_id=lease["world_id"],
+        state_root=node.parent_commitment_hex,
+        operation="settle_softspace_vessel60",
+        effect_body={
+            "lease_id": lease["lease_id"],
+            "pass_h_errors": [0, 0, 0],
+            "height": node.height,
+            "prev_block_hash": node.prev_block_hash,
+            "ntime_base_le": ntime_base_le,
+            "ver_mask": ver_mask,
+            "target_zeros": declared_zeros,
+            "witnesses": [{"header_hex": lane_header(2, v_nonce, v_ntime_delta)}],
+            "candidates_swept": 224,
+            "merkle_roots_folded": 1,
+        },
+    )
+    v_code, v_resp_raw = node.handle_httpc_airgap(v_frame)
+    v_resp = httpc_relay.unpack_airgap_frame(v_resp_raw, expected_direction="response")
+    assert v_code == 200 and v_resp["effect"].get("admitted_count") == 1, "Vessel60 share unexpectedly held"
+    submitted.append(
+        {
+            "admission_path": "httpc02_settle_softspace_vessel60",
+            "kind": "plain_share",
+            "work_id": node.admitted_shares[-1]["work_id"],
+            "hash_int": v_hash,
+        }
+    )
+    # The same Vessel60 witness header in a second frame under another world and lease is held as well.
+    v_frame_again = httpc_relay.pack_airgap_frame(
+        role="miner",
+        direction="request",
+        world_id=leases[1]["world_id"],
+        state_root=node.parent_commitment_hex,
+        operation="settle_softspace_vessel60",
+        effect_body={
+            "lease_id": leases[1]["lease_id"],
+            "pass_h_errors": [0, 0, 0],
+            "height": node.height,
+            "prev_block_hash": node.prev_block_hash,
+            "ntime_base_le": ntime_base_le,
+            "ver_mask": ver_mask,
+            "witnesses": [{"header_hex": lane_header(2, v_nonce, v_ntime_delta)}],
+            "candidates_swept": 224,
+            "merkle_roots_folded": 1,
+        },
+    )
+    va_code, va_raw = node.handle_httpc_airgap(v_frame_again)
+    va_resp = httpc_relay.unpack_airgap_frame(va_raw, expected_direction="response")
+    assert va_code == 200 and va_resp["effect"].get("admitted_count") == 0 and len(node.admitted_shares) == 4
+
+    # Every admitted weight equals the achieved-hash weight and stays at or under the bounded maximum.
+    w_set = [dict(s) for s in node.admitted_shares]
+    by_work_id = {s["work_id"]: s for s in w_set}
+    assert len(w_set) == len(submitted) == 4
+    for item in submitted:
+        share = by_work_id[item["work_id"]]
+        expected_w = compute_anti_withholding_weight(item["hash_int"], t_net)
+        assert int(share["work_weight"]) == expected_w, f"{item['admission_path']} weight is not hash-bound"
+        assert expected_w <= w_max < declared_tier_weight
+        assert (expected_w == w_max) == (item["kind"] == "block_hit")
+        item["achieved_zero_bits"] = 256 - int(item["hash_int"]).bit_length()
+        item["admitted_weight"] = str(expected_w)
+
+    def block_pair(shares: Sequence[Dict[str, Any]]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+        _, op_ret = build_parent_commitment(shares)
+        blk_h = {
+            "height": node.height,
+            "prev_block_hash": node.prev_block_hash,
+            "t_share_int": str(t_share),
+            "t_net_int": str(t_net),
+            "epoch_cutoff_ns": node.epoch_cutoff_ns,
+            "commitment_scripts_hex": [op_ret],
+            "witness_registry": node.witness_registry(),
+            # Epoch context of this lab epoch: both proof columns enabled, one registered Vessel60 job
+            # (the node template's ntime and the BIP 320 version-rolling mask).
+            "proof_kinds": [CONSENSUS_PROOF_KIND, "softspace_ssten_vessel60"],
+            "vessel60_jobs": [{"ntime_base_le": ntime_base_le, "ver_mask": ver_mask}],
+        }
+        blk_h1 = {
+            "height": node.height + 1,
+            "reward_sats": reward_sats,
+            "payout_outputs": compute_next_block_payouts(shares, reward_sats),
+        }
+        return blk_h, blk_h1
+
+    # The node's own admitted set (all three proof paths) validates under header-derived weights.
+    blk_h, blk_h1 = block_pair(w_set)
+    ok_set, code_set = validate_block_softfork(blk_h, blk_h1, w_set)
+    assert ok_set and code_set == "VALID", f"Node-admitted set did not validate: {code_set}"
+    # The same set under the default epoch context (consensus sha256d column only), and with the
+    # Vessel60 column enabled while its job stays unregistered, carries no Vessel60 weight.
+    default_h = {k: v for k, v in blk_h.items() if k not in ("proof_kinds", "vessel60_jobs")}
+    ok_kind, code_kind = validate_block_softfork(default_h, blk_h1, w_set)
+    assert (not ok_kind) and code_kind == "ERR_PROOF_KIND_OUTSIDE_EPOCH"
+    unregistered_h = dict(blk_h)
+    unregistered_h["vessel60_jobs"] = [{"ntime_base_le": ntime_base_le - 1, "ver_mask": ver_mask}]
+    ok_job, code_job = validate_block_softfork(unregistered_h, blk_h1, w_set)
+    assert (not ok_job) and code_job == "ERR_VESSEL60_JOB_OUTSIDE_EPOCH"
+
+    # The node's receipts open against its registered witness commitments (OS-entropy witness secrets).
+    for item in submitted:
+        sealed = node.sealed_admission_receipt(item["work_id"])
+        assert sealed is not None and sealed["work_weight"] == item["admitted_weight"]
+        assert ppa.WitnessQuorum.verify_admission_receipt(sealed, blk_h["witness_registry"])
+        assert not ppa.WitnessQuorum.verify_admission_receipt(by_work_id[item["work_id"]]["admission_receipt"], blk_h["witness_registry"])
+
+    # The same set restated at the declared-target tier (commitment and payback recomputed to match).
+    for item in submitted:
+        restated = [dict(s) for s in w_set]
+        for share in restated:
+            share.pop("_leaf_ckey_v1", None)
+            share.pop("_leaf_hash_hex_v1", None)
+            if share["work_id"] == item["work_id"]:
+                share["work_weight"] = str(declared_tier_weight)
+        r_h, r_h1 = block_pair(restated)
+        ok_tier, code_tier = validate_block_softfork(r_h, r_h1, restated)
+        assert (not ok_tier) and code_tier == "ERR_WRONG_WEIGHT"
+        item["validator_code_at_declared_tier"] = code_tier
+
+    return {
+        "target_zeros_share": share_zeros,
+        "target_zeros_net": net_zeros,
+        "declared_target_zeros": declared_zeros,
+        "declared_tier_weight": str(declared_tier_weight),
+        "max_bounded_weight": str(w_max),
+        "node_admitted_set_validates": ok_set,
+        "node_receipts_open_against_registered_commitments": True,
+        "same_header_second_work_id": dup_resp["error"],
+        "same_header_restated_nonce": alt_resp["error"],
+        "same_header_other_frame_profile_admitted": len(rp_resp["effect"]["shares"]),
+        "same_vessel60_header_second_world_admitted": va_resp["effect"].get("admitted_count"),
+        "vessel60_set_under_default_epoch_context": code_kind,
+        "vessel60_set_with_unregistered_job": code_job,
+        "code": "ERR_WRONG_WEIGHT",
+        "shares": [
+            {
+                "admission_path": item["admission_path"],
+                "kind": item["kind"],
+                "achieved_zero_bits": item["achieved_zero_bits"],
+                "admitted_weight": item["admitted_weight"],
+                "validator_code_at_declared_tier": item["validator_code_at_declared_tier"],
+            }
+            for item in submitted
+        ],
+    }
+
+
 def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Dict[str, Any]:
-    """Verify 17-contributor 5,000,000,000-sat conservation + 7/7 negative-control rejections."""
+    """Verify 17-contributor 5,000,000,000-sat conservation + 10/10 negative-control rejections."""
     reward_lab_sats = 5_000_000_000
     prev_hash_hex = "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048"
     prev_le = bytes.fromhex(prev_hash_hex)[::-1]
@@ -1798,7 +2663,12 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
     # Mine 18 real SHA256d headers at target_zeros=8 in pure deterministic Python (< 15 ms)
     t_share_zeros = 8
     t_share_int = target_from_zeros(t_share_zeros)
+    # Network target of the vector epoch (share zeros + 4, the node default): T_net bounds every weight.
+    t_net_zeros = t_share_zeros + 4
+    t_net_int = target_from_zeros(t_net_zeros)
+    # Reproducible lab quorum: witness secrets derive from a public seed tag (test vectors only).
     quorum = ppa.WitnessQuorum(threshold=3, total_witnesses=5, seed_tag="minefield.bip.vectors.v1")
+    witness_registry = quorum.witness_registry()
 
     contributors = []
     for i in range(17):
@@ -1844,9 +2714,8 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
                     found_hash_hex = h_hex
                     break
             assert found_nonce is not None, "Expected qualifying 8-zero-bit share within 4096 nonces"
-            # Vary share threshold (8, 9, or 10 zero bits if met, else 8) to exercise non-uniform weights
-            eff_zeros = 8 + (s_num % 2) if int(found_hash_hex, 16) <= target_from_zeros(8 + (s_num % 2)) else 8
-            w_weight = compute_work_weight(target_from_zeros(eff_zeros))
+            # Weight bound to the achieved hash: T_eff = max(H_i, T_net) -> non-uniform exact integer weights
+            w_weight = compute_anti_withholding_weight(int(found_hash_hex, 16), t_net_int)
             work_id = hashlib.sha256(f"{w_id}:{s_num}:{found_nonce}:{found_hdr_hex}".encode("utf-8")).hexdigest()
             rcpt = quorum.issue_admission_receipt(2016, work_id, w_id, w_weight, timestamp_ns=1796292100_000_000_000)
 
@@ -1886,12 +2755,22 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
     assert len(payouts) == 17
     assert sum(p["payout_sats"] for p in payouts) == reward_lab_sats
 
+    # The vector exercises both branches of T_eff = max(H_i, T_net): shares under the bound carry
+    # their own achieved-hash weight, and block hits carry the maximum bounded weight.
+    w_max = compute_anti_withholding_weight(0, t_net_int)
+    share_weights = [int(s["work_weight"]) for s in admitted_shares]
+    shares_at_w_max = sum(1 for w in share_weights if w == w_max)
+    assert 0 < shares_at_w_max < len(share_weights) and max(share_weights) == w_max
+    assert all(compute_work_weight(t_share_int) <= w <= w_max for w in share_weights)
+
     block_h = {
         "height": 2016,
         "prev_block_hash": prev_hash_hex,
         "t_share_int": str(t_share_int),
+        "t_net_int": str(t_net_int),
         "epoch_cutoff_ns": 1796292500_000_000_000,
         "commitment_scripts_hex": [op_return_hex],
+        "witness_registry": witness_registry,
     }
     block_h1 = {
         "height": 2017,
@@ -1902,7 +2781,7 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
     ok_valid, code_valid = validate_block_softfork(block_h, block_h1, admitted_shares)
     assert ok_valid and code_valid == "VALID", f"Valid baseline rejected: {code_valid}"
 
-    # 7 Negative-Control Controls
+    # 10 Negative-Control Controls
     negative_control_cases = []
 
     # Case 1: Duplicate work_id
@@ -1970,17 +2849,273 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
         "reward_sats": reward_lab_sats,
         "payout_outputs": compute_next_block_payouts(censored_w, reward_lab_sats),
     }
+    # The challenge carries the sealed receipt: it opens against the registered witness commitments.
+    omitted_sealed_rcpt = quorum.sealed_receipt(omitted_share["admission_receipt"])
+    assert ppa.WitnessQuorum.verify_admission_receipt(omitted_sealed_rcpt, witness_registry)
     ok7, err7 = validate_block_softfork(
+        censored_block_h,
+        censored_block_h1,
+        censored_w,
+        omission_proofs=[{"admission_receipt": omitted_sealed_rcpt}],
+    )
+    assert not ok7 and err7 == "ERR_OMISSION_CENSORSHIP"
+    negative_control_cases.append({"case": "omission_censorship_challenge", "rejected": not ok7, "code": err7})
+    # The unsealed transcript entry alone carries no weight, and a challenge without conforming
+    # registered commitments resolves fail-closed rather than being waved through.
+    ok7u, code7u = validate_block_softfork(
         censored_block_h,
         censored_block_h1,
         censored_w,
         omission_proofs=[{"admission_receipt": omitted_share["admission_receipt"]}],
     )
-    assert not ok7 and err7 == "ERR_OMISSION_CENSORSHIP"
-    negative_control_cases.append({"case": "omission_censorship_challenge", "rejected": not ok7, "code": err7})
+    assert ok7u and code7u == "VALID"
+    censored_block_h_noreg = {k: v for k, v in censored_block_h.items() if k != "witness_registry"}
+    ok7r, err7r = validate_block_softfork(
+        censored_block_h_noreg,
+        censored_block_h1,
+        censored_w,
+        omission_proofs=[{"admission_receipt": omitted_sealed_rcpt}],
+    )
+    assert not ok7r and err7r == "ERR_WITNESS_REGISTRY_REQUIRED"
+
+    def _restated_block_pair(shares: Sequence[Dict[str, Any]]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+        """Parent commitment and child payback recomputed to match a restated share set."""
+        _, restated_op_ret = build_parent_commitment(shares)
+        restated_h = dict(block_h)
+        restated_h["commitment_scripts_hex"] = [restated_op_ret]
+        restated_h1 = {
+            "height": 2017,
+            "reward_sats": reward_lab_sats,
+            "payout_outputs": compute_next_block_payouts(shares, reward_lab_sats),
+        }
+        return restated_h, restated_h1
+
+    def _restate_weight(index: int, new_weight: int) -> List[Dict[str, Any]]:
+        restated = [dict(s) for s in admitted_shares]
+        for item in restated:
+            item.pop("_leaf_ckey_v1", None)
+            item.pop("_leaf_hash_hex_v1", None)
+        restated[index]["work_weight"] = str(new_weight)
+        return restated
+
+    # Case 8: One declared share weight altered (x1000), parent commitment and child payback
+    # recomputed to match -> the validator recomputes w_i from the committed header.
+    w8 = _restate_weight(0, int(admitted_shares[0]["work_weight"]) * 1000)
+    block_h8, block_h1_8 = _restated_block_pair(w8)
+    ok8, err8 = validate_block_softfork(block_h8, block_h1_8, w8)
+    assert not ok8 and err8 == "ERR_WRONG_WEIGHT"
+    negative_control_cases.append({"case": "altered_declared_weight", "rejected": not ok8, "code": err8})
+    # Same rule in the other direction (a contributor's weight lowered) and for non-integer encodings.
+    w8_low = _restate_weight(1, int(admitted_shares[1]["work_weight"]) - 1)
+    ok8_low, err8_low = validate_block_softfork(*_restated_block_pair(w8_low), w8_low)
+    assert not ok8_low and err8_low == "ERR_WRONG_WEIGHT"
+    for nonconforming_weight in (float(admitted_shares[0]["work_weight"]), admitted_shares[0]["work_weight"] + ".0", None):
+        w8_enc = [dict(s) for s in admitted_shares]
+        w8_enc[0]["work_weight"] = nonconforming_weight
+        ok8_enc, err8_enc = validate_block_softfork(block_h, block_h1, w8_enc)
+        assert not ok8_enc and err8_enc == "ERR_WRONG_WEIGHT"
+    # Every C_h leaf is recomputed from the share's own fields: a share whose payee is restated while
+    # its record carries the original leaf hash under a matching memo key no longer matches C_h.
+    w8_leaf = [dict(s) for s in admitted_shares]
+    assert all(key in w8_leaf[0] for key in _LEAF_MEMO_KEYS)
+    w8_leaf[0]["payout_script_hex"] = admitted_shares[-1]["payout_script_hex"]
+    w8_leaf[0]["payout_p2mr_root"] = admitted_shares[-1]["payout_p2mr_root"]
+    w8_leaf[0]["_leaf_ckey_v1"] = (
+        f"{w8_leaf[0]['work_id']}:{w8_leaf[0]['world_id']}:{w8_leaf[0]['payout_script_hex']}:"
+        f"{int(w8_leaf[0]['work_weight'])}"
+    )
+    block_h1_leaf = {
+        "height": 2017,
+        "reward_sats": reward_lab_sats,
+        "payout_outputs": compute_next_block_payouts(w8_leaf, reward_lab_sats),
+    }
+    assert block_h1_leaf["payout_outputs"] != block_h1["payout_outputs"]
+    ok8_leaf, err8_leaf = validate_block_softfork(block_h, block_h1_leaf, w8_leaf)
+    assert not ok8_leaf and err8_leaf == "ERR_BAD_PARENT_COMMITMENT"
+    # Every input of the recomputation comes from the header or the parent-block context. A share
+    # restated under another state-proof function (weight, commitment, and payback recomputed to
+    # match) carries no weight unless the epoch context enables that function, and a restated
+    # Vessel60 share names a registered job: its ntime base is no free parameter of the record.
+    vector_ntime_le = struct.unpack("<I", time_le)[0]
+
+    def _restate_kind(index: int, kind: str, **fields: Any) -> Tuple[List[Dict[str, Any]], int]:
+        restated = _restate_weight(index, int(admitted_shares[index]["work_weight"]))
+        restated[index]["proof_kind"] = kind
+        restated[index].update(fields)
+        if kind == "softspace_ssten_vessel60":
+            restated_hash = ssten_mainnet_vessel60_header(
+                restated[index]["header_hex"], fields["ntime_base_le"], fields["ver_mask"]
+            )[1]
+        else:
+            restated_hash = ssres128_header(restated[index]["header_hex"])[1]
+        restated[index]["work_weight"] = str(compute_anti_withholding_weight(restated_hash, t_net_int))
+        return restated, restated_hash
+
+    # The ntime-base sweep reduces to 4 x 8 evaluations: each 3-bit ntime digit selects one
+    # independent term of the Vessel60 Hamming distance.
+    swept_index, swept_delta, swept_hash = 0, 0, 1 << 256
+    for cand_index, cand in enumerate(admitted_shares):
+        cand_delta = 0
+        for pos in range(4):
+            cand_delta = min(
+                ((cand_delta & ~(7 << (3 * pos))) | (digit << (3 * pos)) for digit in range(8)),
+                key=lambda d: ssten_mainnet_vessel60_header(cand["header_hex"], vector_ntime_le - d, 0x1FFFE000)[3],
+            )
+        cand_hash = ssten_mainnet_vessel60_header(cand["header_hex"], vector_ntime_le - cand_delta, 0x1FFFE000)[1]
+        if cand_hash < swept_hash:
+            swept_index, swept_delta, swept_hash = cand_index, cand_delta, cand_hash
+    restated_delta = swept_delta or 1  # any ntime base other than the epoch's registered job
+    w8_kind, _ = _restate_kind(
+        swept_index, "softspace_ssten_vessel60", ntime_base_le=vector_ntime_le - restated_delta, ver_mask=0x1FFFE000
+    )
+    block_h8k, block_h1_8k = _restated_block_pair(w8_kind)
+    ok8_kind, err8_kind = validate_block_softfork(block_h8k, block_h1_8k, w8_kind)
+    assert not ok8_kind and err8_kind == "ERR_PROOF_KIND_OUTSIDE_EPOCH"
+    block_h8j = dict(block_h8k)
+    block_h8j["proof_kinds"] = [CONSENSUS_PROOF_KIND, "softspace_ssten_vessel60"]
+    block_h8j["vessel60_jobs"] = [{"ntime_base_le": vector_ntime_le, "ver_mask": 0x1FFFE000}]
+    ok8_job, err8_job = validate_block_softfork(block_h8j, block_h1_8k, w8_kind)
+    assert not ok8_job and err8_job == "ERR_VESSEL60_JOB_OUTSIDE_EPOCH"
+    for other_kind in ("softspace_ssres128", "softspace_unregistered_kind"):
+        w8_other, _ = _restate_kind(0, other_kind)
+        ok8_other_kind, err8_other_kind = validate_block_softfork(*_restated_block_pair(w8_other), w8_other)
+        assert not ok8_other_kind and err8_other_kind == "ERR_PROOF_KIND_OUTSIDE_EPOCH"
+    # T_net,h is a required consensus parameter: no weight is derivable without it.
+    block_h_no_net = {k: v for k, v in block_h.items() if k != "t_net_int"}
+    ok8_net, err8_net = validate_block_softfork(block_h_no_net, block_h1, admitted_shares)
+    assert not ok8_net and err8_net == "ERR_NET_TARGET_REQUIRED"
+    # A different T_net,h moves every recomputed weight, so the same declared set no longer conforms.
+    block_h_other_net = dict(block_h)
+    block_h_other_net["t_net_int"] = str(target_from_zeros(t_net_zeros - 2))
+    ok8_other, err8_other = validate_block_softfork(block_h_other_net, block_h1, admitted_shares)
+    assert not ok8_other and err8_other == "ERR_WRONG_WEIGHT"
+
+    # Case 9: target_zeros declared far above the achieved hash. (a) Validator: a share restated at
+    # the 64-zero-bit declared tier (weight 2^64) with commitment and payback recomputed to match.
+    declared_tier_weight = compute_work_weight(target_from_zeros(64))
+    plain_index = next(i for i, w in enumerate(share_weights) if w < w_max)
+    w9 = _restate_weight(plain_index, declared_tier_weight)
+    block_h9, block_h1_9 = _restated_block_pair(w9)
+    ok9, err9 = validate_block_softfork(block_h9, block_h1_9, w9)
+    assert not ok9 and err9 == "ERR_WRONG_WEIGHT"
+    # (b) One achieved header backs one share. The same header a second time under a new work_id,
+    # commitment and payback recomputed to match: with a restated declared nonce, and with the true
+    # nonce on a restated version lane.
+    def _replayed_share(**fields: Any) -> List[Dict[str, Any]]:
+        replayed = [dict(s) for s in admitted_shares]
+        for item in replayed:
+            item.pop("_leaf_ckey_v1", None)
+            item.pop("_leaf_hash_hex_v1", None)
+        replayed[plain_index]["lease_id"] = "lease-vector-replay"  # both records sit under one lease
+        copy_share = dict(replayed[plain_index])
+        copy_share["work_id"] = hashlib.sha256(f"replay:{sorted(fields.items())}".encode("utf-8")).hexdigest()
+        copy_share["witness_proof_hex"] = hashlib.sha256(f"proof:{copy_share['work_id']}".encode("utf-8")).hexdigest()
+        copy_share["expected_world_epoch"] = None
+        copy_share.update(fields)
+        replayed.append(copy_share)
+        return replayed
+
+    lease_lo = int(admitted_shares[plain_index]["lease_base_nonce"])
+    true_nonce = int(admitted_shares[plain_index]["nonce"])
+    restated_nonce = lease_lo if true_nonce != lease_lo else lease_lo + 1
+    w9_nonce = _replayed_share(nonce=restated_nonce)
+    ok9_nonce, err9_nonce = validate_block_softfork(*_restated_block_pair(w9_nonce), w9_nonce)
+    assert not ok9_nonce and err9_nonce == "ERR_NONCE_HEADER_MISMATCH"
+    w9_dup = _replayed_share(version_idx=7, lease_id="lease-vector-replay-lane-7")
+    ok9_dup, err9_dup = validate_block_softfork(*_restated_block_pair(w9_dup), w9_dup)
+    assert not ok9_dup and err9_dup == "ERR_DUPLICATE_HEADER"
+    # (c) Admission: a live node binds the weight of every path to the achieved hash instead.
+    admission_weight_binding = _verify_admission_weight_binding(reward_lab_sats)
+    assert admission_weight_binding["code"] == err9
+    negative_control_cases.append({"case": "declared_target_above_achieved_hash", "rejected": not ok9, "code": err9})
+
+    # Case 10: Admission receipt assembled outside the quorum (self-chosen preimage, threshold field 1).
+    outside_work_id = hashlib.sha256(b"minefield.bip.vector.receipt-outside-quorum").hexdigest()
+    outside_pre = hashlib.sha256(b"assembled outside the quorum object").digest()
+    outside_rcpt: Dict[str, Any] = {
+        "schema": "colony.pricklypair.admission-receipt.v1",
+        "epoch_height": 2016,
+        "work_id": outside_work_id,
+        "contributor_world": "outside-party",
+        "work_weight": str(declared_tier_weight),
+        "timestamp_ns": 1796292100_000_000_000,
+        "quorum_threshold": 1,
+        "quorum_total": 5,
+        "quorum_overlap_min": 1,
+    }
+    outside_statement = (
+        f"{outside_rcpt['epoch_height']}:{outside_rcpt['work_id']}:{outside_rcpt['contributor_world']}:"
+        f"{outside_rcpt['work_weight']}:{outside_rcpt['timestamp_ns']}"
+    ).encode("utf-8")
+    outside_rcpt["witness_commits"] = [
+        {
+            "witness_id": "witness_0",
+            "preimage_hex": outside_pre.hex(),
+            "commit_hex": hashlib.sha256(
+                b"pricklypair.witness.v1\x00" + outside_pre + b"\x00" + outside_statement
+            ).hexdigest(),
+        }
+    ]
+    outside_rcpt["receipt_digest"] = hashlib.sha256(
+        json.dumps(outside_rcpt, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    outside_rcpt["receipt_id"] = f"rcpt-{outside_rcpt['receipt_digest'][:16]}"
+    ok10, err10 = ppa.WitnessQuorum.check_admission_receipt(outside_rcpt, witness_registry)
+    assert not ok10 and err10 == "ERR_QUORUM_THRESHOLD_BELOW_CONSENSUS"
+    negative_control_cases.append(
+        {"case": "receipt_assembled_outside_quorum_threshold_1", "rejected": not ok10, "code": err10}
+    )
+    # Presented as an omission challenge against the witnessed block, it changes nothing.
+    ok10_omit, code10_omit = validate_block_softfork(
+        block_h, block_h1, admitted_shares, omission_proofs=[{"admission_receipt": outside_rcpt}]
+    )
+    assert ok10_omit and code10_omit == "VALID"
+    # Presented as the witness of three private fork epochs, the fork stays unwitnessed.
+    ok10_fork, err10_fork = verify_causal_epoch_finality(
+        103, 100, [outside_rcpt] * 3, k_final=6, witness_registry=witness_registry
+    )
+    assert (not ok10_fork) and err10_fork == "ERR_UNWITNESSED_PRIVATE_REORG"
+    # An outside 3-of-5 quorum that copies the public registry root and seals with its own witness
+    # secrets: its WOTS-SHA256 attestations open to commitments the registry never registered.
+    outside_quorum = ppa.WitnessQuorum(
+        threshold=3, total_witnesses=5, seed_tag="minefield.bip.vectors.outside-party.v1"
+    )
+    outside_quorum.registry_root_hex = witness_registry["registry_root_hex"]
+    outside_sealed = outside_quorum.sealed_receipt(
+        outside_quorum.issue_admission_receipt(
+            2016, outside_work_id, "outside-party", declared_tier_weight, timestamp_ns=1796292100_000_000_000
+        )
+    )
+    ok10_seal, err10_seal = ppa.WitnessQuorum.check_admission_receipt(outside_sealed, witness_registry)
+    assert not ok10_seal and err10_seal == "ERR_WITNESS_COMMITMENT_MISMATCH"
+    ok10_omit2, code10_omit2 = validate_block_softfork(
+        block_h, block_h1, admitted_shares, omission_proofs=[{"admission_receipt": outside_sealed}]
+    )
+    assert ok10_omit2 and code10_omit2 == "VALID"
+    # A sealed quorum receipt whose attested weight is altered (commits and digest recomputed).
+    altered_rcpt = json.loads(json.dumps(omitted_sealed_rcpt))
+    altered_rcpt["work_weight"] = str(int(altered_rcpt["work_weight"]) * 1000)
+    altered_statement = (
+        f"{altered_rcpt['epoch_height']}:{altered_rcpt['work_id']}:{altered_rcpt['contributor_world']}:"
+        f"{altered_rcpt['work_weight']}:{altered_rcpt['timestamp_ns']}"
+    ).encode("utf-8")
+    for wc in altered_rcpt["witness_commits"]:
+        wc["commit_hex"] = hashlib.sha256(
+            b"pricklypair.witness.v1\x00" + bytes.fromhex(wc["preimage_hex"]) + b"\x00" + altered_statement
+        ).hexdigest()
+    altered_rcpt["receipt_digest"] = hashlib.sha256(
+        json.dumps(
+            {k: v for k, v in altered_rcpt.items() if k not in ("receipt_id", "receipt_digest", "quorum_seal")},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+    altered_rcpt["receipt_id"] = f"rcpt-{altered_rcpt['receipt_digest'][:16]}"
+    ok10_alt, err10_alt = ppa.WitnessQuorum.check_admission_receipt(altered_rcpt, witness_registry)
+    assert not ok10_alt and err10_alt == "ERR_RECEIPT_SEAL_MISMATCH"
 
     rejected_count = sum(1 for c in negative_control_cases if c["rejected"])
-    assert rejected_count == 7
+    assert rejected_count == 10
 
     out_path = vectors_out_path or os.path.join(REPO_ROOT, "receipts", "bip_test_vectors.json")
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
@@ -1995,7 +3130,7 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
         "exact_conservation": sum(p["payout_sats"] for p in payouts) == reward_lab_sats,
         "parent_commitment_c_h": c_h_hex,
         "parent_op_return_hex": op_return_hex,
-        "negative_controls_tested": 7,
+        "negative_controls_tested": 10,
         "negative_controls_rejected": rejected_count,
         "negative_control_cases": negative_control_cases,
         "payout_vector": payouts,
@@ -2021,6 +3156,22 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
 
     ok_shadow, err_shadow = verify_causal_epoch_finality(120, 100, [None] * 21, k_final=6)
     assert (not ok_shadow) and err_shadow == "ERR_UNWITNESSED_PRIVATE_REORG"
+    # Witnessed fork epochs carry sealed receipts that open against the registered witness
+    # commitments (compact 3-of-5 proofs); K_final = 6 then bounds the settled depth.
+    fork_rcpts = [quorum.sealed_receipt(s["admission_receipt"], attestation_limit=3) for s in admitted_shares[:7]]
+    ok_w6, code_w6 = verify_causal_epoch_finality(
+        106, 100, fork_rcpts[:6], k_final=6, witness_registry=witness_registry
+    )
+    assert ok_w6 and code_w6 == "VALID_WITNESSED_CHAIN"
+    ok_w7, err_w7 = verify_causal_epoch_finality(107, 100, fork_rcpts, k_final=6, witness_registry=witness_registry)
+    assert (not ok_w7) and err_w7 == "ERR_SETTLEMENT_FINALITY_LOCKED"
+    # The same receipts without registered commitments, and the unsealed transcript entries, witness nothing.
+    ok_noreg, err_noreg = verify_causal_epoch_finality(106, 100, fork_rcpts[:6], k_final=6)
+    assert (not ok_noreg) and err_noreg == "ERR_UNWITNESSED_PRIVATE_REORG"
+    ok_unsealed, err_unsealed = verify_causal_epoch_finality(
+        106, 100, [s["admission_receipt"] for s in admitted_shares[:6]], k_final=6, witness_registry=witness_registry
+    )
+    assert (not ok_unsealed) and err_unsealed == "ERR_UNWITNESSED_PRIVATE_REORG"
 
     vector_bundle["anti_withholding_weight_verified"] = True
     vector_bundle["planetary_10k_rollup"] = rollup_10k
@@ -2092,7 +3243,7 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
     airgap_req = httpc_relay.pack_airgap_frame(
         "node", "request", "world-subwatt-01", "00" * 32, "verify_epoch_pulse", {"height": 2017}
     )
-    subwatt_res = verify_subwatt_particle_block(
+    subwatt_kwargs: Dict[str, Any] = dict(
         header80_hex=admitted_shares[0]["header_hex"],
         t_net_int=t_share_int,
         utxo_root_before_hex=utxo_root,
@@ -2106,16 +3257,60 @@ def run_deterministic_verification(vectors_out_path: Optional[str] = None) -> Di
         },
         parent_mf01_root_hex=c_h_hex,
         q64_summary=q64_step,
-        quorum_receipt=admitted_shares[0]["admission_receipt"],
         httpc_airgap_frame=airgap_req,
+        witness_registry=witness_registry,
+    )
+    # The sub-watt node receives the compact 3-of-5 proof: exactly three WOTS-SHA256 openings.
+    subwatt_res = verify_subwatt_particle_block(
+        quorum_receipt=quorum.sealed_receipt(admitted_shares[0]["admission_receipt"], attestation_limit=3),
+        **subwatt_kwargs,
     )
     assert subwatt_res["valid"] and subwatt_res["fits_32kib_sram_mcu"] and subwatt_res["secp256k1_operations"] == 0
+    assert subwatt_res["quorum_wots_openings"] == ppa.QUORUM_CONSENSUS_MIN_THRESHOLD
+    # The outside-assembled threshold-1 receipt and the unsealed transcript entry both resolve fail-closed.
+    for nonconforming_rcpt in (outside_rcpt, admitted_shares[0]["admission_receipt"]):
+        subwatt_held = verify_subwatt_particle_block(quorum_receipt=nonconforming_rcpt, **subwatt_kwargs)
+        assert subwatt_held == {"valid": False, "error": "ERR_WITNESS_QUORUM"}
 
     ppa_res = ppa.run_self_test()
     httpc_res = httpc_relay.run_self_test()
     dlj_res = dual_lens_junction.run_self_test()
 
-    vector_bundle["schema"] = "colony.minefield.bip-test-vectors.v4"
+    vector_bundle["schema"] = "colony.minefield.bip-test-vectors.v5"
+    vector_bundle["share_weight_rule"] = {
+        "rule": "w_i = floor(2^256 / (T_eff_i + 1)), T_eff_i = max(H_i, T_net)",
+        "target_zeros_share": t_share_zeros,
+        "target_zeros_net": t_net_zeros,
+        "max_bounded_weight": str(w_max),
+        "shares_at_max_bounded_weight": shares_at_w_max,
+        "distinct_share_weights": len(set(share_weights)),
+        "total_weight": str(sum(share_weights)),
+        "validator_recomputes_from_committed_header": True,
+        "net_target_required_code": err8_net,
+        "restated_payee_with_carried_leaf_hash_code": err8_leaf,
+        "restated_proof_kind_code": err8_kind,
+        "restated_vessel60_ntime_base_code": err8_job,
+        "same_header_restated_nonce_code": err9_nonce,
+        "same_header_second_share_code": err9_dup,
+    }
+    vector_bundle["admission_weight_binding"] = admission_weight_binding
+    vector_bundle["witness_quorum_binding"] = {
+        "consensus_threshold": ppa.QUORUM_CONSENSUS_MIN_THRESHOLD,
+        "consensus_total_witnesses": ppa.QUORUM_CONSENSUS_TOTAL_WITNESSES,
+        "witness_commitment_kind": "wots_sha256_one_time_seal_leaves",
+        "witness_registry_root_hex": witness_registry["registry_root_hex"],
+        "sealed_transcript_receipts": omitted_sealed_rcpt["quorum_seal"]["seal"]["receipt_count"],
+        "sealed_transcript_root_hex": omitted_sealed_rcpt["quorum_seal"]["seal"]["receipts_root_hex"],
+        "outside_threshold_1_receipt": err10,
+        "outside_receipt_as_omission_challenge": code10_omit,
+        "outside_receipt_as_fork_witness": err10_fork,
+        "outside_receipt_in_subwatt_verifier": "ERR_WITNESS_QUORUM",
+        "outside_quorum_copying_registry_root": err10_seal,
+        "altered_weight_sealed_receipt": err10_alt,
+        "omission_challenge_without_registered_commitments": err7r,
+        "witnessed_fork_depth_6": code_w6,
+        "witnessed_fork_depth_7": err_w7,
+    }
     vector_bundle["hilbert_3d_manifold"] = {
         "bijective_cells_verified": 4096,
         "unit_manhattan_steps_verified": adjacent_unit_steps,

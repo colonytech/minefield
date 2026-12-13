@@ -357,12 +357,18 @@ def main() -> int:
 
         # Validate parent + child blocks through soft-fork consensus verifier
         _, epoch_snapshot = http_json("GET", f"{node_url}/v1/epoch")
+        q_code, quorum_snapshot = http_json("GET", f"{node_url}/v1/quorum")
+        assert q_code == 200
         sf_block_h = {
             "height": int(epoch_snapshot["height"]),
             "prev_block_hash": epoch_snapshot["prev_block_hash"],
             "t_share_int": int(epoch_snapshot["t_share_int"]),
+            # T_net,h: the validator recomputes every share weight as floor(2^256 / (max(H_i, T_net) + 1))
+            "t_net_int": int(epoch_snapshot["t_net_int"]),
             "epoch_cutoff_ns": int(epoch_snapshot["epoch_cutoff_ns"]),
             "commitment_scripts_hex": [expected_op_return_hex],
+            # Registered witness commitments that every omission-challenge receipt opens against
+            "witness_registry": quorum_snapshot["witness_registry"],
         }
         sf_block_h1 = {
             "height": int(epoch_snapshot["height"]) + 1,
@@ -524,11 +530,21 @@ def main() -> int:
             "reward_sats": 5_000_000_000,
             "payout_outputs": minefield_node.compute_next_block_payouts(censored_shares, 5_000_000_000),
         }
+        # The challenge carries the sealed receipt (Merkle branch + WOTS-SHA256 quorum seal) for the omitted share
+        rcpt_code, rcpt_resp = http_json(
+            "POST",
+            f"{node_url}/v1/quorum/receipt",
+            body=json.dumps({"work_id": omitted["work_id"]}).encode("utf-8"),
+        )
+        assert rcpt_code == 200, f"Sealed admission receipt unavailable: {rcpt_code} {rcpt_resp}"
+        # The validator keeps the registered commitments from its own context (`sf_block_h`); the registry
+        # echoed beside the receipt only has to carry the same registry root.
+        assert rcpt_resp["witness_registry"]["registry_root_hex"] == censored_h["witness_registry"]["registry_root_hex"]
         atk5_ok, atk5_err = minefield_node.validate_block_softfork(
             censored_h,
             censored_h1,
             censored_shares,
-            omission_proofs=[{"admission_receipt": omitted["admission_receipt"]}],
+            omission_proofs=[{"admission_receipt": rcpt_resp["admission_receipt"]}],
         )
         assert not atk5_ok and atk5_err == "ERR_OMISSION_CENSORSHIP"
         negative_control_e2e.append({"control_case": "omission_censorship", "validator_code": atk5_err, "rejected": True})

@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import math
+import secrets
 import struct
 import sys
 import time
@@ -624,20 +625,450 @@ class AuthorityEpochLedger:
 
 # ---------------------------------------------------------------------------
 # 5. Witness Quorum Admission Receipts (3-of-5 keyless hash-preimage quorum)
+#    bound to registered one-time WOTS-SHA256 witness commitments
 # ---------------------------------------------------------------------------
+
+QUORUM_CONSENSUS_MIN_THRESHOLD = 3  # consensus floor: >= 3 distinct registered witnesses per receipt
+QUORUM_CONSENSUS_TOTAL_WITNESSES = 5  # consensus witness-set size
+QUORUM_SEAL_TREE_HEIGHT = 4  # 2^4 = 16 one-time leaves per witness per generation: 15 seals + 1 rollover
+QUORUM_SEAL_BATCH_RECEIPTS = 4096  # transcript entries sealed per batch unless an export seals sooner
+QUORUM_RETAINED_SEALS = 4  # sealed batches kept exportable (bounded resident state)
+
+_QUORUM_RECEIPT_SCHEMA = "colony.pricklypair.admission-receipt.v2"
+_QUORUM_REGISTRY_SCHEMA = "colony.pricklypair.witness-registry.v1"
+_QUORUM_SEAL_SCHEMA = "colony.pricklypair.quorum-seal.v1"
+_QUORUM_RECEIPT_UNSEALED_KEYS = ("receipt_id", "receipt_digest", "quorum_seal")
+_QUORUM_REGISTRY_KEYS = (
+    "schema", "quorum_threshold", "quorum_total", "seal_tree_height", "witnesses", "generation_rollovers",
+    "registry_root_hex",
+)
+_QUORUM_ROLLOVER_KEYS = ("generation", "attestations")
+_QUORUM_REGISTRY_WITNESS_KEYS = ("witness_id", "seal_roots_hex")
+_QUORUM_COMMIT_KEYS = ("witness_id", "preimage_hex", "commit_hex")
+_QUORUM_PROOF_KEYS = ("leaf_index", "merkle_branch_hex", "seal")
+_QUORUM_SEAL_KEYS = (
+    "schema", "seal_index", "receipt_count", "receipts_root_hex", "witness_registry_root_hex", "attestations",
+)
+_QUORUM_ATTESTATION_KEYS = ("witness_id", "pub_seed_hex", "leaf_commit_hex", "sig_chains_hex", "auth_path_hex")
+_QUORUM_EMPTY_RECEIPT_LEAF = hashlib.sha256(b"pricklypair.quorum.receipt-empty.v1\x00").digest()
+_QUORUM_INDEX_LIMIT = 1 << 62
+_QUORUM_ROLLOVER_MEMO: Dict[bytes, bool] = {}  # verified rollover certificates, keyed by every verified input
+
+
+def _canonical_json(obj: Any) -> bytes:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _clone_json(obj: Any) -> Any:
+    return json.loads(json.dumps(obj))
+
+
+def _strict_int(value: Any) -> int:
+    """Exact integers only: bool, float, and string encodings are nonconforming."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("nonconforming integer field")
+    return value
+
+
+def _strict_hex(value: Any, byte_len: int) -> bytes:
+    """Canonical lowercase hex of one fixed byte length (no separators, no alternate case)."""
+    if not isinstance(value, str) or len(value) != 2 * byte_len or value != value.lower():
+        raise ValueError("nonconforming hex field")
+    raw = bytes.fromhex(value)
+    if len(raw) != byte_len:
+        raise ValueError("nonconforming hex field")
+    return raw
+
+
+def _strict_keys(obj: Any, keys: Sequence[str]) -> Dict[str, Any]:
+    """Exact key set: a consensus object carries its canonical fields and nothing else."""
+    if not isinstance(obj, dict) or set(obj.keys()) != set(keys):
+        raise ValueError("nonconforming field set")
+    return obj
+
+
+def _quorum_receipt_leaf(leaf_index: int, receipt_digest: bytes) -> bytes:
+    return hashlib.sha256(
+        b"pricklypair.quorum.receipt-leaf.v1\x00" + struct.pack(">Q", leaf_index) + receipt_digest
+    ).digest()
+
+
+def _quorum_receipt_node(left: bytes, right: bytes) -> bytes:
+    return hashlib.sha256(b"pricklypair.quorum.receipt-node.v1\x00" + left + right).digest()
+
+
+def _quorum_receipt_levels(receipt_digests: Sequence[bytes]) -> List[List[bytes]]:
+    """Merkle levels over index-bound receipt leaves, padded to a power of two with one fixed empty leaf."""
+    if not receipt_digests:
+        raise ValueError("A quorum seal covers at least one receipt")
+    depth = (len(receipt_digests) - 1).bit_length()
+    level = [_quorum_receipt_leaf(i, d) for i, d in enumerate(receipt_digests)]
+    level.extend([_QUORUM_EMPTY_RECEIPT_LEAF] * ((1 << depth) - len(level)))
+    levels = [level]
+    while len(level) > 1:
+        level = [_quorum_receipt_node(level[i], level[i + 1]) for i in range(0, len(level), 2)]
+        levels.append(level)
+    return levels
+
+
+def _quorum_seal_leaf(generation: int, leaf_index: int, leaf_commit: bytes) -> bytes:
+    return hashlib.sha256(
+        b"pricklypair.quorum.seal-leaf.v1\x00" + struct.pack(">II", generation, leaf_index) + leaf_commit
+    ).digest()
+
+
+def _quorum_seal_node(left: bytes, right: bytes) -> bytes:
+    return hashlib.sha256(b"pricklypair.quorum.seal-node.v1\x00" + left + right).digest()
+
+
+def _quorum_walk_branch(
+    node: bytes,
+    index: int,
+    branch: Sequence[bytes],
+    node_fn: Callable[[bytes, bytes], bytes],
+) -> bytes:
+    """Fold a Merkle branch upward; the leaf index bits fix every left/right position."""
+    for lvl, sibling in enumerate(branch):
+        node = node_fn(sibling, node) if (index >> lvl) & 1 else node_fn(node, sibling)
+    return node
+
+
+def _quorum_seal_digest(registry_root: bytes, seal_index: int, receipt_count: int, receipts_root: bytes) -> bytes:
+    return hashlib.sha256(
+        b"pricklypair.quorum.seal.v1\x00"
+        + registry_root
+        + struct.pack(">QQ", seal_index, receipt_count)
+        + receipts_root
+    ).digest()
+
+
+def _quorum_rollover_digest(registry_root: bytes, generation: int, generation_roots: Sequence[bytes]) -> bytes:
+    """Statement the witnesses of generation g-1 attest to register every witness's generation-g root."""
+    return hashlib.sha256(
+        b"pricklypair.quorum.rollover.v1\x00"
+        + registry_root
+        + struct.pack(">II", generation, len(generation_roots))
+        + b"".join(generation_roots)
+    ).digest()
+
+
+def _quorum_parse_attestations(
+    attestations: Any,
+    witness_order: Dict[str, int],
+    tree_height: int,
+    eligible: Optional[set] = None,
+) -> Optional[List[Tuple[str, List[str], str, bytes, List[bytes]]]]:
+    """Canonical attestation list: exact fields, fixed WOTS-SHA256 sizes, registry order, eligible witnesses.
+
+    Returns None when a witness label is unregistered, repeated, out of registry order, or outside
+    `eligible`; raises on any structural anomaly.
+    """
+    if not isinstance(attestations, list) or len(attestations) > len(witness_order):
+        raise ValueError("nonconforming attestation list")
+    parsed = []
+    last_order = -1
+    for att in attestations:
+        _strict_keys(att, _QUORUM_ATTESTATION_KEYS)
+        wid = att["witness_id"]
+        sig_chains = att["sig_chains_hex"]
+        auth_path = att["auth_path_hex"]
+        if (
+            not isinstance(sig_chains, list)
+            or len(sig_chains) != WOTS_LEN
+            or not isinstance(auth_path, list)
+            or len(auth_path) != tree_height
+        ):
+            raise ValueError("nonconforming attestation sizes")
+        for chain_hex in sig_chains:
+            _strict_hex(chain_hex, 32)
+        pub_seed_hex = _strict_hex(att["pub_seed_hex"], 16).hex()
+        leaf_commit = _strict_hex(att["leaf_commit_hex"], 32)
+        auth_nodes = [_strict_hex(node, 32) for node in auth_path]
+        if not isinstance(wid, str) or witness_order.get(wid, -1) <= last_order:
+            return None
+        if eligible is not None and wid not in eligible:
+            return None
+        last_order = witness_order[wid]
+        parsed.append((wid, sig_chains, pub_seed_hex, leaf_commit, auth_nodes))
+    return parsed
+
+
+def _quorum_open_attestations(
+    parsed: Sequence[Tuple[str, List[str], str, bytes, List[bytes]]],
+    digest: bytes,
+    generation: int,
+    leaf_index: int,
+    witness_order: Dict[str, int],
+    registered_roots: Sequence[Sequence[bytes]],
+    meter: Dict[str, int],
+) -> bool:
+    """Every listed WOTS-SHA256 attestation opens `digest` against its witness's registered root."""
+    for wid, sig_chains, pub_seed_hex, leaf_commit, auth_nodes in parsed:
+        roots = registered_roots[witness_order[wid]]
+        if generation >= len(roots):
+            return False
+        meter["wots_openings"] += 1
+        opened, _ = verify_wots_spend(sig_chains, pub_seed_hex, leaf_commit.hex(), digest)
+        if not opened:
+            return False
+        meter["merkle_nodes"] += 1 + len(auth_nodes)
+        opened_root = _quorum_walk_branch(
+            _quorum_seal_leaf(generation, leaf_index, leaf_commit), leaf_index, auth_nodes, _quorum_seal_node
+        )
+        if opened_root != roots[generation]:
+            return False
+    return True
+
+
+def _quorum_generation_chain_opens(
+    registry_root: bytes,
+    generation: int,
+    threshold: int,
+    tree_height: int,
+    witness_order: Dict[str, int],
+    registered_roots: Sequence[Sequence[bytes]],
+    rollovers: Sequence[Dict[str, Any]],
+    meter: Dict[str, int],
+) -> bool:
+    """Rollover certificates 1..generation each open against the previous generation's registered roots.
+
+    Certificate g carries >= threshold registry-ordered WOTS-SHA256 attestations, signed with the
+    reserved last leaf of generation g-1, over the digest of every witness's generation-g root. A
+    verified certificate is memoized under a key that covers every input of its verification.
+    """
+    try:
+        rollover_leaf = (1 << tree_height) - 1
+        ordered_ids = sorted(witness_order, key=witness_order.get)
+        for gen in range(1, generation + 1):
+            gen_roots = [roots[gen] for roots in registered_roots]
+            gen_atts = rollovers[gen - 1]["attestations"]
+            memo_key = hashlib.sha256(
+                b"pricklypair.quorum.rollover-memo.v1\x00"
+                + registry_root
+                + struct.pack(">III", gen, threshold, tree_height)
+                + b"".join(roots[gen - 1] for roots in registered_roots)
+                + b"".join(gen_roots)
+                + _canonical_json(ordered_ids)
+                + _canonical_json(gen_atts)
+            ).digest()
+            if _QUORUM_ROLLOVER_MEMO.get(memo_key):
+                continue
+            parsed = _quorum_parse_attestations(gen_atts, witness_order, tree_height)
+            if parsed is None or len(parsed) < threshold:
+                return False
+            meter["digest_hashes"] += 1
+            if not _quorum_open_attestations(
+                parsed,
+                _quorum_rollover_digest(registry_root, gen, gen_roots),
+                gen - 1,
+                rollover_leaf,
+                witness_order,
+                registered_roots,
+                meter,
+            ):
+                return False
+            if len(_QUORUM_ROLLOVER_MEMO) >= 1024:
+                _QUORUM_ROLLOVER_MEMO.clear()
+            _QUORUM_ROLLOVER_MEMO[memo_key] = True
+        return True
+    except Exception:
+        return False
+
+
+def _wots_leaf_commitment(secret_roots: Sequence[bytes], pub_seed: bytes) -> str:
+    """One-time WOTS-SHA256 leaf commitment (same `h_wots` form `verify_wots_spend` recomputes)."""
+    public_ends: List[bytes] = []
+    for k, sk_k in enumerate(secret_roots):
+        cur = sk_k
+        for s in range(WOTS_W - 1):
+            cur = _wots_step(cur, k, s, pub_seed)
+        public_ends.append(cur)
+    return hashlib.sha256(b"pricklypair.p2mr.wots.v1\x00" + pub_seed + b"".join(public_ends)).hexdigest()
+
+
+def compute_witness_registry_root(witness_registry: Dict[str, Any]) -> str:
+    """Registry root committing the quorum parameters and every witness's genesis seal root.
+
+    The root is the complete trust anchor of a registry: generation-0 roots are committed here, and
+    every later generation is accepted only through a rollover certificate that the previous
+    generation's witnesses attest, so the chain back to this root authenticates every root a seal
+    can open against.
+    """
+    body = {
+        "schema": _QUORUM_REGISTRY_SCHEMA,
+        "quorum_threshold": _strict_int(witness_registry["quorum_threshold"]),
+        "quorum_total": _strict_int(witness_registry["quorum_total"]),
+        "seal_tree_height": _strict_int(witness_registry["seal_tree_height"]),
+        "witnesses": [
+            {
+                "witness_id": str(w["witness_id"]),
+                "genesis_seal_root_hex": _strict_hex(w["seal_roots_hex"][0], 32).hex(),
+            }
+            for w in witness_registry["witnesses"]
+        ],
+    }
+    return hashlib.sha256(b"pricklypair.quorum.registry.v1\x00" + _canonical_json(body)).hexdigest()
 
 
 class WitnessQuorum:
-    """Independent keyless hash-preimage witness quorum for fair share admission."""
+    """Independent keyless hash-preimage witness quorum for fair share admission.
 
-    def __init__(self, threshold: int = 3, total_witnesses: int = 5, seed_tag: str = "minefield.quorum.v1") -> None:
+    Registration: before any receipt exists, every witness registers a Merkle root over one-time
+    WOTS-SHA256 seal leaves (zero elliptic-curve keys). `witness_registry()` returns those public
+    registered commitments; `registry_root_hex` commits the quorum parameters and genesis roots.
+    When a generation's seal leaves are consumed, its witnesses attest the next generation's roots
+    with their reserved rollover leaf, so every later root chains back to `registry_root_hex`.
+
+    Admission: `issue_admission_receipt` appends one hash-preimage receipt to the quorum transcript
+    (two SHA-256 calls per witness, so the admission hot path stays in microseconds).
+
+    Binding: `seal_pending_receipts` closes the pending transcript batch under one Merkle root and
+    one output-bound WOTS-SHA256 attestation per participating witness. `sealed_receipt` returns the
+    portable bound form (receipt + Merkle branch + seal).
+
+    Verification: `check_admission_receipt` accepts a receipt only when its digest folds into a seal
+    whose attestations open against the registered witness commitments for at least the consensus
+    threshold (>= 3 of 5) of distinct witnesses that also committed to that receipt. The threshold
+    is read from the registered commitments and the consensus floor, and every other outcome
+    resolves fail-closed.
+    """
+
+    def __init__(
+        self,
+        threshold: int = 3,
+        total_witnesses: int = 5,
+        seed_tag: Optional[str] = None,
+        seal_tree_height: int = QUORUM_SEAL_TREE_HEIGHT,
+        seal_batch_receipts: int = QUORUM_SEAL_BATCH_RECEIPTS,
+        retained_seals: int = QUORUM_RETAINED_SEALS,
+    ) -> None:
         if threshold < 1 or threshold > total_witnesses:
             raise ValueError("Invalid quorum threshold")
+        if not (1 <= int(seal_tree_height) <= 16) or int(seal_batch_receipts) < 1 or int(retained_seals) < 1:
+            raise ValueError("Invalid quorum seal parameters")
         self.threshold = threshold
         self.total_witnesses = total_witnesses
         self.witness_ids = [f"witness_{i}" for i in range(total_witnesses)]
+        self.seal_tree_height = int(seal_tree_height)
+        self.seal_batch_receipts = int(seal_batch_receipts)
+        self.retained_seals = int(retained_seals)
         self._seed_tag = seed_tag
         self._nonce_counter = 0
+
+        # Witness-held one-time secret roots: fresh OS entropy per witness by default. A `seed_tag`
+        # derives them reproducibly from a public lab tag, for deterministic test vectors only.
+        if seed_tag is None:
+            self._witness_seeds = [secrets.token_bytes(32) for _ in self.witness_ids]
+        else:
+            self._witness_seeds = [
+                hashlib.sha256(
+                    b"pricklypair.quorum.witness-seed.v1\x00"
+                    + str(seed_tag).encode("utf-8")
+                    + b"\x00"
+                    + wid.encode("utf-8")
+                ).digest()
+                for wid in self.witness_ids
+            ]
+        self._witness_tags = [
+            hashlib.sha256(b"pricklypair.quorum.witness-tag.v1\x00" + seed).digest() for seed in self._witness_seeds
+        ]
+
+        self._seal_roots: List[List[bytes]] = [[] for _ in self.witness_ids]
+        self._seal_trees: Dict[Tuple[int, int], Tuple[List[str], List[List[bytes]]]] = {}
+        self._rollovers: List[Dict[str, Any]] = []
+        self._seals_per_generation = (1 << self.seal_tree_height) - 1  # the last leaf attests the rollover
+        self.registry_root_hex = ""
+        self._ensure_generation(0)
+        self.registry_root_hex = compute_witness_registry_root(self.witness_registry())
+
+        self._seal_counter = 0
+        self._pending: List[bytes] = []
+        self._pending_index: Dict[bytes, int] = {}
+        self._pending_participants: set = set()
+        self._seals: Dict[int, Tuple[Dict[str, Any], List[bytes]]] = {}
+        self._sealed_locations: Dict[bytes, Tuple[int, int]] = {}
+
+    # -- registration -------------------------------------------------------
+
+    def _seal_leaf_keys(self, w_idx: int, generation: int, leaf_index: int) -> Tuple[bytes, List[bytes]]:
+        ctx = struct.pack(">II", generation, leaf_index)
+        pub_seed = hashlib.sha256(
+            b"pricklypair.quorum.wots.pubseed.v1\x00" + self._witness_tags[w_idx] + ctx
+        ).digest()[:16]
+        seed = self._witness_seeds[w_idx]
+        secret_roots = [
+            hashlib.sha256(b"pricklypair.quorum.wots.sk.v1\x00" + seed + ctx + struct.pack(">B", k)).digest()
+            for k in range(WOTS_LEN)
+        ]
+        return pub_seed, secret_roots
+
+    def _attest(self, w_idx: int, generation: int, leaf_index: int, digest: bytes) -> Dict[str, Any]:
+        """One WOTS-SHA256 attestation of `digest` under the witness's one-time leaf (generation, leaf_index)."""
+        pub_seed, secret_roots = self._seal_leaf_keys(w_idx, generation, leaf_index)
+        commits, tree_levels = self._seal_trees[(w_idx, generation)]
+        return {
+            "witness_id": self.witness_ids[w_idx],
+            "pub_seed_hex": pub_seed.hex(),
+            "leaf_commit_hex": commits[leaf_index],
+            "sig_chains_hex": sign_wots_spend(secret_roots, pub_seed.hex(), digest),
+            "auth_path_hex": [
+                tree_levels[lvl][(leaf_index >> lvl) ^ 1].hex() for lvl in range(self.seal_tree_height)
+            ],
+        }
+
+    def _ensure_generation(self, generation: int) -> None:
+        """Register one-time leaves through `generation`: one Merkle root per witness per generation.
+
+        Generation 0 is committed by `registry_root_hex`. Each later generation is registered by a
+        rollover certificate: every witness attests the new roots with the reserved last leaf of the
+        previous generation, so the registry stays verifiable from its root alone.
+        """
+        while len(self._seal_roots[0]) <= generation:
+            gen = len(self._seal_roots[0])
+            new_roots: List[bytes] = []
+            for w_idx in range(self.total_witnesses):
+                commits: List[str] = []
+                for leaf_index in range(1 << self.seal_tree_height):
+                    pub_seed, secret_roots = self._seal_leaf_keys(w_idx, gen, leaf_index)
+                    commits.append(_wots_leaf_commitment(secret_roots, pub_seed))
+                level = [_quorum_seal_leaf(gen, j, bytes.fromhex(c)) for j, c in enumerate(commits)]
+                levels = [level]
+                while len(level) > 1:
+                    level = [_quorum_seal_node(level[i], level[i + 1]) for i in range(0, len(level), 2)]
+                    levels.append(level)
+                self._seal_trees[(w_idx, gen)] = (commits, levels)
+                new_roots.append(levels[-1][0])
+            if gen > 0:
+                rollover_digest = _quorum_rollover_digest(bytes.fromhex(self.registry_root_hex), gen, new_roots)
+                self._rollovers.append(
+                    {
+                        "generation": gen,
+                        "attestations": [
+                            self._attest(w_idx, gen - 1, self._seals_per_generation, rollover_digest)
+                            for w_idx in range(self.total_witnesses)
+                        ],
+                    }
+                )
+            for w_idx in range(self.total_witnesses):
+                self._seal_roots[w_idx].append(new_roots[w_idx])
+                self._seal_trees.pop((w_idx, gen - 1), None)  # a fully consumed generation keeps only its root
+
+    def witness_registry(self) -> Dict[str, Any]:
+        """Public registered witness commitments (one seal-leaf Merkle root per witness per generation)."""
+        return {
+            "schema": _QUORUM_REGISTRY_SCHEMA,
+            "quorum_threshold": self.threshold,
+            "quorum_total": self.total_witnesses,
+            "seal_tree_height": self.seal_tree_height,
+            "witnesses": [
+                {"witness_id": wid, "seal_roots_hex": [root.hex() for root in self._seal_roots[i]]}
+                for i, wid in enumerate(self.witness_ids)
+            ],
+            "generation_rollovers": _clone_json(self._rollovers),
+            "registry_root_hex": self.registry_root_hex,
+        }
+
+    # -- admission ----------------------------------------------------------
 
     def issue_admission_receipt(
         self,
@@ -648,32 +1079,19 @@ class WitnessQuorum:
         timestamp_ns: Optional[int] = None,
         participating_indices: Optional[Sequence[int]] = None,
     ) -> Dict[str, Any]:
+        """Append one admission receipt to the quorum transcript (bound form: `sealed_receipt`)."""
         ts_ns = int(timestamp_ns if timestamp_ns is not None else time.time_ns())
-        indices = list(participating_indices) if participating_indices is not None else list(range(self.total_witnesses))
+        if participating_indices is None:
+            indices = list(range(self.total_witnesses))
+        else:
+            indices = sorted({int(i) for i in participating_indices})
+            if any(i < 0 or i >= self.total_witnesses for i in indices):
+                raise ValueError("Participating witness index outside the registered witness set")
         if len(indices) < self.threshold:
             raise ValueError("Insufficient participating witnesses for quorum")
 
-        statement = f"{epoch_height}:{work_id}:{contributor_world}:{work_weight}:{ts_ns}".encode("utf-8")
-        self._nonce_counter += 1
-        commits = []
-        for idx in indices:
-            wid = self.witness_ids[idx]
-            preimage = hashlib.sha256(
-                f"{self._seed_tag}:{wid}:{self._nonce_counter}:".encode("utf-8") + statement
-            ).digest()
-            commit_hex = hashlib.sha256(
-                b"pricklypair.witness.v1\x00" + preimage + b"\x00" + statement
-            ).hexdigest()
-            commits.append(
-                {
-                    "witness_id": wid,
-                    "preimage_hex": preimage.hex(),
-                    "commit_hex": commit_hex,
-                }
-            )
-
-        receipt_body = {
-            "schema": "colony.pricklypair.admission-receipt.v1",
+        receipt_body: Dict[str, Any] = {
+            "schema": _QUORUM_RECEIPT_SCHEMA,
             "epoch_height": int(epoch_height),
             "work_id": work_id,
             "contributor_world": contributor_world,
@@ -682,43 +1100,305 @@ class WitnessQuorum:
             "quorum_threshold": self.threshold,
             "quorum_total": self.total_witnesses,
             "quorum_overlap_min": max(1, 2 * len(indices) - self.total_witnesses),
-            "witness_commits": commits,
+            "witness_registry_root_hex": self.registry_root_hex,
         }
-        receipt_digest = hashlib.sha256(
-            json.dumps(receipt_body, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        ).hexdigest()
+        statement = WitnessQuorum._receipt_statement(receipt_body)
+        self._nonce_counter += 1
+        commits = []
+        for idx in indices:
+            preimage = hashlib.sha256(
+                b"pricklypair.quorum.receipt-preimage.v2\x00"
+                + self._witness_seeds[idx]
+                + struct.pack(">Q", self._nonce_counter)
+                + statement
+            ).digest()
+            commit_hex = hashlib.sha256(
+                b"pricklypair.witness.v1\x00" + preimage + b"\x00" + statement
+            ).hexdigest()
+            commits.append(
+                {
+                    "witness_id": self.witness_ids[idx],
+                    "preimage_hex": preimage.hex(),
+                    "commit_hex": commit_hex,
+                }
+            )
+        receipt_body["witness_commits"] = commits
+
+        receipt_digest = hashlib.sha256(_canonical_json(receipt_body)).hexdigest()
         receipt_body["receipt_id"] = f"rcpt-{receipt_digest[:16]}"
         receipt_body["receipt_digest"] = receipt_digest
+
+        digest = bytes.fromhex(receipt_digest)
+        self._pending_index[digest] = len(self._pending)
+        self._pending.append(digest)
+        self._pending_participants.update(indices)
+        if len(self._pending) >= self.seal_batch_receipts:
+            self.seal_pending_receipts()
         return receipt_body
 
     @staticmethod
-    def verify_admission_receipt(receipt: Dict[str, Any]) -> bool:
+    def _receipt_statement(receipt: Dict[str, Any]) -> bytes:
+        return (
+            f"{receipt['epoch_height']}:{receipt['work_id']}:{receipt['contributor_world']}:"
+            f"{receipt['work_weight']}:{receipt['timestamp_ns']}"
+        ).encode("utf-8")
+
+    # -- binding ------------------------------------------------------------
+
+    def seal_pending_receipts(self) -> Optional[Dict[str, Any]]:
+        """Seal the pending transcript batch: one Merkle root, one WOTS-SHA256 attestation per witness."""
+        if not self._pending:
+            return None
+        seal_index = self._seal_counter
+        self._seal_counter += 1  # each one-time seal leaf index is consumed exactly once
+        digests = self._pending
+        participants = sorted(self._pending_participants)
+        self._pending, self._pending_index, self._pending_participants = [], {}, set()
+
+        generation, leaf_index = divmod(seal_index, self._seals_per_generation)
+        self._ensure_generation(generation)
+        receipts_root = _quorum_receipt_levels(digests)[-1][0]
+        seal_digest = _quorum_seal_digest(
+            bytes.fromhex(self.registry_root_hex), seal_index, len(digests), receipts_root
+        )
+        attestations = [self._attest(w_idx, generation, leaf_index, seal_digest) for w_idx in participants]
+        seal = {
+            "schema": _QUORUM_SEAL_SCHEMA,
+            "seal_index": seal_index,
+            "receipt_count": len(digests),
+            "receipts_root_hex": receipts_root.hex(),
+            "witness_registry_root_hex": self.registry_root_hex,
+            "attestations": attestations,
+        }
+        self._seals[seal_index] = (seal, digests)
+        for i, digest in enumerate(digests):
+            self._sealed_locations[digest] = (seal_index, i)
+        for old_index in [k for k in self._seals if k <= seal_index - self.retained_seals]:
+            _, old_digests = self._seals.pop(old_index)
+            for digest in old_digests:
+                if self._sealed_locations.get(digest, (None, None))[0] == old_index:
+                    del self._sealed_locations[digest]
+        return _clone_json(seal)
+
+    def sealed_receipt(self, receipt: Dict[str, Any], attestation_limit: Optional[int] = None) -> Dict[str, Any]:
+        """Portable bound form of a receipt this quorum issued: receipt + Merkle branch + quorum seal.
+
+        The seal lists, in registry order, the attestations of exactly the witnesses that committed
+        to this receipt. `attestation_limit` (>= threshold) trims that list to a compact k-of-n proof.
+        """
+        body = {key: val for key, val in receipt.items() if key not in _QUORUM_RECEIPT_UNSEALED_KEYS}
+        digest_hex = hashlib.sha256(_canonical_json(body)).hexdigest()
+        if digest_hex != receipt.get("receipt_digest"):
+            raise ValueError("Receipt body differs from its recorded digest")
+        digest = bytes.fromhex(digest_hex)
+        if digest in self._pending_index:
+            self.seal_pending_receipts()
+        location = self._sealed_locations.get(digest)
+        if location is None:
+            raise KeyError("Receipt is outside this quorum's retained transcript")
+        seal_index, leaf_index = location
+        seal, digests = self._seals[seal_index]
+        levels = _quorum_receipt_levels(digests)
+        committed = {wc["witness_id"] for wc in body["witness_commits"]}
+        attestations = [att for att in seal["attestations"] if att["witness_id"] in committed]
+        if attestation_limit is not None:
+            if int(attestation_limit) < self.threshold:
+                raise ValueError("A bound receipt carries at least the quorum threshold of attestations")
+            attestations = attestations[: int(attestation_limit)]
+        receipt_seal = dict(seal)
+        receipt_seal["attestations"] = attestations
+        sealed = _clone_json(body)
+        sealed["receipt_id"] = f"rcpt-{digest_hex[:16]}"
+        sealed["receipt_digest"] = digest_hex
+        sealed["quorum_seal"] = {
+            "leaf_index": leaf_index,
+            "merkle_branch_hex": [levels[lvl][(leaf_index >> lvl) ^ 1].hex() for lvl in range(len(levels) - 1)],
+            "seal": _clone_json(receipt_seal),
+        }
+        return sealed
+
+    # -- verification -------------------------------------------------------
+
+    @staticmethod
+    def check_admission_receipt(
+        receipt: Any,
+        witness_registry: Any,
+        min_threshold: int = QUORUM_CONSENSUS_MIN_THRESHOLD,
+        required_total: int = QUORUM_CONSENSUS_TOTAL_WITNESSES,
+        stats: Optional[Dict[str, int]] = None,
+    ) -> Tuple[bool, str]:
+        """Stateless bound verification of one sealed admission receipt against registered commitments.
+
+        Returns `(True, "VALID_WITNESS_QUORUM_BOUND")` or `(False, <code>)`. The accepted form is
+        canonical: exact field sets, lowercase hex, registry-ordered witnesses, and every listed
+        attestation opening against a registered commitment. A seal in generation g > 0 additionally
+        requires the rollover certificates 1..g, each attested by the previous generation's witnesses,
+        so the registry root alone anchors every root that is opened. Any other input resolves to a
+        rejection, so the check is fail-closed for every caller.
+        """
+        if not isinstance(witness_registry, dict):
+            return False, "ERR_WITNESS_REGISTRY_REQUIRED"
+        meter = stats if stats is not None else {}
+        for key in ("wots_openings", "merkle_nodes", "digest_hashes"):
+            meter.setdefault(key, 0)
+
+        # (a) Registered witness commitments and consensus quorum parameters.
         try:
-            k = int(receipt["quorum_threshold"])
-            statement = (
-                f"{receipt['epoch_height']}:{receipt['work_id']}:{receipt['contributor_world']}:"
-                f"{receipt['work_weight']}:{receipt['timestamp_ns']}"
-            ).encode("utf-8")
-            seen = set()
-            valid = 0
-            for wc in receipt.get("witness_commits", []):
-                wid = wc["witness_id"]
-                if wid in seen:
-                    continue
-                pre = bytes.fromhex(wc["preimage_hex"])
-                expected = hashlib.sha256(b"pricklypair.witness.v1\x00" + pre + b"\x00" + statement).hexdigest()
-                if expected == wc["commit_hex"]:
-                    seen.add(wid)
-                    valid += 1
-            if valid < k:
-                return False
-            check_copy = {key: val for key, val in receipt.items() if key not in ("receipt_id", "receipt_digest")}
-            recomputed_digest = hashlib.sha256(
-                json.dumps(check_copy, sort_keys=True, separators=(",", ":")).encode("utf-8")
-            ).hexdigest()
-            return recomputed_digest == receipt.get("receipt_digest")
+            _strict_keys(witness_registry, _QUORUM_REGISTRY_KEYS)
+            k_reg = _strict_int(witness_registry["quorum_threshold"])
+            n_reg = _strict_int(witness_registry["quorum_total"])
+            tree_height = _strict_int(witness_registry["seal_tree_height"])
+            witnesses = witness_registry["witnesses"]
+            rollovers = witness_registry["generation_rollovers"]
+            if witness_registry["schema"] != _QUORUM_REGISTRY_SCHEMA:
+                return False, "ERR_WITNESS_REGISTRY_NONCONFORMING"
+            if n_reg != int(required_total) or not (int(min_threshold) <= k_reg <= n_reg):
+                return False, "ERR_WITNESS_REGISTRY_NONCONFORMING"
+            if not (1 <= tree_height <= 16) or not isinstance(witnesses, list) or len(witnesses) != n_reg:
+                return False, "ERR_WITNESS_REGISTRY_NONCONFORMING"
+            witness_order: Dict[str, int] = {}
+            registered_roots: List[List[bytes]] = []
+            for entry in witnesses:
+                _strict_keys(entry, _QUORUM_REGISTRY_WITNESS_KEYS)
+                wid = entry["witness_id"]
+                roots = entry["seal_roots_hex"]
+                if not isinstance(wid, str) or wid in witness_order or not isinstance(roots, list) or not roots:
+                    return False, "ERR_WITNESS_REGISTRY_NONCONFORMING"
+                witness_order[wid] = len(registered_roots)
+                registered_roots.append([_strict_hex(r, 32) for r in roots])
+            generations = len(registered_roots[0])
+            if any(len(roots) != generations for roots in registered_roots):
+                return False, "ERR_WITNESS_REGISTRY_NONCONFORMING"
+            if not isinstance(rollovers, list) or len(rollovers) != generations - 1:
+                return False, "ERR_WITNESS_REGISTRY_NONCONFORMING"
+            for position, rollover in enumerate(rollovers):
+                _strict_keys(rollover, _QUORUM_ROLLOVER_KEYS)
+                if _strict_int(rollover["generation"]) != position + 1:
+                    return False, "ERR_WITNESS_REGISTRY_NONCONFORMING"
+            registry_root_hex = compute_witness_registry_root(witness_registry)
+            meter["digest_hashes"] += 1
+            if registry_root_hex != witness_registry["registry_root_hex"]:
+                return False, "ERR_WITNESS_REGISTRY_NONCONFORMING"
+            registry_root = bytes.fromhex(registry_root_hex)
         except Exception:
-            return False
+            return False, "ERR_WITNESS_REGISTRY_NONCONFORMING"
+
+        try:
+            if not isinstance(receipt, dict):
+                return False, "ERR_WITNESS_RECEIPT_MALFORMED"
+
+            # (b) Declared quorum parameters equal the registered ones at or above the consensus floor.
+            k_rcpt = _strict_int(receipt["quorum_threshold"])
+            if k_rcpt < int(min_threshold):
+                return False, "ERR_QUORUM_THRESHOLD_BELOW_CONSENSUS"
+            if (
+                k_rcpt != k_reg
+                or _strict_int(receipt["quorum_total"]) != n_reg
+                or receipt["witness_registry_root_hex"] != registry_root_hex
+            ):
+                return False, "ERR_WITNESS_REGISTRY_MISMATCH"
+
+            # (c) Receipt digest over every field except its own identifiers and the attached seal.
+            body = {key: val for key, val in receipt.items() if key not in _QUORUM_RECEIPT_UNSEALED_KEYS}
+            digest_hex = hashlib.sha256(_canonical_json(body)).hexdigest()
+            meter["digest_hashes"] += 1
+            if digest_hex != receipt["receipt_digest"] or receipt["receipt_id"] != f"rcpt-{digest_hex[:16]}":
+                return False, "ERR_RECEIPT_DIGEST_MISMATCH"
+
+            # (d) Hash-preimage commits: registry-ordered distinct witnesses, each bound to the statement.
+            statement = WitnessQuorum._receipt_statement(receipt)
+            commits = receipt["witness_commits"]
+            if not isinstance(commits, list) or len(commits) > n_reg:
+                return False, "ERR_WITNESS_COMMITMENT_MISMATCH"
+            committed = set()
+            last_order = -1
+            for wc in commits:
+                _strict_keys(wc, _QUORUM_COMMIT_KEYS)
+                wid = wc["witness_id"]
+                if not isinstance(wid, str) or witness_order.get(wid, -1) <= last_order:
+                    return False, "ERR_WITNESS_COMMITMENT_MISMATCH"
+                last_order = witness_order[wid]
+                preimage = _strict_hex(wc["preimage_hex"], 32)
+                expected = hashlib.sha256(
+                    b"pricklypair.witness.v1\x00" + preimage + b"\x00" + statement
+                ).hexdigest()
+                meter["digest_hashes"] += 1
+                if expected != wc["commit_hex"]:
+                    return False, "ERR_WITNESS_COMMITMENT_MISMATCH"
+                committed.add(wid)
+            if len(committed) < k_reg:
+                return False, "ERR_WITNESS_QUORUM_BELOW_THRESHOLD"
+
+            # (e) Merkle branch from the receipt digest into the sealed transcript root.
+            if "quorum_seal" not in receipt:
+                return False, "ERR_RECEIPT_UNSEALED"
+            proof = _strict_keys(receipt["quorum_seal"], _QUORUM_PROOF_KEYS)
+            seal = _strict_keys(proof["seal"], _QUORUM_SEAL_KEYS)
+            seal_index = _strict_int(seal["seal_index"])
+            receipt_count = _strict_int(seal["receipt_count"])
+            leaf_index = _strict_int(proof["leaf_index"])
+            branch_hex = proof["merkle_branch_hex"]
+            if (
+                seal["schema"] != _QUORUM_SEAL_SCHEMA
+                or not (0 <= seal_index < _QUORUM_INDEX_LIMIT)
+                or not (1 <= receipt_count < _QUORUM_INDEX_LIMIT)
+                or not (0 <= leaf_index < receipt_count)
+                or not isinstance(branch_hex, list)
+                or len(branch_hex) != (receipt_count - 1).bit_length()
+                or seal["witness_registry_root_hex"] != registry_root_hex
+            ):
+                return False, "ERR_RECEIPT_SEAL_MISMATCH"
+            branch = [_strict_hex(sib, 32) for sib in branch_hex]
+            receipts_root = _quorum_walk_branch(
+                _quorum_receipt_leaf(leaf_index, bytes.fromhex(digest_hex)), leaf_index, branch, _quorum_receipt_node
+            )
+            meter["merkle_nodes"] += 1 + len(branch)
+            if receipts_root != _strict_hex(seal["receipts_root_hex"], 32):
+                return False, "ERR_RECEIPT_SEAL_MISMATCH"
+
+            # (f) Attestation structure (no hashing yet): canonical fields, fixed WOTS-SHA256 sizes,
+            #     registry order, and only witnesses that committed to this receipt.
+            try:
+                parsed = _quorum_parse_attestations(seal["attestations"], witness_order, tree_height, committed)
+            except Exception:
+                return False, "ERR_RECEIPT_SEAL_MISMATCH"
+            if parsed is None:
+                return False, "ERR_WITNESS_COMMITMENT_MISMATCH"
+            if len(parsed) < k_reg:
+                return False, "ERR_WITNESS_QUORUM_BELOW_THRESHOLD"
+
+            # (g) The seal's generation chains back to the registry root: rollover certificates 1..g,
+            #     each attested by the previous generation's witnesses on their reserved last leaf.
+            seals_per_generation = (1 << tree_height) - 1
+            generation, ots_leaf = divmod(seal_index, seals_per_generation)
+            if generation >= generations:
+                return False, "ERR_WITNESS_COMMITMENT_MISMATCH"
+            if not _quorum_generation_chain_opens(
+                registry_root, generation, k_reg, tree_height, witness_order, registered_roots, rollovers, meter
+            ):
+                return False, "ERR_WITNESS_REGISTRY_NONCONFORMING"
+
+            # (h) Every listed WOTS-SHA256 attestation opens the seal against its registered commitment.
+            seal_digest = _quorum_seal_digest(registry_root, seal_index, receipt_count, receipts_root)
+            meter["digest_hashes"] += 1
+            if not _quorum_open_attestations(
+                parsed, seal_digest, generation, ots_leaf, witness_order, registered_roots, meter
+            ):
+                return False, "ERR_WITNESS_COMMITMENT_MISMATCH"
+            return True, "VALID_WITNESS_QUORUM_BOUND"
+        except Exception:
+            return False, "ERR_WITNESS_RECEIPT_MALFORMED"
+
+    @staticmethod
+    def verify_admission_receipt(
+        receipt: Any,
+        witness_registry: Any = None,
+        min_threshold: int = QUORUM_CONSENSUS_MIN_THRESHOLD,
+        required_total: int = QUORUM_CONSENSUS_TOTAL_WITNESSES,
+    ) -> bool:
+        """True only for a sealed receipt bound to `witness_registry` at the consensus threshold."""
+        ok, _ = WitnessQuorum.check_admission_receipt(receipt, witness_registry, min_threshold, required_total)
+        return ok
 
 
 
@@ -1225,6 +1905,172 @@ def _verify_agent_and_org_delegation(rolls_100: str, approved_spk_hex: str, chan
     }
 
 
+def _verify_witness_quorum_binding() -> Dict[str, Any]:
+    """Bound 3-of-5 admission receipts: registered commitments, sealed transcript, negative controls."""
+    quorum = WitnessQuorum(threshold=3, total_witnesses=5)
+    registry = quorum.witness_registry()
+    statement_args = (102, "work-001", "world-sovereign-a", 1048576)
+    rcpt = quorum.issue_admission_receipt(*statement_args)
+    assert rcpt["quorum_overlap_min"] >= 3
+    assert rcpt["witness_registry_root_hex"] == registry["registry_root_hex"]
+
+    # A transcript entry verifies only in its sealed form, and only against registered commitments.
+    ok_unsealed, code_unsealed = WitnessQuorum.check_admission_receipt(rcpt, registry)
+    assert not ok_unsealed and code_unsealed == "ERR_RECEIPT_UNSEALED"
+    sealed = quorum.sealed_receipt(rcpt)
+    opening_stats: Dict[str, int] = {}
+    ok_bound, code_bound = WitnessQuorum.check_admission_receipt(sealed, registry, stats=opening_stats)
+    assert ok_bound and code_bound == "VALID_WITNESS_QUORUM_BOUND"
+    assert WitnessQuorum.verify_admission_receipt(sealed, registry)
+    assert opening_stats["wots_openings"] == 5
+    compact = quorum.sealed_receipt(rcpt, attestation_limit=3)
+    assert WitnessQuorum.verify_admission_receipt(compact, registry)
+    assert len(compact["quorum_seal"]["seal"]["attestations"]) == 3
+    assert not WitnessQuorum.verify_admission_receipt(sealed)  # registered commitments are required
+    ok_noreg, code_noreg = WitnessQuorum.check_admission_receipt(sealed, None)
+    assert not ok_noreg and code_noreg == "ERR_WITNESS_REGISTRY_REQUIRED"
+
+    # Negative control 1: receipt assembled outside the quorum with a self-chosen preimage and threshold 1.
+    stmt = (f"{statement_args[0]}:{'00' * 32}:outside-party:1:0").encode("utf-8")
+    outside_pre = hashlib.sha256(b"assembled outside the quorum object").digest()
+    outside = {
+        "schema": "colony.pricklypair.admission-receipt.v1",
+        "epoch_height": statement_args[0],
+        "work_id": "00" * 32,
+        "contributor_world": "outside-party",
+        "work_weight": "1",
+        "timestamp_ns": 0,
+        "quorum_threshold": 1,
+        "quorum_total": 5,
+        "quorum_overlap_min": 1,
+        "witness_commits": [
+            {
+                "witness_id": "witness_0",
+                "preimage_hex": outside_pre.hex(),
+                "commit_hex": hashlib.sha256(
+                    b"pricklypair.witness.v1\x00" + outside_pre + b"\x00" + stmt
+                ).hexdigest(),
+            }
+        ],
+    }
+    outside["receipt_digest"] = hashlib.sha256(_canonical_json(outside)).hexdigest()
+    ok_t1, code_t1 = WitnessQuorum.check_admission_receipt(outside, registry)
+    assert not ok_t1 and code_t1 == "ERR_QUORUM_THRESHOLD_BELOW_CONSENSUS"
+
+    # Negative control 2: an outside 3-of-5 quorum copies the public registry root and seals with its
+    # own witness secrets; its attestations open to commitments the registry never registered.
+    outside_quorum = WitnessQuorum(threshold=3, total_witnesses=5)
+    outside_quorum.registry_root_hex = registry["registry_root_hex"]
+    outside_sealed = outside_quorum.sealed_receipt(
+        outside_quorum.issue_admission_receipt(102, "work-outside", "outside-party", 1 << 64)
+    )
+    ok_out, code_out = WitnessQuorum.check_admission_receipt(outside_sealed, registry)
+    assert not ok_out and code_out == "ERR_WITNESS_COMMITMENT_MISMATCH"
+
+    # Negative control 3: a sealed receipt whose weight is altered, with its commits and digest recomputed.
+    altered = _clone_json(sealed)
+    altered["work_weight"] = str(1048576 * 1000)
+    altered_stmt = WitnessQuorum._receipt_statement(altered)
+    for wc in altered["witness_commits"]:
+        wc["commit_hex"] = hashlib.sha256(
+            b"pricklypair.witness.v1\x00" + bytes.fromhex(wc["preimage_hex"]) + b"\x00" + altered_stmt
+        ).hexdigest()
+    altered_body = {k: v for k, v in altered.items() if k not in _QUORUM_RECEIPT_UNSEALED_KEYS}
+    altered["receipt_digest"] = hashlib.sha256(_canonical_json(altered_body)).hexdigest()
+    altered["receipt_id"] = f"rcpt-{altered['receipt_digest'][:16]}"
+    ok_alt, code_alt = WitnessQuorum.check_admission_receipt(altered, registry)
+    assert not ok_alt and code_alt == "ERR_RECEIPT_SEAL_MISMATCH"
+
+    # Negative control 4: a seal trimmed to two attestations stays under the 3-of-5 consensus floor.
+    trimmed = _clone_json(sealed)
+    trimmed["quorum_seal"]["seal"]["attestations"] = trimmed["quorum_seal"]["seal"]["attestations"][:2]
+    ok_trim, code_trim = WitnessQuorum.check_admission_receipt(trimmed, registry)
+    assert not ok_trim and code_trim == "ERR_WITNESS_QUORUM_BELOW_THRESHOLD"
+
+    # Negative control 5: one witness attestation presented under three witness labels.
+    relabelled = _clone_json(sealed)
+    one_att = relabelled["quorum_seal"]["seal"]["attestations"][0]
+    relabelled["quorum_seal"]["seal"]["attestations"] = [
+        dict(one_att, witness_id=wid) for wid in ("witness_0", "witness_1", "witness_2")
+    ]
+    ok_rel, code_rel = WitnessQuorum.check_admission_receipt(relabelled, registry)
+    assert not ok_rel and code_rel == "ERR_WITNESS_COMMITMENT_MISMATCH"
+
+    # Negative control 6: registered commitments restated with threshold 1 (below the consensus floor).
+    lowered = _clone_json(registry)
+    lowered["quorum_threshold"] = 1
+    lowered["registry_root_hex"] = compute_witness_registry_root(lowered)
+    ok_low, code_low = WitnessQuorum.check_admission_receipt(sealed, lowered)
+    assert not ok_low and code_low == "ERR_WITNESS_REGISTRY_NONCONFORMING"
+
+    # Negative control 7: fewer than `threshold` distinct participating witnesses issue nothing.
+    sub_threshold_issue_rejected = False
+    try:
+        quorum.issue_admission_receipt(102, "work-002", "world-sovereign-a", 1, participating_indices=[0, 0, 1])
+    except ValueError:
+        sub_threshold_issue_rejected = True
+    assert sub_threshold_issue_rejected
+
+    # Generation rollover: once the 15 seal leaves of generation 0 are consumed, the witnesses attest
+    # the generation-1 roots with their reserved leaf. The registry root stays constant and a receipt
+    # sealed in generation 1 opens through that certificate.
+    seals_per_generation = (1 << registry["seal_tree_height"]) - 1
+    later = sealed
+    while later["quorum_seal"]["seal"]["seal_index"] < seals_per_generation:
+        later = quorum.sealed_receipt(
+            quorum.issue_admission_receipt(102, f"work-g1-{quorum._seal_counter}", "world-sovereign-a", 1),
+            attestation_limit=3,
+        )
+    rolled_registry = quorum.witness_registry()
+    assert rolled_registry["registry_root_hex"] == registry["registry_root_hex"]
+    assert len(rolled_registry["generation_rollovers"]) == 1
+    ok_rolled, _ = WitnessQuorum.check_admission_receipt(later, rolled_registry)
+    assert ok_rolled and WitnessQuorum.verify_admission_receipt(sealed, rolled_registry)
+    ok_stale, code_stale = WitnessQuorum.check_admission_receipt(later, registry)
+    assert not ok_stale and code_stale == "ERR_WITNESS_COMMITMENT_MISMATCH"
+
+    # Negative control 8: the registered registry restated under the same root hex with one outside
+    # root appended per witness, and an outside receipt sealed in that appended generation. Without a
+    # rollover certificate from the registered generation-0 witnesses the appended roots carry no authority.
+    outside_later = outside_sealed
+    while outside_later["quorum_seal"]["seal"]["seal_index"] < seals_per_generation:
+        outside_later = outside_quorum.sealed_receipt(
+            outside_quorum.issue_admission_receipt(102, f"work-outside-{outside_quorum._seal_counter}", "outside-party", 1)
+        )
+    outside_registry = outside_quorum.witness_registry()
+    restated = _clone_json(registry)
+    for position, entry in enumerate(restated["witnesses"]):
+        entry["seal_roots_hex"].append(outside_registry["witnesses"][position]["seal_roots_hex"][1])
+    restated["generation_rollovers"] = _clone_json(outside_registry["generation_rollovers"])
+    assert compute_witness_registry_root(restated) == registry["registry_root_hex"]
+    ok_app, code_app = WitnessQuorum.check_admission_receipt(outside_later, restated)
+    assert not ok_app and code_app == "ERR_WITNESS_REGISTRY_NONCONFORMING"
+
+    return {
+        "passed": True,
+        "consensus_threshold": QUORUM_CONSENSUS_MIN_THRESHOLD,
+        "consensus_total_witnesses": QUORUM_CONSENSUS_TOTAL_WITNESSES,
+        "witness_commitment_kind": "wots_sha256_one_time_seal_leaves",
+        "onchain_pubkey_count": 0,
+        "sealed_receipt_valid": ok_bound,
+        "wots_openings_full_proof": opening_stats["wots_openings"],
+        "wots_openings_compact_proof": 3,
+        "unsealed_receipt_rejected": code_unsealed,
+        "registry_absent_rejected": code_noreg,
+        "outside_threshold_1_receipt_rejected": code_t1,
+        "outside_quorum_copying_registry_root_rejected": code_out,
+        "altered_weight_receipt_rejected": code_alt,
+        "sub_threshold_seal_rejected": code_trim,
+        "relabelled_attestation_rejected": code_rel,
+        "registry_threshold_below_consensus_rejected": code_low,
+        "sub_threshold_issue_rejected": sub_threshold_issue_rejected,
+        "generation_rollover_chain_valid": ok_rolled,
+        "registry_root_constant_across_generations": True,
+        "pre_rollover_registry_snapshot_rejected": code_stale,
+        "appended_outside_generation_rejected": code_app,
+    }
+
+
 def run_self_test() -> Dict[str, Any]:
     # 1. 189 / 189 mirror involution checks M(M(A)) == A
     mirror_res = verify_189_mirror_involutions()
@@ -1296,11 +2142,9 @@ def run_self_test() -> Dict[str, Any]:
         snapshot_rollback_rejected = True
     assert snapshot_rollback_rejected, "Softspace interior snapshot rollback was not rejected"
 
-    # 5. Witness quorum 3-of-5 admission receipt check
-    quorum = WitnessQuorum(threshold=3, total_witnesses=5)
-    rcpt = quorum.issue_admission_receipt(102, "work-001", "world-sovereign-a", 1048576)
-    assert WitnessQuorum.verify_admission_receipt(rcpt)
-    assert rcpt["quorum_overlap_min"] >= 3
+    # 5. Witness quorum 3-of-5 admission receipts bound to registered witness commitments
+    quorum_binding = _verify_witness_quorum_binding()
+    assert quorum_binding["passed"]
 
     return {
         "status": "PASS",
@@ -1323,6 +2167,7 @@ def run_self_test() -> Dict[str, Any]:
             "snapshot_rollback_rejected": snapshot_rollback_rejected,
         },
         "quorum_receipt_verified": True,
+        "witness_quorum_binding": quorum_binding,
         "wots_output_bound_mempool_immunity": _verify_wots_mempool_immunity(rolls_100, p2mr_d["regtest_p2wsh_spk_hex"]),
         "agent_grants_and_org_delegation": _verify_agent_and_org_delegation(
             rolls_100, "5220" + p2mr_d["p2mr_root_hex"], "5220" + p2mr_a["p2mr_root_hex"]
