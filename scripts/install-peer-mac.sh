@@ -60,12 +60,12 @@ mkdir -p "$INSTALL_DIR"
 if [ -d "$INSTALL_DIR/minefield/.git" ]; then
   git -C "$INSTALL_DIR/minefield" pull --rebase origin main
 else
-  git clone --depth 1 "https://github.com/colony-technology/minefield.git" "$INSTALL_DIR/minefield"
+  git clone --depth 1 "https://github.com/colonytech/minefield.git" "$INSTALL_DIR/minefield"
 fi
 if [ -d "$INSTALL_DIR/particleaccelerator/.git" ]; then
   git -C "$INSTALL_DIR/particleaccelerator" pull --rebase origin main
 else
-  git clone --depth 1 "https://github.com/colony-technology/particleaccelerator.git" "$INSTALL_DIR/particleaccelerator"
+  git clone --depth 1 "https://github.com/colonytech/particleaccelerator.git" "$INSTALL_DIR/particleaccelerator"
 fi
 
 make -C "$INSTALL_DIR/minefield/engines" all

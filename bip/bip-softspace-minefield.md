@@ -119,11 +119,11 @@ This proposal deploys as a **soft fork** compatible with unpatched Bitcoin full 
 
 ## Reference Implementation
 
-- **minefield** (full-node soft-fork verifier, Dual-Lens Stratum ASIC junction, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, `HTTPC02` air-gap, regtest E2E, and this BIP): `https://github.com/colony-technology/minefield`
-- **particleaccelerator** (native Apple Metal + NVIDIA CUDA 4-kernel SHA256d engine, `pa` CLI, and M1 optimality suite): `https://github.com/colony-technology/particleaccelerator`
-- **pricklypair** (keyless boundary authority, `189`-policy mirror algebra, `dice` / `fido` / `phone` socket): `https://github.com/colony-technology/pricklypair`
-- **httpc** (conjugate state transfer and fixed-geometry air-gap relay, v0.3.0): `https://github.com/colony-technology/httpc`
-- **softspace** (IETF `draft-lmtlssss-softspace-00`, Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colony-technology/softspace`
+- **minefield** (full-node soft-fork verifier, Dual-Lens Stratum ASIC junction, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, `HTTPC02` air-gap, regtest E2E, and this BIP): `https://github.com/colonytech/minefield`
+- **particleaccelerator** (native Apple Metal + NVIDIA CUDA 4-kernel SHA256d engine, `pa` CLI, and M1 optimality suite): `https://github.com/colonytech/particleaccelerator`
+- **pricklypair** (keyless boundary authority, `189`-policy mirror algebra, `dice` / `fido` / `phone` socket): `https://github.com/colonytech/pricklypair`
+- **httpc** (conjugate state transfer and fixed-geometry air-gap relay, v0.3.0): `https://github.com/colonytech/httpc`
+- **softspace** (IETF `draft-lmtlssss-softspace-00`, Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colonytech/softspace`
 
 ## Test Vectors
 
