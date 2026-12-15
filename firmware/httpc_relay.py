@@ -17,8 +17,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import http.client
 import json
+import os
 import socket
 import struct
 import sys
@@ -26,6 +28,20 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+_FIRMWARE_DIR = os.path.dirname(os.path.abspath(__file__))
+if _FIRMWARE_DIR not in sys.path:
+    sys.path.insert(0, _FIRMWARE_DIR)
+
+import pricklypair_authority as ppa  # noqa: E402
+
+HTTPC02_ORACLE_DOMAIN = 0x48544332  # "HTC2"
+DAAT20_BYTES = ppa.DAAT20_BYTES
+HWM1_ORACLE160_BYTES = ppa.HWM1_ORACLE160_BYTES
+seal_daat20 = ppa.seal_daat20
+verify_daat20 = ppa.verify_daat20
+seal_hwm1_oracle160 = ppa.seal_hwm1_oracle160
+verify_hwm1_oracle160 = ppa.verify_hwm1_oracle160
 
 HTTPC_ENVELOPE_BYTES = 4096
 HTTPC_MAGIC = b"HTTPC01\n"
@@ -727,6 +743,110 @@ class PersistentAirgapClient:
             self._conn = None
 
 
+# ---------------------------------------------------------------------------
+# Cycle 94 20 B Da'at (0xDA02) & 160 B HWM1-ORACLE ("HWMO") Air-Gap Envelopes
+# ---------------------------------------------------------------------------
+
+
+def seal_airgap_hwm1_envelope(
+    airgap_frame_4096: bytes,
+    epoch: int,
+    prev_hash: bytes,
+    sip_key: bytes = ppa.DEFAULT_MINEFIELD_SEAL_KEY,
+    k0: int = ppa.DEFAULT_DAAT_K0,
+    k1: int = ppa.DEFAULT_DAAT_K1,
+) -> Dict[str, Any]:
+    """Bind a uniform 4,096-byte HTTPC02 air-gap frame into a 160 B HWM1-ORACLE + 20 B Da'at envelope."""
+    if len(airgap_frame_4096) != HTTPC_ENVELOPE_BYTES or airgap_frame_4096[:8] != HTTPC_AIRGAP_MAGIC:
+        raise ValueError("ERR_HTTPC_NONCONFORMING_AIRGAP_FRAME")
+    if len(prev_hash) != 32:
+        raise ValueError("ERR_HTTPC_PREV_HASH_LEN")
+    world_root = hashlib.sha256(b"httpc.airgap.hwm1.v2\x00" + airgap_frame_4096).digest()
+    dk_chain = hashlib.sha256(b"DKCH" + world_root).digest()
+    oracle160 = ppa.seal_hwm1_oracle160(
+        flags=HTTPC02_ORACLE_DOMAIN,
+        epoch=epoch,
+        dk_chain=dk_chain,
+        prev_hash=prev_hash,
+        world_root=world_root,
+        payload=airgap_frame_4096,
+        sip_key=sip_key,
+    )
+    (ref_id,) = struct.unpack_from("<I", world_root, 0)
+    (rel_code,) = struct.unpack_from("<I", oracle160, 144)
+    daat20 = ppa.seal_daat20(
+        tag=2,
+        arity=3,
+        ref_id=ref_id,
+        epoch=epoch,
+        rel_code=rel_code,
+        k0=k0,
+        k1=k1,
+    )
+    return {
+        "schema": "colony.httpc.hwm1-daat20-envelope.v1",
+        "epoch": epoch,
+        "world_root_hex": world_root.hex(),
+        "oracle160": oracle160,
+        "oracle160_hex": oracle160.hex(),
+        "daat20": daat20,
+        "daat20_hex": daat20.hex(),
+        "envelope_bytes": len(oracle160) + len(daat20),
+    }
+
+
+def verify_airgap_hwm1_envelope(
+    airgap_frame_4096: bytes,
+    oracle160: bytes,
+    daat20: bytes,
+    expected_epoch: int,
+    expected_prev_hash: bytes,
+    sip_key: bytes = ppa.DEFAULT_MINEFIELD_SEAL_KEY,
+    k0: int = ppa.DEFAULT_DAAT_K0,
+    k1: int = ppa.DEFAULT_DAAT_K1,
+) -> Dict[str, Any]:
+    """Fail-closed constant-time verification of a 160 B HWM1-ORACLE + 20 B Da'at air-gap envelope."""
+    if len(airgap_frame_4096) != HTTPC_ENVELOPE_BYTES or airgap_frame_4096[:8] != HTTPC_AIRGAP_MAGIC:
+        return {"ok": False, "status": "nonconforming_peer", "reason": "airgap_frame_geometry_mismatch"}
+    if len(expected_prev_hash) != 32:
+        return {"ok": False, "status": "nonconforming_peer", "reason": "prev_hash_length_mismatch"}
+
+    ores = ppa.verify_hwm1_oracle160(oracle160, airgap_frame_4096, sip_key=sip_key)
+    if not ores["ok"]:
+        return ores
+    dres = ppa.verify_daat20(daat20, k0=k0, k1=k1)
+    if not dres["ok"]:
+        return dres
+
+    expected_world_root = hashlib.sha256(b"httpc.airgap.hwm1.v2\x00" + airgap_frame_4096).digest()
+    expected_dk = hashlib.sha256(b"DKCH" + expected_world_root).digest()
+    (exp_ref_id,) = struct.unpack_from("<I", expected_world_root, 0)
+    (exp_rel_code,) = struct.unpack_from("<I", oracle160, 144)
+
+    if (
+        ores["flags"] != HTTPC02_ORACLE_DOMAIN
+        or ores["epoch"] != expected_epoch
+        or not hmac.compare_digest(bytes.fromhex(ores["prev_hash_hex"]), expected_prev_hash)
+        or not hmac.compare_digest(bytes.fromhex(ores["world_root_hex"]), expected_world_root)
+        or not hmac.compare_digest(bytes.fromhex(ores["dk_chain_hex"]), expected_dk)
+        or dres["tag"] != 2
+        or dres["arity"] != 3
+        or dres["ref_id"] != exp_ref_id
+        or dres["epoch"] != (expected_epoch & 0xFFFFFFFF)
+        or dres["rel_code"] != exp_rel_code
+    ):
+        return {"ok": False, "status": "state_mismatch", "reason": "airgap_envelope_binding_mismatch"}
+    return {
+        "ok": True,
+        "status": "verified",
+        "reason": "ok",
+        "epoch": expected_epoch,
+        "world_root_hex": expected_world_root.hex(),
+        "oracle160_bytes": len(oracle160),
+        "daat20_bytes": len(daat20),
+    }
+
+
 def run_self_test() -> Dict[str, Any]:
     s0 = {
         "epoch_root": "aa" * 32,
@@ -827,6 +947,13 @@ def run_self_test() -> Dict[str, Any]:
         mismatched_state_rejected = "ERR_HTTPC_MISMATCHED_STATE_ROOT" in str(exc)
     assert mismatched_state_rejected
 
+    # Verify Cycle 94 160 B HWM1-ORACLE + 20 B Da'at air-gap envelope binding
+    prev_h = hashlib.sha256(b"httpc.airgap.genesis.v2").digest()
+    hwm_env = seal_airgap_hwm1_envelope(f_bin, epoch=102, prev_hash=prev_h)
+    hwm_ver = verify_airgap_hwm1_envelope(f_bin, hwm_env["oracle160"], hwm_env["daat20"], 102, prev_h)
+    if not hwm_ver["ok"]:
+        raise RuntimeError(f"Air-gap HWM1-ORACLE + Da'at-20 verification failed: {hwm_ver}")
+
     return {
         "status": "PASS",
         "conjugacy_commutes": True,
@@ -835,6 +962,9 @@ def run_self_test() -> Dict[str, Any]:
         "geometry_delta_bytes": 0,
         "secret_key_wire_injection_rejected": secret_rejected,
         "mismatched_server_state_rejected": mismatched_state_rejected,
+        "hwm1_oracle160_bytes": HWM1_ORACLE160_BYTES,
+        "daat20_bytes": DAAT20_BYTES,
+        "hwm1_daat20_verified": hwm_ver["ok"],
     }
 
 

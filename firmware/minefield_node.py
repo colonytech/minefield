@@ -5,6 +5,7 @@ import argparse
 import base64
 import datetime
 import hashlib
+import hmac
 import http.server
 import json
 import os
@@ -1311,6 +1312,299 @@ def compute_dual_splice_anchor(height: int, prev_hash: str, parent_commit_hex: s
     }
 
 
+# ---------------------------------------------------------------------------
+# Cycle 94 IMP-9 O(changed) 224 B Additive-PRF Incremental State Seal Vault
+# 64 B 4-carrier Pass-H header (trit=2) + 160 B HWM1-ORACLE ("HWMO")
+# Byte-exact parity with draft-lmtlssss-softspace-04 & Wave 1 hwm1_oracle
+# ---------------------------------------------------------------------------
+
+SS_SEAL_HEADER64_BYTES = 64
+SS_SEAL_224_BYTES = SS_SEAL_HEADER64_BYTES + ppa.HWM1_ORACLE160_BYTES
+MINEFIELD_STATE_SEAL_DOMAIN = 0x4D465339  # "MFS9"
+MINEFIELD_STATE_SEAL_KEY = ppa.DEFAULT_MINEFIELD_SEAL_KEY
+_SS_PREFIX = 0x3F000000
+_SS_MANTISSA = 0x007FFFFF
+_U64_MASK = 0xFFFFFFFFFFFFFFFF
+_U32_MASK = 0xFFFFFFFF
+
+
+def _ss_pass_h_mac32(m0: int, m1: int, m2: int, idx: int, key: int) -> int:
+    a = (m0 ^ ((key + 0x9E3779B9) & _U32_MASK)) & _U32_MASK
+    b = (m1 ^ (((idx * 2654435761) + 0x85EBCA6B) & _U32_MASK)) & _U32_MASK
+    c = (m2 ^ ((((key ^ idx) * 2246822519) + 0xC2B2AE35) & _U32_MASK)) & _U32_MASK
+    a = (a + b) & _U32_MASK
+    c = _rotr32(c ^ a, 13)
+    b = (b + c) & _U32_MASK
+    a = _rotr32(a ^ b, 7)
+    c = (c + a) & _U32_MASK
+    b = _rotr32(b ^ c, 17)
+    a = (a + b) & _U32_MASK
+    c = _rotr32(c ^ a, 11)
+    return ((a ^ b ^ c) * 0x27D4EB2F) & _U32_MASK
+
+
+def _ss_pack_carrier(bits56: int, trit: int, idx: int, key: int) -> Tuple[int, int, int, int]:
+    lo = ((bits56 & _U32_MASK) ^ ((idx * 2654435761 + 0x9E3779B9) & _U32_MASK)) & _U32_MASK
+    hi = (((bits56 >> 32) & _U32_MASK) ^ ((idx * 2246822519 + 0x85EBCA6B) & _U32_MASK)) & 0xFFFFFF
+    parity = (lo ^ hi ^ ((trit * 0x5A5) & _U32_MASK)) & 0x7FF
+    a = lo & _SS_MANTISSA
+    b = ((lo >> 23) | ((hi & 0x3FFF) << 9)) & _SS_MANTISSA
+    c = ((hi >> 14) | ((trit & 3) << 10) | (parity << 12)) & _SS_MANTISSA
+    return (_SS_PREFIX | a, _SS_PREFIX | b, _SS_PREFIX | c, _ss_pass_h_mac32(a, b, c, idx, key))
+
+
+def _ss_valid_carrier(w: Tuple[int, int, int, int], trit: int, idx: int, key: int) -> bool:
+    a = w[0] & _SS_MANTISSA
+    b = w[1] & _SS_MANTISSA
+    c = w[2] & _SS_MANTISSA
+    lo = (a | (b << 23)) & _U32_MASK
+    hi = ((b >> 9) | ((c & 1023) << 14)) & _U32_MASK
+    diff = (
+        ((w[0] & (~_SS_MANTISSA & _U32_MASK)) ^ _SS_PREFIX)
+        | ((w[1] & (~_SS_MANTISSA & _U32_MASK)) ^ _SS_PREFIX)
+        | ((w[2] & (~_SS_MANTISSA & _U32_MASK)) ^ _SS_PREFIX)
+        | (((c >> 10) & 3) ^ (trit & 3))
+        | ((c >> 12) ^ ((lo ^ hi ^ ((trit * 0x5A5) & _U32_MASK)) & 2047))
+        | (w[3] ^ _ss_pass_h_mac32(a, b, c, idx, key))
+    )
+    return diff == 0
+
+
+def _ss_extract_carrier(w: Tuple[int, int, int, int], idx: int) -> int:
+    a = w[0] & _SS_MANTISSA
+    b = w[1] & _SS_MANTISSA
+    c = w[2] & _SS_MANTISSA
+    lo = ((a | (b << 23)) ^ ((idx * 2654435761 + 0x9E3779B9) & _U32_MASK)) & _U32_MASK
+    hi = (((b >> 9) | ((c & 1023) << 14)) ^ ((idx * 2246822519 + 0x85EBCA6B) & _U32_MASK)) & 0xFFFFFF
+    return lo | (hi << 32)
+
+
+def _ss_derive_subkeys(key16: bytes, domain: int) -> Tuple[Tuple[int, int, int, int], int]:
+    d01 = ppa.siphash24_128(key16, struct.pack("<I4sQ", domain & _U32_MASK, b"LANE", 0x5345414C32323439))
+    d23 = ppa.siphash24_128(key16, struct.pack("<I4sQ", domain & _U32_MASK, b"LAN2", 0x5345414C32323439))
+    dc = ppa.siphash24_128(key16, struct.pack("<I4sQ", domain & _U32_MASK, b"CARR", 0x5345414C32323439))
+    k0, k1 = struct.unpack("<2Q", d01)
+    k2, k3 = struct.unpack("<2Q", d23)
+    (ckey,) = struct.unpack_from("<I", dc, 0)
+    return (k0, k1, k2, k3), ckey
+
+
+class Imp9StateSealVault:
+    """IMP-9 O(changed) additive-PRF incremental state seal vault for minefield consensus state."""
+
+    def __init__(
+        self,
+        data: bytes,
+        domain: int = MINEFIELD_STATE_SEAL_DOMAIN,
+        epoch: int = 0,
+        key16: bytes = MINEFIELD_STATE_SEAL_KEY,
+    ) -> None:
+        if len(key16) != 16:
+            raise ValueError("IMP-9 state seal key must be 16 bytes")
+        self.nbytes = len(data)
+        self.domain = domain & _U32_MASK
+        self.epoch = epoch & _U32_MASK
+        self.sip_key = bytes(key16)
+        self.k, self.carrier_key = _ss_derive_subkeys(self.sip_key, self.domain)
+        self._term_key = struct.pack("<2Q", self.k[0] ^ self.k[2], self.k[1] ^ self.k[3])
+        count = (self.nbytes + 6) // 7 if self.nbytes else 1
+        self.particles: List[Tuple[int, int, int, int]] = []
+        self.sum_lo = 0
+        self.sum_hi = 0
+        for idx in range(count):
+            off = idx * 7
+            chunk = data[off : min(off + 7, self.nbytes)] if off < self.nbytes else b""
+            c = _ss_pack_carrier(int.from_bytes(chunk, "little"), 0, idx, self.carrier_key)
+            tlo, thi = self._term(idx, c)
+            self.sum_lo = (self.sum_lo + tlo) & _U64_MASK
+            self.sum_hi = (self.sum_hi + thi) & _U64_MASK
+            self.particles.append(c)
+        self.header = self._make_header(self.epoch, self.sum_lo, self.sum_hi)
+
+    def _term(self, idx: int, c: Tuple[int, int, int, int]) -> Tuple[int, int]:
+        td = ppa.siphash24_128(self._term_key, struct.pack("<Q4I", idx, c[0], c[1], c[2], c[3]))
+        return struct.unpack("<2Q", td)
+
+    def _make_header(self, epoch: int, sum_lo: int, sum_hi: int) -> Tuple[Tuple[int, int, int, int], ...]:
+        hk = struct.pack("<2Q", self.k[0] ^ 0x4845414445523031, self.k[3] ^ 0x4845414445523032)
+        meta = (self.domain & _U32_MASK) | ((epoch & _U32_MASK) << 32)
+        tag = ppa.siphash24_128(hk, struct.pack("<4Q", sum_lo, sum_hi, self.nbytes, meta))
+        t0, t1 = struct.unpack("<2Q", tag)
+        hkey = self.carrier_key ^ 0x5345414C
+        m56 = (1 << 56) - 1
+        hbits = (
+            (self.nbytes & _U32_MASK) | ((self.domain & 0xFFFFFF) << 32),
+            ((self.domain >> 24) & 0xFF) | ((epoch & _U32_MASK) << 8) | ((t0 & 0xFFFF) << 40),
+            ((t0 >> 16) | (t1 << 48)) & m56,
+            t1 >> 8,
+        )
+        return tuple(_ss_pack_carrier(hb, 2, j, hkey) for j, hb in enumerate(hbits))
+
+    @staticmethod
+    def _header_bytes(hdr: Tuple[Tuple[int, int, int, int], ...]) -> bytes:
+        return b"".join(struct.pack("<4I", *c) for c in hdr)
+
+    def particles_bytes(self) -> bytes:
+        return b"".join(struct.pack("<4I", *c) for c in self.particles)
+
+    def verify(self, expected_epoch: int) -> bool:
+        if self.epoch != (expected_epoch & _U32_MASK):
+            return False
+        s_lo = 0
+        s_hi = 0
+        for idx, c in enumerate(self.particles):
+            if not _ss_valid_carrier(c, 0, idx, self.carrier_key):
+                return False
+            tlo, thi = self._term(idx, c)
+            s_lo = (s_lo + tlo) & _U64_MASK
+            s_hi = (s_hi + thi) & _U64_MASK
+        if s_lo != self.sum_lo or s_hi != self.sum_hi:
+            return False
+        exp = self._make_header(expected_epoch, s_lo, s_hi)
+        return hmac.compare_digest(self._header_bytes(self.header), self._header_bytes(exp))
+
+    def commit_range(self, from_epoch: int, to_epoch: int, offset: int, data: bytes) -> Dict[str, Any]:
+        if self.epoch != (from_epoch & _U32_MASK):
+            raise ValueError("epoch_mismatch")
+        if offset < 0 or offset + len(data) > self.nbytes:
+            raise ValueError("range_out_of_bounds")
+        exp_hdr = self._make_header(from_epoch, self.sum_lo, self.sum_hi)
+        if not hmac.compare_digest(self._header_bytes(self.header), self._header_bytes(exp_hdr)):
+            raise ValueError("header_altered")
+
+        before = self.header
+        entries: List[Tuple[int, Tuple[int, int, int, int]]] = []
+        d_lo = 0
+        d_hi = 0
+        if data:
+            first = offset // 7
+            last = (offset + len(data) - 1) // 7
+            for idx in range(first, last + 1):
+                old_c = self.particles[idx]
+                if not _ss_valid_carrier(old_c, 0, idx, self.carrier_key):
+                    raise ValueError("carrier_altered")
+                pay7 = bytearray(_ss_extract_carrier(old_c, idx).to_bytes(8, "little"))
+                grp_start = idx * 7
+                grp_len = min(7, self.nbytes - grp_start)
+                lo_b = max(offset, grp_start)
+                hi_b = min(offset + len(data), grp_start + grp_len)
+                for b in range(lo_b, hi_b):
+                    pay7[b - grp_start] = data[b - offset]
+                new_c = _ss_pack_carrier(int.from_bytes(pay7[:grp_len], "little"), 0, idx, self.carrier_key)
+                if new_c != old_c:
+                    old_lo, old_hi = self._term(idx, old_c)
+                    new_lo, new_hi = self._term(idx, new_c)
+                    d_lo = (d_lo + new_lo - old_lo) & _U64_MASK
+                    d_hi = (d_hi + new_hi - old_hi) & _U64_MASK
+                    self.particles[idx] = new_c
+                    entries.append(
+                        (idx, (old_c[0] ^ new_c[0], old_c[1] ^ new_c[1], old_c[2] ^ new_c[2], old_c[3] ^ new_c[3]))
+                    )
+
+        self.sum_lo = (self.sum_lo + d_lo) & _U64_MASK
+        self.sum_hi = (self.sum_hi + d_hi) & _U64_MASK
+        self.epoch = to_epoch & _U32_MASK
+        self.header = self._make_header(self.epoch, self.sum_lo, self.sum_hi)
+        return {
+            "before": before,
+            "after": self.header,
+            "entries": entries,
+            "nbytes": self.nbytes,
+            "delta_lo": d_lo,
+            "delta_hi": d_hi,
+            "domain": self.domain,
+            "from_epoch": from_epoch & _U32_MASK,
+            "to_epoch": self.epoch,
+        }
+
+    def patch_toggle(self, patch: Dict[str, Any]) -> None:
+        if self.domain != patch["domain"] or self.nbytes != patch["nbytes"]:
+            raise ValueError("patch_shape_mismatch")
+        cur_b = self._header_bytes(self.header)
+        if self.epoch == patch["from_epoch"] and hmac.compare_digest(cur_b, self._header_bytes(patch["before"])):
+            forward = True
+        elif self.epoch == patch["to_epoch"] and hmac.compare_digest(cur_b, self._header_bytes(patch["after"])):
+            forward = False
+        else:
+            raise ValueError("patch_epoch_or_header_mismatch")
+
+        for idx, xw in patch["entries"]:
+            if idx < 0 or idx >= len(self.particles):
+                raise ValueError("patch_index_oob")
+            cur = self.particles[idx]
+            nxt = (cur[0] ^ xw[0], cur[1] ^ xw[1], cur[2] ^ xw[2], cur[3] ^ xw[3])
+            if not _ss_valid_carrier(nxt, 0, idx, self.carrier_key):
+                raise ValueError("patch_carrier_altered")
+            self.particles[idx] = nxt
+
+        if forward:
+            self.sum_lo = (self.sum_lo + patch["delta_lo"]) & _U64_MASK
+            self.sum_hi = (self.sum_hi + patch["delta_hi"]) & _U64_MASK
+            self.epoch = patch["to_epoch"]
+            self.header = patch["after"]
+        else:
+            self.sum_lo = (self.sum_lo - patch["delta_lo"]) & _U64_MASK
+            self.sum_hi = (self.sum_hi - patch["delta_hi"]) & _U64_MASK
+            self.epoch = patch["from_epoch"]
+            self.header = patch["before"]
+
+    def pack_224(self) -> bytes:
+        hdr64 = self._header_bytes(self.header)
+        world_root = hashlib.sha256(hdr64 + struct.pack("<3Q", self.sum_lo, self.sum_hi, self.nbytes)).digest()
+        dk_chain = hashlib.sha256(b"DKCH" + world_root).digest()
+        prev_hash = hashlib.sha256(struct.pack("<I", self.domain)).digest()
+        oracle160 = ppa.seal_hwm1_oracle160(
+            flags=self.domain,
+            epoch=self.epoch,
+            dk_chain=dk_chain,
+            prev_hash=prev_hash,
+            world_root=world_root,
+            payload=hdr64,
+            sip_key=self.sip_key,
+        )
+        return hdr64 + oracle160
+
+
+def verify_imp9_state_seal_224(
+    seal224: bytes,
+    payload: bytes,
+    domain: int = MINEFIELD_STATE_SEAL_DOMAIN,
+    expected_epoch: int = 0,
+    key16: bytes = MINEFIELD_STATE_SEAL_KEY,
+) -> Dict[str, Any]:
+    """Fail-closed constant-time verification of a 224 B IMP-9 minefield state seal."""
+    if len(seal224) != SS_SEAL_224_BYTES:
+        return {"ok": False, "status": "nonconforming_peer", "reason": "seal224_length_mismatch"}
+    _, carrier_key = _ss_derive_subkeys(key16, domain)
+    hkey = carrier_key ^ 0x5345414C
+    hdr_ok = True
+    for j in range(4):
+        w = struct.unpack_from("<4I", seal224, j * 16)
+        if not _ss_valid_carrier(w, 2, j, hkey):
+            hdr_ok = False
+    oracle_res = ppa.verify_hwm1_oracle160(seal224[64:224], seal224[0:64], sip_key=key16)
+    if (not hdr_ok) or (not oracle_res["ok"]):
+        return {
+            "ok": False,
+            "status": "altered",
+            "reason": "seal224_header_altered" if not hdr_ok else oracle_res["reason"],
+            "seal_bytes": len(seal224),
+            "epoch": expected_epoch,
+            "nbytes": len(payload),
+        }
+    v = Imp9StateSealVault(payload, domain=domain, epoch=expected_epoch, key16=key16)
+    expected = v.pack_224()
+    eq_ok = hmac.compare_digest(seal224, expected)
+    return {
+        "ok": eq_ok,
+        "status": "verified" if eq_ok else "altered",
+        "reason": "ok" if eq_ok else "seal224_payload_or_envelope_mismatch",
+        "seal_bytes": len(seal224),
+        "epoch": expected_epoch,
+        "nbytes": len(payload),
+    }
+
+
 class MinefieldNodeState:
     def __init__(
         self,
@@ -1354,8 +1648,103 @@ class MinefieldNodeState:
         self.binary_lifted_candidates_total: int = 0
         self.binary_lifted_a17_transitions_total: int = 0
         self.binary_lifted_root_hex: str = "00" * 32
+        self._state_seal_buf: bytearray = bytearray(256)
+        self.state_seal_vault: Optional[Imp9StateSealVault] = None
+        self.state_seal_epoch: int = 0
+        self.last_state_seal_224_hex: str = ""
+        self.last_state_seal_patch: Optional[Dict[str, Any]] = None
 
         self.refresh_epoch_from_chain()
+
+    def _build_state_seal_slab_unlocked(self) -> bytes:
+        """Pack the canonical 256-byte resident consensus state slab for O(changed) IMP-9 sealing."""
+        buf = bytearray(256)
+        struct.pack_into(
+            "<QQQQQQQQ",
+            buf,
+            0,
+            int(self.height) & _U64_MASK,
+            int(max(self.admitted_shares_total, len(self.admitted_shares))) & _U64_MASK,
+            int(max(self.scored_blocks_total, len(self.scored_blocks))) & _U64_MASK,
+            int(self.authority_ledger.global_epoch) & _U64_MASK,
+            int(len(self.worlds)) & _U64_MASK,
+            int(len(self.leases)) & _U64_MASK,
+            int(self.airgap_batches_admitted) & _U64_MASK,
+            int(self.silent_strokes_folded_total) & _U64_MASK,
+        )
+        struct.pack_into(
+            "<QQ",
+            buf,
+            64,
+            int(self.reward_next_sats) & _U64_MASK,
+            int(self.binary_lifted_candidates_total) & _U64_MASK,
+        )
+        prev_b = bytes.fromhex(self.prev_block_hash) if len(self.prev_block_hash) == 64 else (b"\x00" * 32)
+        par_b = bytes.fromhex(self.parent_commitment_hex) if len(self.parent_commitment_hex) == 64 else (b"\x00" * 32)
+        lift_b = bytes.fromhex(self.binary_lifted_root_hex) if len(self.binary_lifted_root_hex) == 64 else (b"\x00" * 32)
+        buf[80:112] = prev_b
+        buf[112:144] = par_b
+        buf[144:176] = lift_b
+        struct.pack_into(
+            "<IIQ",
+            buf,
+            176,
+            int(self.target_zeros_share) & _U32_MASK,
+            int(self.target_zeros_net) & _U32_MASK,
+            int(self.epoch_cutoff_ns) & _U64_MASK,
+        )
+        return bytes(buf)
+
+    def _advance_state_seal_unlocked(self) -> str:
+        """Advance the 224 B IMP-9 incremental state seal in O(changed) bytes."""
+        slab = self._build_state_seal_slab_unlocked()
+        if self.state_seal_vault is None:
+            self._state_seal_buf = bytearray(slab)
+            self.state_seal_epoch = 0
+            self.state_seal_vault = Imp9StateSealVault(
+                slab,
+                domain=MINEFIELD_STATE_SEAL_DOMAIN,
+                epoch=0,
+                key16=MINEFIELD_STATE_SEAL_KEY,
+            )
+            self.last_state_seal_patch = None
+        else:
+            prev = bytes(self._state_seal_buf)
+            diff_indices = [i for i in range(len(slab)) if slab[i] != prev[i]]
+            next_ep = self.state_seal_epoch + 1
+            if diff_indices:
+                lo = diff_indices[0]
+                hi = diff_indices[-1] + 1
+                patch = self.state_seal_vault.commit_range(self.state_seal_epoch, next_ep, lo, slab[lo:hi])
+            else:
+                patch = self.state_seal_vault.commit_range(self.state_seal_epoch, next_ep, 0, b"")
+            self._state_seal_buf = bytearray(slab)
+            self.state_seal_epoch = next_ep
+            self.last_state_seal_patch = patch
+        self.last_state_seal_224_hex = self.state_seal_vault.pack_224().hex()
+        return self.last_state_seal_224_hex
+
+    def state_seal_224_bytes(self) -> bytes:
+        with self.lock:
+            if self.state_seal_vault is None:
+                self._advance_state_seal_unlocked()
+            vault = self.state_seal_vault
+            if vault is None:
+                raise RuntimeError("ERR_STATE_SEAL_UNINITIALIZED")
+            return vault.pack_224()
+
+    def state_seal_verify(self) -> Dict[str, Any]:
+        with self.lock:
+            if self.state_seal_vault is None:
+                return {"ok": False, "status": "state_mismatch", "reason": "seal_uninitialized"}
+            seal224 = self.state_seal_vault.pack_224()
+            return verify_imp9_state_seal_224(
+                seal224,
+                bytes(self._state_seal_buf),
+                domain=MINEFIELD_STATE_SEAL_DOMAIN,
+                expected_epoch=self.state_seal_epoch,
+                key16=MINEFIELD_STATE_SEAL_KEY,
+            )
 
     def refresh_epoch_from_chain(self) -> Dict[str, Any]:
         with self.lock:
@@ -1394,6 +1783,7 @@ class MinefieldNodeState:
                 self.parent_commitment_hex = self.splice_anchor["p2mr_merkle_root_hex"]
             self.epoch_id = f"mainnet-{self.height}-{self.prev_block_hash[:12]}" if self.mainnet_splice else f"epoch-{self.height}-{self.prev_block_hash[:12]}"
             self.epoch_cutoff_ns = time.time_ns() + 600 * 1_000_000_000
+            self._advance_state_seal_unlocked()
             return self._epoch_dict_unlocked()
 
     def _epoch_dict_unlocked(self) -> Dict[str, Any]:
@@ -1419,6 +1809,8 @@ class MinefieldNodeState:
             "admitted_share_count": max(self.admitted_shares_total, len(self.admitted_shares)),
             "scored_block_count": max(self.scored_blocks_total, len(self.scored_blocks)),
             "active_engines": len(self.leases),
+            "state_seal_epoch": self.state_seal_epoch,
+            "state_seal_224_hex": self.last_state_seal_224_hex,
         }
 
     def witness_registry(self) -> Dict[str, Any]:
@@ -1453,6 +1845,7 @@ class MinefieldNodeState:
                 "tier": body.get("tier", "sovereign"),
             }
             self.worlds[world_id] = entry
+            self._advance_state_seal_unlocked()
             return entry
 
     def issue_lease(self, body: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
@@ -1530,6 +1923,7 @@ class MinefieldNodeState:
                 "corot_next_stroke": 0,
             }
             self.leases[lease_id] = lease_obj
+            self._advance_state_seal_unlocked()
             return 200, lease_obj
 
     def submit_httpc_share(self, raw_envelope: bytes) -> Tuple[int, Dict[str, Any]]:
@@ -1623,6 +2017,7 @@ class MinefieldNodeState:
             self.receipts_by_work_id[work_id] = receipt
             c_h_hex, _ = build_parent_commitment(self.admitted_shares)
             self.parent_commitment_hex = c_h_hex
+            self._advance_state_seal_unlocked()
 
             return 200, {
                 "admitted": True,
@@ -1878,6 +2273,7 @@ class MinefieldNodeState:
                 self.binary_lifted_candidates_total += cands_swept
                 self.binary_lifted_a17_transitions_total += a17_exact
                 self._binary_lift_step(world_id, cands_swept, a17_exact, req_frame["conjugate_obs"])
+                self._advance_state_seal_unlocked()
 
                 resp_bin = httpc_relay.pack_binary_batch_airgap_frame(
                     role="miner",
@@ -2105,6 +2501,7 @@ class MinefieldNodeState:
                 self.binary_lifted_candidates_total += cands_swept
                 self.binary_lifted_a17_transitions_total += a17_steps
                 self._binary_lift_step(world_id, max(1, cands_swept), max(1, a17_steps), req_frame["conjugate_obs"])
+                self._advance_state_seal_unlocked()
 
                 resp_frame = httpc_relay.pack_airgap_frame(
                     role=role,

@@ -10,6 +10,7 @@ Strict protocol invariant:
 
 import argparse
 import hashlib
+import hmac
 import json
 import math
 import secrets
@@ -2071,6 +2072,305 @@ def _verify_witness_quorum_binding() -> Dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------
+# 6. Cycle 94 20 B Da'at (0xDA02) & 160 B HWM1-ORACLE ("HWMO") Envelopes
+#    Byte-exact parity with draft-lmtlssss-softspace-04 & Wave 1 hwm1_oracle
+# ---------------------------------------------------------------------------
+
+MAGIC_DAAT20 = 0xDA02
+DAAT20_BYTES = 20
+MAGIC_HWMO = 0x4F4D5748  # "HWMO" LE
+HWM1_ORACLE160_BYTES = 160
+DEFAULT_DAAT_K0 = 0x7012CAFE2026A5A5
+DEFAULT_DAAT_K1 = 0x9E3779B97F4A7C15
+DEFAULT_MINEFIELD_SEAL_KEY = b"MINEFIELD224S9V4"
+MINEFIELD_DOMAIN_AUTHORITY = 0x4D464155  # "MFAU"
+_U64_MASK = 0xFFFFFFFFFFFFFFFF
+_U32_MASK = 0xFFFFFFFF
+
+
+def _rol64(x: int, n: int) -> int:
+    x &= _U64_MASK
+    return ((x << n) | (x >> (64 - n))) & _U64_MASK
+
+
+def _sipround(v0: int, v1: int, v2: int, v3: int) -> Tuple[int, int, int, int]:
+    v0 = (v0 + v1) & _U64_MASK
+    v1 = _rol64(v1, 13) ^ v0
+    v0 = _rol64(v0, 32)
+    v2 = (v2 + v3) & _U64_MASK
+    v3 = _rol64(v3, 16) ^ v2
+    v0 = (v0 + v3) & _U64_MASK
+    v3 = _rol64(v3, 21) ^ v0
+    v2 = (v2 + v1) & _U64_MASK
+    v1 = _rol64(v1, 17) ^ v2
+    v2 = _rol64(v2, 32)
+    return v0, v1, v2, v3
+
+
+def siphash24_128(key16: bytes, msg: bytes) -> bytes:
+    """Canonical SipHash-2-4-128 matching Wave 1 hwm1_oracle & draft-lmtlssss-softspace-04."""
+    if len(key16) != 16:
+        raise ValueError("siphash24_128 requires a 16-byte key")
+    k0, k1 = struct.unpack("<2Q", key16)
+    v0 = 0x736F6D6570736575 ^ k0
+    v1 = 0x646F72616E646F6D ^ k1 ^ 0xEE
+    v2 = 0x6C7967656E657261 ^ k0
+    v3 = 0x7465646279746573 ^ k1
+    full = (len(msg) // 8) * 8
+    for off in range(0, full, 8):
+        (m,) = struct.unpack_from("<Q", msg, off)
+        v3 ^= m
+        v0, v1, v2, v3 = _sipround(v0, v1, v2, v3)
+        v0, v1, v2, v3 = _sipround(v0, v1, v2, v3)
+        v0 ^= m
+    b = (len(msg) & 0xFF) << 56
+    for i, byte in enumerate(msg[full:]):
+        b |= byte << (8 * i)
+    v3 ^= b
+    v0, v1, v2, v3 = _sipround(v0, v1, v2, v3)
+    v0, v1, v2, v3 = _sipround(v0, v1, v2, v3)
+    v0 ^= b
+    v2 ^= 0xEE
+    for _ in range(4):
+        v0, v1, v2, v3 = _sipround(v0, v1, v2, v3)
+    h0 = (v0 ^ v1 ^ v2 ^ v3) & _U64_MASK
+    v1 ^= 0xDD
+    for _ in range(4):
+        v0, v1, v2, v3 = _sipround(v0, v1, v2, v3)
+    h1 = (v0 ^ v1 ^ v2 ^ v3) & _U64_MASK
+    return struct.pack("<2Q", h0, h1)
+
+
+def merkle16_sha256(payload: bytes) -> bytes:
+    """16-shard parallel binary Merkle-SHA256 matching canonical HWM1-ORACLE."""
+    n = len(payload)
+    chunk = (n + 15) // 16 if n else 0
+    lv = []
+    for i in range(16):
+        off = i * chunk
+        part = payload[off : min(off + chunk, n)] if off < n else b""
+        lv.append(hashlib.sha256(part).digest())
+    while len(lv) > 1:
+        lv = [hashlib.sha256(lv[2 * i] + lv[2 * i + 1]).digest() for i in range(len(lv) // 2)]
+    return lv[0]
+
+
+def arx_mix64(x: int, k: int) -> int:
+    """IMP-3 64-bit ARX mixer matching Wave 1 hwm1_oracle::arx_mix64."""
+    v = (x ^ k) & _U64_MASK
+    v = (v * 0xBF58476D1CE4E5B9) & _U64_MASK
+    v ^= v >> 30
+    v = (v * 0x94D049BB133111EB) & _U64_MASK
+    v ^= v >> 31
+    return v & _U64_MASK
+
+
+def seal_daat20(
+    tag: int,
+    arity: int,
+    ref_id: int,
+    epoch: int,
+    rel_code: int,
+    k0: int = DEFAULT_DAAT_K0,
+    k1: int = DEFAULT_DAAT_K1,
+) -> bytes:
+    """Seal a canonical 20 B Da'at frame (0xDA02 + IMP-3 ARX MAC32)."""
+    prefix16 = struct.pack(
+        "<HBBIII",
+        MAGIC_DAAT20,
+        tag & 0xFF,
+        arity & 0xFF,
+        ref_id & _U32_MASK,
+        epoch & _U32_MASK,
+        rel_code & _U32_MASK,
+    )
+    w0, w1 = struct.unpack("<2Q", prefix16)
+    mix = arx_mix64(w0 ^ k0, w1 ^ k1)
+    mac32 = (mix ^ (mix >> 32)) & _U32_MASK
+    return prefix16 + struct.pack("<I", mac32)
+
+
+def verify_daat20(
+    frame: bytes,
+    k0: int = DEFAULT_DAAT_K0,
+    k1: int = DEFAULT_DAAT_K1,
+) -> Dict[str, Any]:
+    """Fail-closed constant-time verifier for 20 B Da'at frames."""
+    if len(frame) != DAAT20_BYTES:
+        return {"ok": False, "status": "nonconforming_peer", "reason": "daat20_length_mismatch"}
+    magic, tag, arity, ref_id, epoch, rel_code, mac32 = struct.unpack("<HBBIIII", frame)
+    if magic != MAGIC_DAAT20:
+        return {"ok": False, "status": "altered", "reason": "daat20_magic_mismatch"}
+    expected = seal_daat20(tag, arity, ref_id, epoch, rel_code, k0=k0, k1=k1)
+    if not hmac.compare_digest(expected[16:20], frame[16:20]):
+        return {"ok": False, "status": "altered", "reason": "daat20_mac32_mismatch"}
+    return {
+        "ok": True,
+        "status": "verified",
+        "reason": "ok",
+        "tag": tag,
+        "arity": arity,
+        "ref_id": ref_id,
+        "epoch": epoch,
+        "rel_code": rel_code,
+        "mac32": mac32,
+    }
+
+
+def seal_hwm1_oracle160(
+    flags: int,
+    epoch: int,
+    dk_chain: bytes,
+    prev_hash: bytes,
+    world_root: bytes,
+    payload: bytes,
+    sip_key: bytes = DEFAULT_MINEFIELD_SEAL_KEY,
+) -> bytes:
+    """Seal a canonical 160 B HWM1-ORACLE ('HWMO') verification envelope."""
+    if len(dk_chain) != 32 or len(prev_hash) != 32 or len(world_root) != 32 or len(sip_key) != 16:
+        raise ValueError("Invalid HWM1-ORACLE field lengths")
+    m16 = merkle16_sha256(payload)
+    prefix144 = (
+        struct.pack("<IIQ", MAGIC_HWMO, flags & _U32_MASK, epoch & _U64_MASK)
+        + dk_chain
+        + prev_hash
+        + world_root
+        + m16
+    )
+    sip16 = siphash24_128(sip_key, prefix144)
+    return prefix144 + sip16
+
+
+def verify_hwm1_oracle160(
+    frame: bytes,
+    payload: bytes,
+    sip_key: bytes = DEFAULT_MINEFIELD_SEAL_KEY,
+) -> Dict[str, Any]:
+    """Fail-closed constant-time verifier for 160 B HWM1-ORACLE ('HWMO') frames."""
+    if len(frame) != HWM1_ORACLE160_BYTES:
+        return {"ok": False, "status": "nonconforming_peer", "reason": "oracle160_length_mismatch"}
+    magic, flags, epoch = struct.unpack_from("<IIQ", frame, 0)
+    if magic != MAGIC_HWMO:
+        return {"ok": False, "status": "altered", "reason": "oracle160_magic_mismatch"}
+    expected_merkle = merkle16_sha256(payload)
+    if not hmac.compare_digest(expected_merkle, frame[112:144]):
+        return {"ok": False, "status": "altered", "reason": "oracle160_merkle16_mismatch"}
+    expected_sip = siphash24_128(sip_key, frame[0:144])
+    if not hmac.compare_digest(expected_sip, frame[144:160]):
+        return {"ok": False, "status": "altered", "reason": "oracle160_siphash128_mismatch"}
+    return {
+        "ok": True,
+        "status": "verified",
+        "reason": "ok",
+        "flags": flags,
+        "epoch": epoch,
+        "dk_chain_hex": frame[16:48].hex(),
+        "prev_hash_hex": frame[48:80].hex(),
+        "world_root_hex": frame[80:112].hex(),
+        "payload_merkle16_hex": frame[112:144].hex(),
+        "siphash128_hex": frame[144:160].hex(),
+    }
+
+
+def seal_quorum_daat20_envelope(
+    receipt: Dict[str, Any],
+    registry_root_hex: str,
+    sip_key: bytes = DEFAULT_MINEFIELD_SEAL_KEY,
+    k0: int = DEFAULT_DAAT_K0,
+    k1: int = DEFAULT_DAAT_K1,
+) -> Dict[str, Any]:
+    """Bind a keyless pricklypair quorum admission receipt into a 20 B Da'at + 160 B HWM1-ORACLE envelope."""
+    payload = _canonical_json(receipt)
+    reg_root_b = _strict_hex(registry_root_hex, 32)
+    rcpt_dig_b = _strict_hex(receipt.get("receipt_digest"), 32)
+    epoch_h = int(receipt.get("epoch_height", 0))
+    world_root = hashlib.sha256(b"pricklypair.daat20.quorum.v1\x00" + reg_root_b + rcpt_dig_b).digest()
+    dk_chain = hashlib.sha256(b"DKCH" + world_root).digest()
+    oracle160 = seal_hwm1_oracle160(
+        flags=MINEFIELD_DOMAIN_AUTHORITY,
+        epoch=epoch_h,
+        dk_chain=dk_chain,
+        prev_hash=reg_root_b,
+        world_root=world_root,
+        payload=payload,
+        sip_key=sip_key,
+    )
+    (ref_id,) = struct.unpack_from("<I", world_root, 0)
+    (rel_code,) = struct.unpack_from("<I", oracle160, 144)
+    daat20 = seal_daat20(
+        tag=1,
+        arity=QUORUM_CONSENSUS_MIN_THRESHOLD,
+        ref_id=ref_id,
+        epoch=epoch_h,
+        rel_code=rel_code,
+        k0=k0,
+        k1=k1,
+    )
+    return {
+        "schema": "colony.pricklypair.daat20-hwm1-envelope.v1",
+        "epoch": epoch_h,
+        "world_root_hex": world_root.hex(),
+        "daat20_hex": daat20.hex(),
+        "oracle160_hex": oracle160.hex(),
+        "daat20_bytes": len(daat20),
+        "oracle160_bytes": len(oracle160),
+    }
+
+
+def verify_quorum_daat20_envelope(
+    envelope: Dict[str, Any],
+    receipt: Dict[str, Any],
+    registry_root_hex: str,
+    sip_key: bytes = DEFAULT_MINEFIELD_SEAL_KEY,
+    k0: int = DEFAULT_DAAT_K0,
+    k1: int = DEFAULT_DAAT_K1,
+) -> Dict[str, Any]:
+    """Fail-closed constant-time verification of a quorum 20 B Da'at + 160 B HWM1-ORACLE envelope."""
+    try:
+        daat20 = bytes.fromhex(str(envelope.get("daat20_hex", "")))
+        oracle160 = bytes.fromhex(str(envelope.get("oracle160_hex", "")))
+        reg_root_b = _strict_hex(registry_root_hex, 32)
+        rcpt_dig_b = _strict_hex(receipt.get("receipt_digest"), 32)
+    except Exception:
+        return {"ok": False, "status": "nonconforming_peer", "reason": "envelope_decode_failed"}
+
+    payload = _canonical_json(receipt)
+    epoch_h = int(receipt.get("epoch_height", 0))
+    dres = verify_daat20(daat20, k0=k0, k1=k1)
+    if not dres["ok"]:
+        return dres
+    ores = verify_hwm1_oracle160(oracle160, payload, sip_key=sip_key)
+    if not ores["ok"]:
+        return ores
+
+    expected_world_root = hashlib.sha256(b"pricklypair.daat20.quorum.v1\x00" + reg_root_b + rcpt_dig_b).digest()
+    expected_dk = hashlib.sha256(b"DKCH" + expected_world_root).digest()
+    (exp_ref_id,) = struct.unpack_from("<I", expected_world_root, 0)
+    (exp_rel_code,) = struct.unpack_from("<I", oracle160, 144)
+
+    if (
+        ores["flags"] != MINEFIELD_DOMAIN_AUTHORITY
+        or ores["epoch"] != epoch_h
+        or not hmac.compare_digest(bytes.fromhex(ores["prev_hash_hex"]), reg_root_b)
+        or not hmac.compare_digest(bytes.fromhex(ores["world_root_hex"]), expected_world_root)
+        or not hmac.compare_digest(bytes.fromhex(ores["dk_chain_hex"]), expected_dk)
+        or dres["arity"] != QUORUM_CONSENSUS_MIN_THRESHOLD
+        or dres["ref_id"] != exp_ref_id
+        or dres["epoch"] != (epoch_h & _U32_MASK)
+        or dres["rel_code"] != exp_rel_code
+    ):
+        return {"ok": False, "status": "state_mismatch", "reason": "quorum_envelope_binding_mismatch"}
+    return {
+        "ok": True,
+        "status": "verified",
+        "reason": "ok",
+        "epoch": epoch_h,
+        "daat20_bytes": len(daat20),
+        "oracle160_bytes": len(oracle160),
+    }
+
+
 def run_self_test() -> Dict[str, Any]:
     # 1. 189 / 189 mirror involution checks M(M(A)) == A
     mirror_res = verify_189_mirror_involutions()
@@ -2146,6 +2446,15 @@ def run_self_test() -> Dict[str, Any]:
     quorum_binding = _verify_witness_quorum_binding()
     assert quorum_binding["passed"]
 
+    # 6. Cycle 94 20 B Da'at & 160 B HWM1-ORACLE quorum envelope check
+    q_demo = WitnessQuorum(threshold=3, total_witnesses=5)
+    q_reg = q_demo.witness_registry()
+    q_rcpt = q_demo.sealed_receipt(q_demo.issue_admission_receipt(102, "work-daat20-01", "world-sovereign-a", 4096))
+    q_env = seal_quorum_daat20_envelope(q_rcpt, q_reg["registry_root_hex"])
+    q_env_ver = verify_quorum_daat20_envelope(q_env, q_rcpt, q_reg["registry_root_hex"])
+    if not q_env_ver["ok"]:
+        raise RuntimeError(f"Quorum Da'at-20/HWM1-ORACLE verification failed: {q_env_ver}")
+
     return {
         "status": "PASS",
         "mirror_involution_189_of_189": mirror_res,
@@ -2168,6 +2477,11 @@ def run_self_test() -> Dict[str, Any]:
         },
         "quorum_receipt_verified": True,
         "witness_quorum_binding": quorum_binding,
+        "daat20_and_hwm1_oracle160": {
+            "verified": q_env_ver["ok"],
+            "daat20_bytes": DAAT20_BYTES,
+            "oracle160_bytes": HWM1_ORACLE160_BYTES,
+        },
         "wots_output_bound_mempool_immunity": _verify_wots_mempool_immunity(rolls_100, p2mr_d["regtest_p2wsh_spk_hex"]),
         "agent_grants_and_org_delegation": _verify_agent_and_org_delegation(
             rolls_100, "5220" + p2mr_d["p2mr_root_hex"], "5220" + p2mr_a["p2mr_root_hex"]

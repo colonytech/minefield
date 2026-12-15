@@ -17,7 +17,7 @@ Every full node, ASIC/cavity junction, GPU particle engine, wallet, and autonomo
 - **speedrunpapi** (local universal engine for exact native programs, R1CS circuit determinism proofs, and ONNX plan verification in Softspace): `https://github.com/colonytech/speedrunpapi`
 - **pricklypair** (self-hosted keyless checkpoint socket and `189`-policy mirror algebra): `https://github.com/colonytech/pricklypair`
 - **httpc** (conjugate state transfer and uniform `4,096`-byte air-gap envelopes, v0.3.0): `https://github.com/colonytech/httpc`
-- **softspace** (Softspace & Softerspace, IETF `draft-lmtlssss-softspace-02` Submission `173840`, archival `-00` Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colonytech/softspace`
+- **softspace** (`softspace` & `softerspace`, IETF `draft-lmtlssss-softspace-03` Submission `173872`, Posted, DOI `10.5281/zenodo.24985270`; staged `draft-lmtlssss-softspace-04` adding `IMP-9` $O(\text{changed})$ `224 B` additive-PRF incremental state seals, `20 B Da'at`, and `160 B HWM1-ORACLE`): `https://github.com/colonytech/softspace`
 - **aquarius** (`softspace` reversible interior engine, Paper 2.2.0, `290` Lean 4.35.0 proofs across `22` modules, Theorems `A0–A26`, Concept DOI `10.5281/zenodo.24620018`): `https://github.com/aquariuslab/aquarius`
 
 ## Quickstart
@@ -28,6 +28,7 @@ Run the full keyless, air-gap, harmonic junction, and deterministic soft-fork co
 python3 firmware/pricklypair_authority.py --self-test
 python3 firmware/httpc_relay.py --self-test
 python3 firmware/dual_lens_junction.py --self-test
+python3 -O firmware/test_wave2_seals.py
 python3 firmware/minefield_node.py --verify
 ```
 
@@ -65,9 +66,10 @@ python3 firmware/regtest_e2e.py
 
 - `bip/bip-softspace-minefield.md`: BIP 3 compliant specification (`v0.4.1`, `BSD-2-Clause`, SHA-256 `83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7`, Bitcoin mainnet `MF01` anchor `a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08`, Zenodo DOI `10.5281/zenodo.24793002`).
 - `firmware/dual_lens_junction.py`: Universal Stratum V1/V2 grab point, standalone `HarmonicCavityKeepAliveJunction`, counter-rotating dual-lens fractal zoom, harmonic piston wave coupling, and unified node microjoule settlement.
-- `firmware/pricklypair_authority.py`: Mirror policy algebra, keyless `dice` / `fido` / `phone` checkpoints, `67`-chain `WOTS-SHA256`, autonomous agent capability leaves, org `P2MR` delegation, and anti-rollback epoch ledger.
-- `firmware/httpc_relay.py`: Uniform `4,096`-byte `HTTPC01` and co-rotating `184`-byte binary `HTTPC02` (`0x80020000`, `corotate_state_root`) bidirectional air-gap frames.
-- `firmware/minefield_node.py`: Loopback `minefield` soft-fork node (`127.0.0.1:18550`), fail-closed `corotate_state_root` + instant `T_net` block scoring, `ssten_mct21_header`, `ssten_b1_header`, and `ssres128_header` native softspace verifiers, 3D Skilling Hilbert manifold, `Q64.64` carry engine, stateless sub-watt full-node verifier, and two-block soft-fork validator.
+- `firmware/pricklypair_authority.py`: Mirror policy algebra, keyless `dice` / `fido` / `phone` checkpoints, `67`-chain `WOTS-SHA256`, autonomous agent capability leaves, org `P2MR` delegation, anti-rollback epoch ledger, and `20 B Da'at` (`0xDA02`) + `160 B HWM1-ORACLE` (`"HWMO"`) quorum receipt envelopes (`draft-lmtlssss-softspace-04`).
+- `firmware/httpc_relay.py`: Uniform `4,096`-byte `HTTPC01` and co-rotating `184`-byte binary `HTTPC02` (`0x80020000`, `corotate_state_root`) bidirectional air-gap frames with `20 B Da'at` + `160 B HWM1-ORACLE` verification envelopes.
+- `firmware/minefield_node.py`: Loopback `minefield` soft-fork node (`127.0.0.1:18550`), `IMP-9` $O(\text{changed})$ `224 B` additive-PRF incremental state seal vault (`Imp9StateSealVault`), fail-closed `corotate_state_root` + instant `T_net` block scoring, `ssten_mct21_header`, `ssten_b1_header`, and `ssres128_header` native softspace verifiers, 3D Skilling Hilbert manifold, `Q64.64` carry engine, stateless sub-watt full-node verifier, and two-block soft-fork validator.
+- `firmware/test_wave2_seals.py`: Isolated, `-O`-immune verification suite for `IMP-9` `224 B` incremental state seals (`1,792/1,792` altered-bit catch, `memcmp == 0` involutory undo/redo), `20 B Da'at` (`160/160`), and `160 B HWM1-ORACLE` (`1,280/1,280`) across `minefield_node.py`, `httpc_relay.py`, and `pricklypair_authority.py`.
 - `firmware/regtest_e2e.py`: Isolated `bitcoind 31.3` regtest + Apple M1 Metal + Dual-Lens Stratum + `HTTPC02` E2E verification harness.
 - `research/`: `CIRCLE011` proofs, `STONEMINER-HARDWARE-001`, `NEGATIVE-CONTROL-SIGNET-001`, and `BUFFER-CLOSURE-001`.
 
