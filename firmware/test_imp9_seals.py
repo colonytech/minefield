@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated, -O-immune Wave 2 seal & envelope verifier for minefield.
+"""Isolated, -O-immune IMP-9 seal & envelope verifier for minefield.
 
 Audits:
   1. IMP-9 O(changed) 224 B additive-PRF incremental state seals in minefield_node.py
@@ -10,7 +10,7 @@ Audits:
   3. 20 B Da'at (0xDA02, exhaustive 160/160 altered-bit catch) & 160 B HWM1-ORACLE ("HWMO",
      exhaustive 1,280/1,280 altered-bit catch) envelopes in pricklypair_authority.py & httpc_relay.py.
 
-Runs identically under `python3 -O firmware/test_wave2_seals.py` (zero bare `assert`s).
+Runs identically under `python3 -O firmware/test_imp9_seals.py` (zero bare `assert`s).
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ import pricklypair_authority as ppa  # noqa: E402
 
 def _check(cond: bool, msg: str) -> None:
     if not cond:
-        raise RuntimeError(f"WAVE2_SEAL_CHECK_FAILED: {msg}")
+        raise RuntimeError(f"IMP9_SEAL_CHECK_FAILED: {msg}")
 
 
 def test_imp9_224b_incremental_seal() -> Dict[str, Any]:
@@ -137,11 +137,11 @@ def test_inprocess_minefield_node_state_seals() -> Dict[str, Any]:
     _check(len(seal0) == 224 and ep0 == 0, f"unexpected initial seal state: len={len(seal0)} ep={ep0}")
 
     rolls = "123456" * 17
-    cp, _ = ppa.create_dice_checkpoint("world-wave2-isolated", 0, rolls)
-    bundle = ppa.build_p2mr_payout_bundle("world-wave2-isolated", 0, [cp])
+    cp, _ = ppa.create_dice_checkpoint("world-imp9-isolated", 0, rolls)
+    bundle = ppa.build_p2mr_payout_bundle("world-imp9-isolated", 0, [cp])
     node.register_world(
         {
-            "world_id": "world-wave2-isolated",
+            "world_id": "world-imp9-isolated",
             "payout_script_hex": bundle["regtest_p2wsh_spk_hex"],
             "payout_p2mr_root_hex": bundle["p2mr_root_hex"],
         }
@@ -152,7 +152,7 @@ def test_inprocess_minefield_node_state_seals() -> Dict[str, Any]:
     touched_reg = len(node.last_state_seal_patch["entries"])
     _check(touched_reg <= 3, f"register_world touched too many carriers: {touched_reg}")
 
-    code, lease = node.issue_lease({"world_id": "world-wave2-isolated", "version_idx": 0, "count": 65536})
+    code, lease = node.issue_lease({"world_id": "world-imp9-isolated", "version_idx": 0, "count": 65536})
     _check(code == 200 and "lease_id" in lease, f"issue_lease failed: {code} {lease}")
     v2 = node.state_seal_verify()
     _check(v2["ok"] and node.state_seal_epoch == 2, f"node issue_lease seal failed: {v2}")
@@ -180,7 +180,7 @@ def test_inprocess_minefield_node_state_seals() -> Dict[str, Any]:
 def test_pricklypair_authority_envelopes() -> Dict[str, Any]:
     quorum = ppa.WitnessQuorum(threshold=3, total_witnesses=5)
     reg = quorum.witness_registry()
-    rcpt = quorum.sealed_receipt(quorum.issue_admission_receipt(102, "work-wave2-auth-01", "world-wave2-auth", 65536))
+    rcpt = quorum.sealed_receipt(quorum.issue_admission_receipt(102, "work-imp9-auth-01", "world-imp9-auth", 65536))
     env = ppa.seal_quorum_daat20_envelope(rcpt, reg["registry_root_hex"])
     ver = ppa.verify_quorum_daat20_envelope(env, rcpt, reg["registry_root_hex"])
     _check(ver["ok"] and ver["status"] == "verified", f"quorum envelope verify failed: {ver}")
@@ -233,13 +233,13 @@ def test_pricklypair_authority_envelopes() -> Dict[str, Any]:
 
 def test_httpc_relay_envelopes() -> Dict[str, Any]:
     f_json = httpc_relay.pack_airgap_frame(
-        "node", "request", "world-wave2-relay", "11" * 32, "sync_epoch_commitment", {"height": 102, "mf01_root": "22" * 32}
+        "node", "request", "world-imp9-relay", "11" * 32, "sync_epoch_commitment", {"height": 102, "mf01_root": "22" * 32}
     )
     f_bin = httpc_relay.pack_binary_batch_airgap_frame(
         role="miner",
         direction="request",
-        world_id="world-wave2-relay",
-        lease_id="lease-102-0000-wave2",
+        world_id="world-imp9-relay",
+        lease_id="lease-102-0000-imp9",
         state_root_hex="11" * 32,
         epoch_root_hex="22" * 32,
         epoch_height=102,
@@ -253,7 +253,7 @@ def test_httpc_relay_envelopes() -> Dict[str, Any]:
         cavity_span_nonces=262144,
         shares=[(0, 0, 2573394689)],
     )
-    prev_h = hashlib.sha256(b"minefield.httpc.prev.wave2").digest()
+    prev_h = hashlib.sha256(b"minefield.httpc.prev.imp9").digest()
 
     for label, frame in (("json_httpc02", f_json), ("binary_httpc02", f_bin)):
         env = httpc_relay.seal_airgap_hwm1_envelope(frame, epoch=102, prev_hash=prev_h)
@@ -314,7 +314,7 @@ def test_httpc_relay_envelopes() -> Dict[str, Any]:
 
 def main() -> int:
     summary = {
-        "schema": "colony.minefield.wave2-seals-audit.v1",
+        "schema": "colony.minefield.imp9-seals-audit.v1",
         "status": "PASS",
         "o_immune": True,
         "zero_live_daemons_touched": True,

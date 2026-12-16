@@ -2073,8 +2073,8 @@ def _verify_witness_quorum_binding() -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 6. Cycle 94 20 B Da'at (0xDA02) & 160 B HWM1-ORACLE ("HWMO") Envelopes
-#    Byte-exact parity with draft-lmtlssss-softspace-04 & Wave 1 hwm1_oracle
+# 6. 20 B Da'at (0xDA02) & 160 B HWM1-ORACLE ("HWMO") Envelopes
+#    Byte-exact parity with draft-lmtlssss-softspace-04 & canonical hwm1_oracle
 # ---------------------------------------------------------------------------
 
 MAGIC_DAAT20 = 0xDA02
@@ -2109,7 +2109,7 @@ def _sipround(v0: int, v1: int, v2: int, v3: int) -> Tuple[int, int, int, int]:
 
 
 def siphash24_128(key16: bytes, msg: bytes) -> bytes:
-    """Canonical SipHash-2-4-128 matching Wave 1 hwm1_oracle & draft-lmtlssss-softspace-04."""
+    """Canonical SipHash-2-4-128 matching canonical hwm1_oracle & draft-lmtlssss-softspace-04."""
     if len(key16) != 16:
         raise ValueError("siphash24_128 requires a 16-byte key")
     k0, k1 = struct.unpack("<2Q", key16)
@@ -2157,7 +2157,7 @@ def merkle16_sha256(payload: bytes) -> bytes:
 
 
 def arx_mix64(x: int, k: int) -> int:
-    """IMP-3 64-bit ARX mixer matching Wave 1 hwm1_oracle::arx_mix64."""
+    """IMP-3 64-bit ARX mixer matching canonical hwm1_oracle::arx_mix64."""
     v = (x ^ k) & _U64_MASK
     v = (v * 0xBF58476D1CE4E5B9) & _U64_MASK
     v ^= v >> 30
@@ -2446,7 +2446,7 @@ def run_self_test() -> Dict[str, Any]:
     quorum_binding = _verify_witness_quorum_binding()
     assert quorum_binding["passed"]
 
-    # 6. Cycle 94 20 B Da'at & 160 B HWM1-ORACLE quorum envelope check
+    # 6. 20 B Da'at & 160 B HWM1-ORACLE quorum envelope check
     q_demo = WitnessQuorum(threshold=3, total_witnesses=5)
     q_reg = q_demo.witness_registry()
     q_rcpt = q_demo.sealed_receipt(q_demo.issue_admission_receipt(102, "work-daat20-01", "world-sovereign-a", 4096))

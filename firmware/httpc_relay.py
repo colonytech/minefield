@@ -744,7 +744,7 @@ class PersistentAirgapClient:
 
 
 # ---------------------------------------------------------------------------
-# Cycle 94 20 B Da'at (0xDA02) & 160 B HWM1-ORACLE ("HWMO") Air-Gap Envelopes
+# 20 B Da'at (0xDA02) & 160 B HWM1-ORACLE ("HWMO") Air-Gap Envelopes
 # ---------------------------------------------------------------------------
 
 
@@ -947,7 +947,7 @@ def run_self_test() -> Dict[str, Any]:
         mismatched_state_rejected = "ERR_HTTPC_MISMATCHED_STATE_ROOT" in str(exc)
     assert mismatched_state_rejected
 
-    # Verify Cycle 94 160 B HWM1-ORACLE + 20 B Da'at air-gap envelope binding
+    # Verify 160 B HWM1-ORACLE + 20 B Da'at air-gap envelope binding
     prev_h = hashlib.sha256(b"httpc.airgap.genesis.v2").digest()
     hwm_env = seal_airgap_hwm1_envelope(f_bin, epoch=102, prev_hash=prev_h)
     hwm_ver = verify_airgap_hwm1_envelope(f_bin, hwm_env["oracle160"], hwm_env["daat20"], 102, prev_h)

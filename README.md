@@ -28,7 +28,7 @@ Run the full keyless, air-gap, harmonic junction, and deterministic soft-fork co
 python3 firmware/pricklypair_authority.py --self-test
 python3 firmware/httpc_relay.py --self-test
 python3 firmware/dual_lens_junction.py --self-test
-python3 -O firmware/test_wave2_seals.py
+python3 -O firmware/test_imp9_seals.py
 python3 firmware/minefield_node.py --verify
 ```
 
@@ -69,7 +69,7 @@ python3 firmware/regtest_e2e.py
 - `firmware/pricklypair_authority.py`: Mirror policy algebra, keyless `dice` / `fido` / `phone` checkpoints, `67`-chain `WOTS-SHA256`, autonomous agent capability leaves, org `P2MR` delegation, anti-rollback epoch ledger, and `20 B Da'at` (`0xDA02`) + `160 B HWM1-ORACLE` (`"HWMO"`) quorum receipt envelopes (`draft-lmtlssss-softspace-04`).
 - `firmware/httpc_relay.py`: Uniform `4,096`-byte `HTTPC01` and co-rotating `184`-byte binary `HTTPC02` (`0x80020000`, `corotate_state_root`) bidirectional air-gap frames with `20 B Da'at` + `160 B HWM1-ORACLE` verification envelopes.
 - `firmware/minefield_node.py`: Loopback `minefield` soft-fork node (`127.0.0.1:18550`), `IMP-9` $O(\text{changed})$ `224 B` additive-PRF incremental state seal vault (`Imp9StateSealVault`), fail-closed `corotate_state_root` + instant `T_net` block scoring, `ssten_mct21_header`, `ssten_b1_header`, and `ssres128_header` native softspace verifiers, 3D Skilling Hilbert manifold, `Q64.64` carry engine, stateless sub-watt full-node verifier, and two-block soft-fork validator.
-- `firmware/test_wave2_seals.py`: Isolated, `-O`-immune verification suite for `IMP-9` `224 B` incremental state seals (`1,792/1,792` altered-bit catch, `memcmp == 0` involutory undo/redo), `20 B Da'at` (`160/160`), and `160 B HWM1-ORACLE` (`1,280/1,280`) across `minefield_node.py`, `httpc_relay.py`, and `pricklypair_authority.py`.
+- `firmware/test_imp9_seals.py`: Isolated, `-O`-immune verification suite for `IMP-9` `224 B` incremental state seals (`1,792/1,792` altered-bit catch, `memcmp == 0` involutory undo/redo), `20 B Da'at` (`160/160`), and `160 B HWM1-ORACLE` (`1,280/1,280`) across `minefield_node.py`, `httpc_relay.py`, and `pricklypair_authority.py`.
 - `firmware/regtest_e2e.py`: Isolated `bitcoind 31.3` regtest + Apple M1 Metal + Dual-Lens Stratum + `HTTPC02` E2E verification harness.
 - `research/`: `CIRCLE011` proofs, `STONEMINER-HARDWARE-001`, `NEGATIVE-CONTROL-SIGNET-001`, and `BUFFER-CLOSURE-001`.
 

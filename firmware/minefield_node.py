@@ -1313,9 +1313,9 @@ def compute_dual_splice_anchor(height: int, prev_hash: str, parent_commit_hex: s
 
 
 # ---------------------------------------------------------------------------
-# Cycle 94 IMP-9 O(changed) 224 B Additive-PRF Incremental State Seal Vault
+# IMP-9 O(changed) 224 B Additive-PRF Incremental State Seal Vault
 # 64 B 4-carrier Pass-H header (trit=2) + 160 B HWM1-ORACLE ("HWMO")
-# Byte-exact parity with draft-lmtlssss-softspace-04 & Wave 1 hwm1_oracle
+# Byte-exact parity with draft-lmtlssss-softspace-04 & canonical hwm1_oracle
 # ---------------------------------------------------------------------------
 
 SS_SEAL_HEADER64_BYTES = 64
