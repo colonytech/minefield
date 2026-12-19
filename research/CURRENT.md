@@ -1,8 +1,8 @@
 # Minefield / CIRCLE011
 
 Current: `CIRCLE011-PERSISTENT-LEDGER-AND-MULTISOURCE-EPOCHS`  
-Last accepted: `STONEMINER-HARDWARE-001` (first hardware confirmation: identical verified SHA256d output through three execution paths on a metered GPU; reuse law and execution order in card joules); predecessor `NEGATIVE-CONTROL-SIGNET-001` (native signet recovery and negative-control work accounting); predecessor `BUFFER-CLOSURE-001` (exact bidirectional source ledger, optimal reversible buffer and continuous equilibrium voltage); predecessor `COMPOSITION-ENERGY-001`
-Next: `CIRCLE011-SIGNET-002-PATCHED-CONSENSUS-AND-ADMISSION-ACCOUNTABILITY`  
+Last accepted: `CIRCLE011-SIGNET-002` (signed native consensus differential) and `CIRCLE011-PRUNE-REORG-001` (pruned tip frontier, restart and recent reorganization); prior `STONEMINER-HARDWARE-001`
+Next: `CIRCLE011-PEER-RELAY-AND-PUBLIC-TESTNET4-SIGNAL`
 Repository branch: `main`  
 Research: [UNIFIED_RESEARCH.md](research/circle011/UNIFIED_RESEARCH.md)  
 Equations: [PHASE_TO_ENERGY_MATHEMATICS.md](research/circle011/PHASE_TO_ENERGY_MATHEMATICS.md)  
@@ -12,6 +12,8 @@ Prediction data: [PREDICTION_REGISTER.json](research/circle011/PREDICTION_REGIST
 
 | Source | Result | Test or model |
 | --- | --- | --- |
+| CIRCLE011-SIGNET-002 | Three patched and one unmodified Core 28.1 nodes accepted four signed custom-signet blocks; 16 block readbacks; a conserved-total one-satoshi payout mutation was accepted by stock and rejected by each patched node as `bad-mf-payout-amount` | Isolated P2PK custom signet, native validation, zero peers; [source and receipt](circle011/signet_002/README.md) |
+| CIRCLE011-PRUNE-REORG-001 | Height 604 with `pruneheight=166`; pruned node accepted source at 605 and payout at 606, retained the tip after restart, followed a recent three-block fork and rejected a cross-branch source on both nodes | Two patched regtest nodes, native pruning and reorganization; [source and receipt](circle011/prune_reorg_001/README.md) |
 | COHERENCE001 | `S(N)=ρ(1−1/N)`; 105/105 configurations; 589,056 exact outputs | Identical admissible requests and retained source state |
 | CIRCLE010 | Four patched Bitcoin Core validators; 141 distinct primary work items; 17 payout outputs; 5,000,000,000 lab sats | Block validation, payout conservation and rejection controls |
 | CIRCLE010 | Planner CPU −98.54% across 18 matched pairs; additional verification CPU −32.42% | Paired CPU measurements |
@@ -64,14 +66,13 @@ The lab's first hardware confirmation. One GTX 1050 Ti, its own power samples as
 
 ## Next experiment
 
-1. Install the accepted private consensus rule on three Bitcoin Core validators in a signer-authenticated custom signet, with an unmodified control. Re-solve otherwise-valid nonconforming blocks; record patched rejections and control acceptance.
-2. Test frozen source ledger across prune, snapshot, restart, source turnover and reorganization.
-3. Exercise proof selective omission, producer censorship, witnessed submission deadlines and witness availability; quantify inclusion fairness and economic incentives.
-4. In parallel, extract lane-current spectra, supply impedance, phase control, voltage and buffer requirements for complete modeled and measured joules per distinct work.
+1. Connect patched custom-signet peers and an unmodified control. Observe block relay, admission, and the native rejection rule across the network path.
+2. Repeat the M1 signal's actual SHA256d block acceptance on public testnet4 with normal peer propagation and an unmodified Core node. Keep the experimental MFCL validity rule on isolated custom signet until a deployment proposal and activation design are agreed.
+3. Align the executable MFCL v0.2.0 packet and settlement rule with the public MF01 v0.4.1 BIP draft. Specify exact consensus bytes, activation, old-node validity, and rejection vectors before seeking adoption.
+4. Exercise snapshot import, deeper reorganization near pruning limits, proof omission, producer censorship and witnessed submission deadlines.
+5. Extend the hardware energy record with a whole-machine wall meter, a second device, and lane-current measurements.
 
-5. STONEMINER-HARDWARE-002, beside the above: the three execution paths of STONEMINER-HARDWARE-001 with a wall meter on the whole machine, on a second device of another generation, and on a device that exposes lane currents.
-
-Keep a single CIRCLE011 cursor and source-bound receipt for each accepted gate.
+The [CIRCLE010 source and fixture](circle010/consensus/README.md) and both CIRCLE011 receipts are in this repository. The custom signet result is native block validation through RPC; its observed peer count is zero. The M1 testnet4 result is an isolated genesis-branch block accepted by unmodified Core with network disabled. Public propagation and activation have not yet been observed.
 
 ## Files
 

@@ -1,0 +1,36 @@
+{
+  "schema": "minefield.circle011.prune-reorg.manifest.v1",
+  "status": "PASS_ACTUAL_PRUNE_FRONTIER_RESTART_REORG",
+  "scope": "Private Bitcoin Core 28.1 patched regtest, two nodes, real block pruning and recent reorganization",
+  "source": {
+    "path": "prune_reorg_journey.py",
+    "sha256": "b9ab00046d8b8575b943d3cc03d1bb5251576a502935a24698832e3870ae3d64"
+  },
+  "result": {
+    "path": "PRUNE_REORG_RESULT.json",
+    "sha256": "0707f5849a09e8bbf66b75053a4ca2d7322b7b3e1fbb1b3fd1b8a05628a65d98"
+  },
+  "dependencies": [
+    {
+      "name": "MineField_CIRCLE010_Consensus_Runtime_20261103.zip",
+      "sha256": "0bd0e159e4e88b13c54da71c3a03ea234448b06932ed76c9bd58f5158bbef5d0"
+    },
+    {
+      "name": "bitcoind-circle010",
+      "version": "Bitcoin Core v28.1.0",
+      "sha256": "4ffbf28a47253221e911ce439ad36f725f7f32027737b9d7fe465b2f2137aa67"
+    },
+    {
+      "name": "CIRCLE010 WORK_FIXTURE.json",
+      "sha256": "2a33aa42bd9986b258cc4a0886d8e6a1e19774cefed4452e639ce6513998c8d3"
+    }
+  ],
+  "raw_evidence": "prune_reorg_run/ contains the two isolated node data directories, debug logs, and process logs; exclude cookie files and other local authentication material from publication",
+  "method": "METHOD.md",
+  "limits": [
+    "No snapshot import was executed",
+    "No deep reorganization below the prune frontier was executed",
+    "No signet or public network activation was executed",
+    "No physical energy was measured"
+  ]
+}

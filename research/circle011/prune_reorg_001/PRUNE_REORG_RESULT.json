@@ -1,0 +1,42 @@
+{
+  "schema": "minefield.circle011.prune-reorg.v1",
+  "source": "CIRCLE010 patched Bitcoin Core 28.1 runtime, private regtest activation at height 2",
+  "tests": {
+    "actual_prune": {
+      "height": 604,
+      "pruneheight": 166,
+      "historical_height_2_body_unavailable": true,
+      "current_tip": "652e374475dd0195c21b25223e9222b0491f0796a77bd4f49c516a1eff60f61c"
+    },
+    "frontier_and_payout": {
+      "source_height": 605,
+      "qualified_shares": 16,
+      "source": "1ba4927c0a82d70ba92c9e11850d6a68858d49fad537b398dfb0fe2e7dbc6f90",
+      "settlement": "6055d2916b7a1e8167581a36c7e6f0ce1d6246b17f6a02ae61d7b7daa16c3427",
+      "two_node_tip_match": true
+    },
+    "restart": {
+      "pruned_tip": "6055d2916b7a1e8167581a36c7e6f0ce1d6246b17f6a02ae61d7b7daa16c3427",
+      "pruneheight": 166
+    },
+    "recent_reorg_and_cross_branch": {
+      "old_branch": [
+        "695a4e298dada64b55e8290c3aef153a53d4ee7c2041705532c58a8b543feeff",
+        "148fb7e599d77e287024431c6bf10ad994d3341fa7dd7f57800ff0f92aa06d68"
+      ],
+      "new_branch": [
+        "57f8fcfbb7bb0293020cd5390b33eea948e03c26c8bcd85217a4dbf8fbeb613e",
+        "7e5881a4dd27f137edf3374bfe213595a752d0f21d31010000c0ba4423bf0b30",
+        "705c42d9f74d04d9fe8b762818d33848014f1867659045c5e7a5000cd4532d84"
+      ],
+      "both_active_tip": "705c42d9f74d04d9fe8b762818d33848014f1867659045c5e7a5000cd4532d84",
+      "altered_block": "7729d04f03534739accd5e2da858f8f2a89b5730d8f86585acb750eaceaf5b7e",
+      "invalid_reasons": [
+        "bad-mf-source",
+        "bad-mf-source"
+      ]
+    }
+  },
+  "status": "PASS_ACTUAL_PRUNE_FRONTIER_RESTART_REORG",
+  "processes_stopped": true
+}
