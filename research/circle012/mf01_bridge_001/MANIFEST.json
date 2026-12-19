@@ -1,0 +1,22 @@
+{
+  "files": {
+    "README.md": "f5dbad8b7c8827c98d6066a5f1d153106c5f5030f5b0141688e58df8b77a31c0",
+    "mf01_bridge_journey.py": "730163010db90198d8e20b769ff6668f4090a835a26e97b05daf0d09a887e77c",
+    "proof/RESULT.json": "ae6dbee9da54bb72b5a33156229848c541d31cff05869507716d7a9b06f6df87",
+    "proof/blocks/altered-block4.hex": "f4220cb276930574acd9a28c0bb74a480232d5db917ce0ad06014112cc530d0c",
+    "proof/blocks/bad_magic.hex": "667b897c99fd89c94d308e61ef807f28ff9255c9868e1fedbff81b13b1359293",
+    "proof/blocks/block1.hex": "c8dbdbe7af5c7c8b9bc070a77249b3cdc9e151dd6beb8356269de0b53a3c2102",
+    "proof/blocks/block2.hex": "3168e6d6fba94a425641cb44c1116b4092d44eeb1a6ea2fae564eb6f91bdebb6",
+    "proof/blocks/block3.hex": "80ad2985e3fe6fcaf76528f1ac1582f87681e7ea5a825935224913f4f4a6569a",
+    "proof/blocks/block4.hex": "2f0b473a9dfb55a93d557b95c6dbbcd0a32653007086dfba658627649bb493bc",
+    "proof/blocks/duplicated_leaf.hex": "bc8ca4f5f0ea3fb88402574c0d7e8fefebc0128614b2aa66354064f276141b26",
+    "proof/blocks/nonminimal_push.hex": "ee89dcf2f428852058fc5201402b075ddbe8867771a916dfd0701801731b2eeb",
+    "proof/blocks/root_bitflip.hex": "d3bfdee446eb4fadef1414697d5918103b271050f6d9f45e88e0233161633e7b",
+    "proof/blocks/short_commitment.hex": "8cf532a0573c2c07e4648eb7f7005196b1454c037d0de350369b145d52293195",
+    "proof/blocks/wrong_empty_root.hex": "6e47bf7745f2388e8da347f2193acbaa9b2f51ee0067e7ded3cae1d5e2bbdaa8",
+    "proof/blocks/wrong_leaf_order.hex": "d0b00c3358c4369673b9f3b05348baf7a722f9868835c2b9e5cc6cab5b935caa",
+    "src/minefield_consensus.h": "f0a07bc0452348ad4db37df691cc7e67c410ef7e6cac66c2c4ea009906c6fc7c"
+  },
+  "schema": "minefield.mf01-lab-bridge-artifacts.v1",
+  "scope": "isolated signer-authenticated signet; MFCL carrier and share-only MF01 Merkle root"
+}
