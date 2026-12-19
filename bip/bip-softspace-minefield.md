@@ -7,7 +7,7 @@
   Type: Specification
   Assigned: ?
   License: BSD-2-Clause
-  Version: 0.4.2
+  Version: 0.4.3
   Requires: 34, 141, 341, 350, 360
 ```
 
@@ -37,7 +37,7 @@ This specification restores planetary node diversity and aligns every actor arou
 
 As the originators of softspace, we are demonstrating its mining consequence on regtest and test networks before asking Bitcoin to adopt the rule. The intended MF01 deployment is a backwards-compatible soft fork. Existing SHA256d proof of work and subsidy limits remain valid for old nodes; upgraded nodes enforce the shared-state commitment and cooperative payback after activation. The decisive experiment records actual SHA256d candidates, accepted blocks, and complete-system energy as the computation nests inside softspace; it tests the separation of computational depth from physical boundary cost. The proposal's adoption path is public, reproducible proof followed by network review. The economic hypothesis is that cooperation gives participating miners an asymmetric advantage while preserving existing mining hardware and strengthening the timechain without disruption.
 
-The native MFCL v0.2.0 laboratory rule is a narrower predecessor of this MF01 draft. Four patched Core nodes accepted the CIRCLE010 regtest work and payout. On an isolated signer-authenticated custom signet, three patched nodes and one unmodified control accepted four signed blocks. The stock node accepted a signed, re-solved payout mutation that all patched nodes rejected. That first run submitted blocks by RPC with zero peers. A connected custom-signet run then relayed the signed blocks across four fully handshaken peers. Stock Core accepted and announced the payout mutation; each patched peer saw the PoW-valid block, rejected it under MFCL, and retained the valid height-three tip. An M1 miner produced a valid testnet4 height-one block accepted locally by unmodified Core with networking disabled. Live-tip public testnet propagation and native vectors for the complete MF01 rule are the next proof gates. The [native signet receipt](../research/circle011/signet_002/observed/proof/RESULT.json), [connected relay receipt](../research/circle011/relay_003/RESULT.json), and [current research cursor](../research/CURRENT.md) record the exact scope. MF01's Merkle commitment, carry vault, keyless authority, omission rule, and finality rule remain proposed until their native consensus checks are implemented and tested.
+The native MFCL v0.2.0 laboratory rule is a narrower predecessor of this MF01 draft. Four patched Core nodes accepted the CIRCLE010 regtest work and payout. On an isolated signer-authenticated custom signet, three patched nodes and one unmodified control accepted four signed blocks. The stock node accepted a signed, re-solved payout mutation that all patched nodes rejected. That first run submitted blocks by RPC with zero peers. A connected custom-signet run then relayed the signed blocks across four fully handshaken peers. Stock Core accepted and announced the payout mutation; each patched peer saw the PoW-valid block, rejected it under MFCL, and retained the valid height-three tip. A share-only MF01 lab bridge appended the fixed `6a24 MF01` commitment on four signed custom-signet blocks; stock Core accepted seven malformed or altered-root blocks that three patched nodes rejected. The [MF01 bridge receipt](../research/circle012/mf01_bridge_001/proof/RESULT.json) records its exact binary rule and the remaining MFCL packet and payout. A connected custom-signet run then relayed valid signed blocks among four peers; stock Core accepted an altered MF01 root that all three patched peers rejected while retaining the prior tip. The [connected MF01 receipt](../research/circle012/mf01_bridge_001/relay_002/RESULT.json) records the network path. An M1 miner produced a valid testnet4 height-one block accepted locally by unmodified Core with networking disabled. Live-tip public testnet propagation and native vectors for the complete MF01 rule are the next proof gates. The [native signet receipt](../research/circle011/signet_002/observed/proof/RESULT.json), [connected relay receipt](../research/circle011/relay_003/RESULT.json), and [current research cursor](../research/CURRENT.md) record the exact scope. MF01's complete mixed share/node Merkle commitment, carry vault, keyless authority, omission rule, and finality rule remain proposed until their native consensus checks are implemented and tested.
 
 ## Motivation: Node Diversity and the Consensus Threat Model
 
@@ -142,6 +142,7 @@ Reproducible vectors verified via `python3 firmware/pricklypair_authority.py --s
 
 ## Changelog
 
+- 0.4.3 (2026-12-19): Added the native share-only MF01 commitment bridge and connected custom-signet relay, with their exact laboratory boundary.
 - 0.4.2 (2026-12-19): Added the observed regtest and connected custom-signet scope, the testnet proof sequence, and the native MFCL-to-proposed-MF01 boundary. The v0.4.1 inscription and Zenodo record remain the historical version.
 
 ## Copyright
