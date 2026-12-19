@@ -1,0 +1,78 @@
+{
+  "schema": "minefield.circle011.private-signet.package.v1",
+  "privacy": "private lab and BIP",
+  "baseline": "research/circle010/consensus",
+  "protocol": "MFCL v0.2.0 private reference, Core 28.1",
+  "core_28_1_source_archive_sha256": "c5ae2dd041c7f9d9b7c722490ba5a9d624f7e9a089c67090615e1ba4ad0883ba",
+  "circle010_header_sha256": "40951f2da0e3d55ead11934a5e470361dbdd111296bfcd2d68c7daca0e4e86a1",
+  "circle010_patch_sha256": "ce97af660948e5b8f61cdaa2e9a72efb6e22d4d4a41eb8543d0f3ff523cde3ef",
+  "patched_binary_sha256": "e8f935c263a199ef744d111aa0720c4fe6901e3f106749620f7e2a5b6690bf32",
+  "stock_binary_sha256": "c2e73c31a0b371bd0721bc8bb6d199736fa1f3d2bb45edb7c8056eab3cec168a",
+  "challenge": "2102fe8d1eb1bcb3432b1db5833ff5f2226d9cb5e65cee430558c18ed3a3c86ce1afac",
+  "status": "PASS_SIGNED_SIGNET_NATIVE_CONSENSUS_DIFFERENTIAL",
+  "tests_observed": [
+    "signed valid blocks 1-4 accepted and read back on 3 patched nodes and 1 stock node",
+    "signed conserved-total altered payout read back on stock and rejected on 3 patched nodes",
+    "source reconstructed from signed block",
+    "zero peer connections"
+  ],
+  "tests_not_run": [
+    "peer relay and admission",
+    "custom signet pruning and snapshot boundaries",
+    "long custom signet reorg",
+    "public testnet deployment",
+    "MF01 v0.4.1 BIP format alignment"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 3870,
+      "sha256": "d2b86febb03030afbf6247b7b147712047ceccba27fb34b901f02720d85e64b4"
+    },
+    {
+      "path": "patches/circle011-signet-delta.patch",
+      "bytes": 4761,
+      "sha256": "b274693b9851d707cff0fefcc6f5fb0ab64ef86d2fed676bcf2b78d06206cf25"
+    },
+    {
+      "path": "proof/RESULT.json",
+      "bytes": 6865,
+      "sha256": "fd9dba36db853a0e338e255f58e8143ed6d82dbba67fdf8b2fe67e9bbaa397ca"
+    },
+    {
+      "path": "proof/blocks/altered-block4.hex",
+      "bytes": 947,
+      "sha256": "e14997b6d6f38714a52942493c0886bab839abecb5923dcb923a00904a578101"
+    },
+    {
+      "path": "proof/blocks/block1.hex",
+      "bytes": 653,
+      "sha256": "a193705c6deec7bf25e33d7db7f25900b26f819a985744d21db557a4d43b1ea5"
+    },
+    {
+      "path": "proof/blocks/block2.hex",
+      "bytes": 927,
+      "sha256": "a679675010a1c0c3ba4a9e4b425fe89d4cf2d6d648a6265ebfb18519b2ec14ce"
+    },
+    {
+      "path": "proof/blocks/block3.hex",
+      "bytes": 957,
+      "sha256": "c066e6c37aa7fc2fba9d6a0c87862e5b5674726bbe06a0c3e61438f0b6748db3"
+    },
+    {
+      "path": "proof/blocks/block4.hex",
+      "bytes": 949,
+      "sha256": "5983a61f50b6a3459db10f6012b8521c405a098e944b6be6b54465cfa8ab76bb"
+    },
+    {
+      "path": "signet_journey.py",
+      "bytes": 17406,
+      "sha256": "7ac1070d34c50c8407b1461520bca5dcf1df348a1e26688b303870371cf7c394"
+    },
+    {
+      "path": "src/minefield_consensus.h",
+      "bytes": 17921,
+      "sha256": "8c461d6c35669078e0b21fe3f2f63c37cb798aeb916a4a2a33e1f8bade395f97"
+    }
+  ]
+}

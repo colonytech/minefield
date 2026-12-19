@@ -1,0 +1,223 @@
+{
+  "schema": "minefield.circle011.signed-signet.v1",
+  "challenge": "2102fe8d1eb1bcb3432b1db5833ff5f2226d9cb5e65cee430558c18ed3a3c86ce1afac",
+  "network": "isolated custom signet",
+  "patched_nodes": 3,
+  "unmodified_controls": 1,
+  "peer_connections": 0,
+  "cases": {
+    "block1": {
+      "hash": "00000023e6c07b4d3f2452056e96dff0b8985e1e421644a0a5d58c5729f246b9",
+      "height": 1,
+      "returns": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "getblock_readbacks": [
+        {
+          "hash": "00000023e6c07b4d3f2452056e96dff0b8985e1e421644a0a5d58c5729f246b9",
+          "height": 1,
+          "confirmations": 1
+        },
+        {
+          "hash": "00000023e6c07b4d3f2452056e96dff0b8985e1e421644a0a5d58c5729f246b9",
+          "height": 1,
+          "confirmations": 1
+        },
+        {
+          "hash": "00000023e6c07b4d3f2452056e96dff0b8985e1e421644a0a5d58c5729f246b9",
+          "height": 1,
+          "confirmations": 1
+        },
+        {
+          "hash": "00000023e6c07b4d3f2452056e96dff0b8985e1e421644a0a5d58c5729f246b9",
+          "height": 1,
+          "confirmations": 1
+        }
+      ],
+      "nonce": 17657336,
+      "bits": "1e0377ae",
+      "signet_signature_bytes": 74,
+      "witness_script_bytes": 118,
+      "coinbase_outputs": 2,
+      "payout_sats": 5000000000
+    },
+    "block2": {
+      "hash": "00000323b2441d3074261f81fa034987bfb457e576504c766799a98026f2a4e1",
+      "height": 2,
+      "returns": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "getblock_readbacks": [
+        {
+          "hash": "00000323b2441d3074261f81fa034987bfb457e576504c766799a98026f2a4e1",
+          "height": 2,
+          "confirmations": 1
+        },
+        {
+          "hash": "00000323b2441d3074261f81fa034987bfb457e576504c766799a98026f2a4e1",
+          "height": 2,
+          "confirmations": 1
+        },
+        {
+          "hash": "00000323b2441d3074261f81fa034987bfb457e576504c766799a98026f2a4e1",
+          "height": 2,
+          "confirmations": 1
+        },
+        {
+          "hash": "00000323b2441d3074261f81fa034987bfb457e576504c766799a98026f2a4e1",
+          "height": 2,
+          "confirmations": 1
+        }
+      ],
+      "nonce": 764419,
+      "bits": "1e0377ae",
+      "signet_signature_bytes": 74,
+      "witness_script_bytes": 118,
+      "coinbase_outputs": 3,
+      "payout_sats": 5000000000
+    },
+    "source": {
+      "canonical_unsigned_source": "e85f9a7b464b3605ff275dc1aa41e73f36c77e3d0a0b2117ee2c57f5e16caa39",
+      "base_share_nonce": 8581915,
+      "base_header_prefix": "00000020e1a4f22680a99967764c5076e557b4bf874903fa811f2674301d44b223030000e0f97003abcf2b7b8bf535d4d68e498d6ccd60014fc47806b116e444e39131b4bca9266bae77031e",
+      "reconstructed_from_signed_block": "e85f9a7b464b3605ff275dc1aa41e73f36c77e3d0a0b2117ee2c57f5e16caa39",
+      "signed_candidate_header_source": "84d93f99bd9c53fabc6703362db217e6ff931a341e77a0e3a5feaec5a96030f4",
+      "canonical_unsigned_witness_script_bytes": 38,
+      "signed_witness_script_bytes": 119
+    },
+    "block3": {
+      "hash": "000001998741149b3886fbd79b97abf46630b9755ea5d9a0b64a808cf7e98d0e",
+      "height": 3,
+      "returns": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "getblock_readbacks": [
+        {
+          "hash": "000001998741149b3886fbd79b97abf46630b9755ea5d9a0b64a808cf7e98d0e",
+          "height": 3,
+          "confirmations": 1
+        },
+        {
+          "hash": "000001998741149b3886fbd79b97abf46630b9755ea5d9a0b64a808cf7e98d0e",
+          "height": 3,
+          "confirmations": 1
+        },
+        {
+          "hash": "000001998741149b3886fbd79b97abf46630b9755ea5d9a0b64a808cf7e98d0e",
+          "height": 3,
+          "confirmations": 1
+        },
+        {
+          "hash": "000001998741149b3886fbd79b97abf46630b9755ea5d9a0b64a808cf7e98d0e",
+          "height": 3,
+          "confirmations": 1
+        }
+      ],
+      "nonce": 13264959,
+      "bits": "1e0377ae",
+      "signet_signature_bytes": 75,
+      "witness_script_bytes": 119,
+      "coinbase_outputs": 4,
+      "payout_sats": 5000000000
+    },
+    "conserved_total_payout_change": {
+      "hash": "00000201ef7bf979c3eaec6c99eb887674f057e2ca669e8463ad82cdfbf79f73",
+      "patched_returns": [
+        "bad-mf-payout-amount",
+        "bad-mf-payout-amount",
+        "bad-mf-payout-amount"
+      ],
+      "patched_reasons": [
+        [
+          "bad-mf-payout-amount"
+        ],
+        [
+          "bad-mf-payout-amount"
+        ],
+        [
+          "bad-mf-payout-amount"
+        ]
+      ],
+      "stock_return": null,
+      "stock_accepted": true,
+      "stock_getblock": {
+        "hash": "00000201ef7bf979c3eaec6c99eb887674f057e2ca669e8463ad82cdfbf79f73",
+        "height": 4,
+        "confirmations": 1
+      },
+      "total_sats": 5000000000
+    },
+    "block4": {
+      "hash": "000003727071385a3da36c7d7f9bf5b7d8217f6af419b4678f07a5cf82c4c856",
+      "height": 4,
+      "returns": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "getblock_readbacks": [
+        {
+          "hash": "000003727071385a3da36c7d7f9bf5b7d8217f6af419b4678f07a5cf82c4c856",
+          "height": 4,
+          "confirmations": 1
+        },
+        {
+          "hash": "000003727071385a3da36c7d7f9bf5b7d8217f6af419b4678f07a5cf82c4c856",
+          "height": 4,
+          "confirmations": 1
+        },
+        {
+          "hash": "000003727071385a3da36c7d7f9bf5b7d8217f6af419b4678f07a5cf82c4c856",
+          "height": 4,
+          "confirmations": 1
+        },
+        {
+          "hash": "000003727071385a3da36c7d7f9bf5b7d8217f6af419b4678f07a5cf82c4c856",
+          "height": 4,
+          "confirmations": 1
+        }
+      ],
+      "nonce": 7532,
+      "bits": "1e0377ae",
+      "signet_signature_bytes": 75,
+      "witness_script_bytes": 119,
+      "coinbase_outputs": 4,
+      "payout_sats": 5000000000
+    }
+  },
+  "source_sha256": "7ac1070d34c50c8407b1461520bca5dcf1df348a1e26688b303870371cf7c394",
+  "consensus_header_sha256": "8c461d6c35669078e0b21fe3f2f63c37cb798aeb916a4a2a33e1f8bade395f97",
+  "patched_binary_sha256": "e8f935c263a199ef744d111aa0720c4fe6901e3f106749620f7e2a5b6690bf32",
+  "stock_binary_sha256": "c2e73c31a0b371bd0721bc8bb6d199736fa1f3d2bb45edb7c8056eab3cec168a",
+  "genesis": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+  "genesis_bits": "0x1e0377ae",
+  "final_heights": [
+    4,
+    4,
+    4,
+    4
+  ],
+  "final_tips": [
+    "000003727071385a3da36c7d7f9bf5b7d8217f6af419b4678f07a5cf82c4c856",
+    "000003727071385a3da36c7d7f9bf5b7d8217f6af419b4678f07a5cf82c4c856",
+    "000003727071385a3da36c7d7f9bf5b7d8217f6af419b4678f07a5cf82c4c856",
+    "000003727071385a3da36c7d7f9bf5b7d8217f6af419b4678f07a5cf82c4c856"
+  ],
+  "observed_peer_counts": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "status": "PASS_SIGNED_SIGNET_NATIVE_CONSENSUS_DIFFERENTIAL"
+}

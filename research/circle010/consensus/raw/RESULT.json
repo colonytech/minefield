@@ -1,0 +1,59 @@
+{
+  "status": "PASS_FULL_NODE_ENFORCED_FIELD_SETTLEMENT",
+  "patched_Core_nodes": 4,
+  "legacy_Core_control": true,
+  "private_regtest_activation_height": 2,
+  "source_candidate_valid_on_four_nodes": true,
+  "qualified_base_shares": 140,
+  "implicit_final_winning_work": 1,
+  "distinct_primary_work": 141,
+  "source_program": "68a0baf0baa82efd38ce445fe7a86810b05f6e2139bee3d1558e1f7780858901",
+  "primary_payout_outputs": 17,
+  "primary_payout_sats": 5000000000,
+  "invalid_cases": 24,
+  "invalid_independent_node_rejections": 96,
+  "fee_budget_exact": true,
+  "halving_budget_exact": true,
+  "reorg_and_all_node_restart": true,
+  "verifier": {
+    "paired_blocks": 18,
+    "fresh_full_node_validations": 72,
+    "proofs_per_block": 4096,
+    "total_share_hash_checks": 294912,
+    "median_paired_speedup": 1.47977072955461,
+    "median_paired_cpu_reduction_pct": 32.42181196284419,
+    "wins": 17,
+    "measurement": "Thread CPU for the complete MineField validation operation, including parent disk read, exact allocation, current certificate parsing, canonical base construction, and every share hash. The ordinary Bitcoin checks outside this operation are common work.",
+    "source_transform": "One retained first SHA compression, followed by two SHA compressions per extra proof; direct path uses three per proof.",
+    "compression_counts": {
+      "direct": 12288,
+      "retained": 8193
+    }
+  },
+  "ordinary_consensus_call": "Chainstate::ConnectBlock",
+  "lab_and_BIP": "private",
+  "mainnet_activation": "unassigned; reference rule activates on regtest only",
+  "final_resume_wall_s": 19.3360088160116,
+  "cumulative_journey_process_wall_s": 35.07371308901929,
+  "harness_recoveries": 3,
+  "accepted_chain_preserved_across_recovery": true,
+  "total_negative_block_cases_including_cross_branch": 25,
+  "total_independent_negative_block_rejections_including_cross_branch": 100,
+  "resources": {
+    "observed_4096_proof_payload_bytes": 17280,
+    "observed_4096_proof_complete_block_bytes": {
+      "minimum": 17536,
+      "maximum": 18182
+    },
+    "active_chain_total_serialized_block_bytes_including_genesis": 385692,
+    "whole_node_reindex_peak_rss_MiB": 46.1015625
+  },
+  "final_source_certificate": "final-source/SOURCE_CLOSED_CERTIFICATE.json",
+  "final_source_execution": {
+    "matched_full_digests": 272,
+    "executed_program": "d47d9ab8cf97b47e18eb149e914202f837062c66805c90dcfa14be0c428e0e8d",
+    "certificate_id": "8d73b1899b8937072321120eb6e2f24019e7635391dbeb378cc0818d1b3469c1",
+    "actual_rail_commands": 15,
+    "all_commands_and_restoration_executed": true
+  }
+}

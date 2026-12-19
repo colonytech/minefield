@@ -1,0 +1,86 @@
+--- a/src/minefield/consensus.h
++++ b/src/minefield/consensus.h
+@@ -1,6 +1,6 @@
+ // Copyright (c) 2026 lmtlssss
+ // Distributed under the MIT software license.
+-// Private CIRCLE010 reference. Activation is confined to regtest.
++// Private CIRCLE011 reference. Activation is confined to regtest and a custom signet challenge.
+ #ifndef BITCOIN_MINEFIELD_CONSENSUS_H
+ #define BITCOIN_MINEFIELD_CONSENSUS_H
+ 
+@@ -39,7 +39,16 @@
+ 
+ inline int ActivationHeight(const CChainParams& params)
+ {
+-    return params.GetChainType() == ChainType::REGTEST ? REGTEST_ACTIVATION_HEIGHT : std::numeric_limits<int>::max();
++    // This laboratory rule is active on regtest and on one private signer-
++    // authenticated signet challenge. It is never active on public signet.
++    static const Bytes SIGNET_CHALLENGE{
++        0x21,0x02,0xfe,0x8d,0x1e,0xb1,0xbc,0xb3,0x43,0x2b,0x1d,0xb5,
++        0x83,0x3f,0xf5,0xf2,0x22,0x6d,0x9c,0xb5,0xe6,0x5c,0xee,0x43,
++        0x05,0x58,0xc1,0x8e,0xd3,0xa3,0xc8,0x6c,0xe1,0xaf,0xac};
++    if (params.GetChainType() == ChainType::REGTEST) return REGTEST_ACTIVATION_HEIGHT;
++    if (params.GetChainType() == ChainType::SIGNET &&
++        params.GetConsensus().signet_challenge == SIGNET_CHALLENGE) return 2;
++    return std::numeric_limits<int>::max();
+ }
+ inline bool Active(const CChainParams& params, int height) { return height >= ActivationHeight(params); }
+ 
+@@ -248,24 +257,37 @@
+     for(size_t i=0;i<values.size();++i) if(values[i]) out[plan.members[i].script]+=values[i];
+     return out;
+ }
+-inline CBlock BaseCandidate(const CBlock& block,const Packet& packet)
++inline CBlock BaseCandidate(const CBlock& block,const Packet& packet,bool signet)
+ {
+     CBlock base=block;
+     Packet empty=packet; empty.source={}; empty.nonces.clear();
+     CMutableTransaction cb(*block.vtx[0]); cb.vout[0].scriptPubKey=CScript()<<OP_RETURN<<Serialize(empty);
++    // The BIP325 signature authenticates the final block. Remove its single
++    // appended push when deriving the independent work-source commitment.
++    // This breaks the otherwise circular source -> signature -> source link.
++    if (signet) cb.vout.back().scriptPubKey.resize(38);
+     base.vtx[0]=MakeTransactionRef(std::move(cb));
+     base.hashMerkleRoot=BlockMerkleRoot(base);
+     return base;
+ }
+-inline bool IsWitnessCommitment(const CTxOut& out)
++inline bool IsWitnessCommitment(const CTxOut& out,bool signet)
+ {
+     static const unsigned char tag[6]={0x6a,0x24,0xaa,0x21,0xa9,0xed};
+-    return out.nValue==0 && out.scriptPubKey.size()==38 && std::equal(tag,tag+6,out.scriptPubKey.begin());
++    if (out.nValue!=0 || out.scriptPubKey.size()<38 ||
++        !std::equal(tag,tag+6,out.scriptPubKey.begin())) return false;
++    // Core validates an unsigned template before the signer adds its solution.
++    if (out.scriptPubKey.size()==38) return true;
++    if (!signet) return false;
++    CScript::const_iterator cursor=out.scriptPubKey.begin()+38;
++    opcodetype opcode; Bytes solution;
++    if (!out.scriptPubKey.GetOp(cursor,opcode,solution) || cursor!=out.scriptPubKey.end() || solution.size()<5) return false;
++    static const unsigned char marker[4]={0xec,0xc7,0xda,0xa2};
++    return std::equal(marker,marker+4,solution.begin());
+ }
+-inline bool MatchPayouts(const CTransaction& coinbase,const Payouts& expected,std::string& reason)
++inline bool MatchPayouts(const CTransaction& coinbase,const Payouts& expected,bool signet,std::string& reason)
+ {
+     size_t want=1+expected.size();
+-    bool has_witness=coinbase.vout.size()==want+1 && IsWitnessCommitment(coinbase.vout.back());
++    bool has_witness=coinbase.vout.size()==want+1 && IsWitnessCommitment(coinbase.vout.back(),signet);
+     if(coinbase.vout.size()!=want && !has_witness) { reason="bad-mf-payout-count"; return false; }
+     size_t index=1;
+     for(const auto& [script,amount]:expected) {
+@@ -297,11 +319,12 @@
+         if(!FrozenWeights(*parent,previous,params.GetConsensus(),weights,reason)) return false;
+         expected=Allocate(previous.plan,weights,budget);
+     }
+-    if(!MatchPayouts(*block.vtx[0],expected,reason)) return false;
++    const bool signet=params.GetChainType()==ChainType::SIGNET;
++    if(!MatchPayouts(*block.vtx[0],expected,signet,reason)) return false;
+     if(current.nonces.empty()) {
+         if(current.source!=Digest{}) { reason="bad-mf-empty-source"; return false; }
+     } else {
+-        const CBlock base=BaseCandidate(block,current);
++        const CBlock base=BaseCandidate(block,current,signet);
+         if(current.source!=Source(network,base)) { reason="bad-mf-source"; return false; }
+         std::vector<uint32_t> counts;
+         if(!CountShares(base,current.plan,current.nonces,params.GetConsensus(),direct,counts,stats,reason)) return false;
