@@ -1,0 +1,23 @@
+{
+  "schema": "colony.minefield.zenodo-bip-receipt.v1",
+  "timestamp_utc": "2026-12-19T16:58:02.982543Z",
+  "record_id": 25423591,
+  "doi": "10.5281/zenodo.25423591",
+  "conceptdoi": "10.5281/zenodo.24793001",
+  "doi_url": "https://doi.org/10.5281/zenodo.25423591",
+  "record_url": "https://zenodo.org/records/25423591",
+  "bip_version": "0.4.2",
+  "git_commit": "8e386296f50cfcbef93d99946053df37164ea069",
+  "bip_sha256": "cfcf922513867c4437524e18f1a4d2264332015ceaf7ba844284e6dd6b6d57ba",
+  "bip_pdf_sha256": "4691f1792f4473d56b0083773600ef347427fb475982dc8f20c79fa6f72e31fe",
+  "historical_version_doi": "10.5281/zenodo.24793002",
+  "historical_mainnet_anchor_txid": "a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08",
+  "public_readback_verified": true,
+  "files": {
+    "bip_test_vectors.json": "md5:61b6fc9d3e36b81a045fc58cbd91c581",
+    "bip-softspace-minefield.pdf": "md5:7a257a8f4f178ff57869001da758d816",
+    "bip-softspace-minefield.md": "md5:902110be2fc06437fb947fe1794ec3f6",
+    "E2E-MINEFIELD-PA-REGTEST.json": "md5:ca1f9c3c21a011aeb01e3503816241f5",
+    "MAINNET-BIP-ANCHOR.json": "md5:49f5e4d23be70fd678b6d889b2bfac08"
+  }
+}

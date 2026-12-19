@@ -64,7 +64,7 @@ python3 firmware/regtest_e2e.py
 
 ## Repository Layout
 
-- `bip/bip-softspace-minefield.md`: BIP 3 compliant specification (`v0.4.1`, `BSD-2-Clause`, SHA-256 `83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7`, Bitcoin mainnet `MF01` anchor `a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08`, Zenodo DOI `10.5281/zenodo.24793002`).
+- `bip/bip-softspace-minefield.md`: BIP 3 compliant specification (`v0.4.2`, `BSD-2-Clause`, SHA-256 `cfcf922513867c4437524e18f1a4d2264332015ceaf7ba844284e6dd6b6d57ba`, Zenodo DOI `10.5281/zenodo.25423591`). The v0.4.1 mainnet anchor remains recorded below.
 - `firmware/dual_lens_junction.py`: Universal Stratum V1/V2 grab point, standalone `HarmonicCavityKeepAliveJunction`, counter-rotating dual-lens fractal zoom, harmonic piston wave coupling, and unified node microjoule settlement.
 - `firmware/pricklypair_authority.py`: Mirror policy algebra, keyless `dice` / `fido` / `phone` checkpoints, `67`-chain `WOTS-SHA256`, autonomous agent capability leaves, org `P2MR` delegation, anti-rollback epoch ledger, and `20 B Da'at` (`0xDA02`) + `160 B HWM1-ORACLE` (`"HWMO"`) quorum receipt envelopes (`draft-lmtlssss-softspace-04`).
 - `firmware/httpc_relay.py`: Uniform `4,096`-byte `HTTPC01` and co-rotating `184`-byte binary `HTTPC02` (`0x80020000`, `corotate_state_root`) bidirectional air-gap frames with `20 B Da'at` + `160 B HWM1-ORACLE` verification envelopes.
@@ -77,7 +77,8 @@ python3 firmware/regtest_e2e.py
 
 - **Bitcoin Mainnet Full Ordinal Inscription (`v0.4.1`):** Inscription ID `15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623bi0` (`text/html;charset=utf-8`, Brotli `11,694` B / `39,732` B HTML, commit `ed5b9f34058af10ec20681ec16aac2f431ad03f63b25c4d037bb081b158a51b6`, reveal `15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623b`, `receipts/MAINNET-BIP-INSCRIPTION.json`).
 - **Bitcoin Mainnet Anchor (`v0.4.1`):** `txid` `a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08` (`MF01` + SHA-256 `83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7` + `Memento mori.` signature, `receipts/MAINNET-BIP-ANCHOR.json`).
-- **Zenodo Archival DOI:** `10.5281/zenodo.24793002` (`receipts/ZENODO-BIP-RECEIPT.json`).
+- **Zenodo v0.4.1 historical DOI:** `10.5281/zenodo.24793002` (`receipts/ZENODO-BIP-RECEIPT.json`).
+- **Zenodo v0.4.2 DOI:** `10.5281/zenodo.25423591` (`receipts/ZENODO-BIP-V0.4.2-RECEIPT.json`).
 
 ## License
 
