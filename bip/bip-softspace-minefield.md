@@ -7,7 +7,7 @@
   Type: Specification
   Assigned: ?
   License: BSD-2-Clause
-  Version: 0.4.1
+  Version: 0.4.2
   Requires: 34, 141, 341, 350, 360
 ```
 
@@ -32,6 +32,12 @@ Memento mori.
 This document specifies a Bitcoin soft-fork consensus upgrade and companion four-repository firmware stack preserving timechain finality when reversible and contracted computation decouples trial hashing from irreversible energy dissipation. Satoshi Nakamoto anchored Bitcoin's security in Section 1 and Section 4 of the 2008 whitepaper to broad honest node diversity ("one-CPU-one-vote"), where full rule validation and proof-of-work contribution operated as one unified function across everyday devices. Boundary-locked reversible computation (`softspace`, IETF `draft-lmtlssss-softspace-00`, DOI `10.5281/zenodo.24782017`) breaks the legacy premise that partial-target chainwork ($\sim 2^{79}$ hashes per block) requires industrial Landauer heat dissipation, reducing winner-take-all racing to implicit trust in dominant operators' self-restraint.
 
 This specification restores planetary node diversity and aligns every actor around one shared geometric state through five consensus-enforced mechanisms: geometric proof-of-state scheduling on a bijective 3D Skilling Hilbert manifold with a Universal Dual-Lens Stratum V1/V2 Junction that phase-couples unmodified BIOS-locked legacy ASICs as harmonic pistons alongside GPU particle engines (`minefield` and `particleaccelerator`); deterministic next-block payback with an exact `Q64.64` sub-satoshi carry-forward ledger ($2^{64}$ sub-units per satoshi) inside a single BIP 360 `P2MR` Cooperative State and Carry Vault (`OP_2 <S_root>`) paying every node for verified microjoules and every hardware oscillator for verified state; stateless sub-watt particle full-node validation requiring `6,864` bytes of working SRAM and zero elliptic-curve operations; complete retirement of reusable signing keys in favor of keyless `pricklypair` `WOTS-SHA256` output binding (`OP_CHECKBOUNDARY` via `OP_NOP4`), autonomous agent capability leaves, and multi-tier organizational governance compiled into `bc1z` `P2MR` script trees; and bidirectional `4,096`-byte `HTTPC02` conjugate protocol air-gapping across wallets, miners, and nodes with `3`-of-`5` witness quorum finality ($K_{\text{final}} = 6$).
+
+## Demonstration Status
+
+As the originators of softspace, we are demonstrating its mining consequence on regtest and test networks before asking Bitcoin to adopt the rule. The intended MF01 deployment is a backwards-compatible soft fork. Existing SHA256d proof of work and subsidy limits remain valid for old nodes; upgraded nodes enforce the shared-state commitment and cooperative payback after activation. The decisive experiment records actual SHA256d candidates, accepted blocks, and complete-system energy as the computation nests inside softspace; it tests the separation of computational depth from physical boundary cost. The proposal's adoption path is public, reproducible proof followed by network review. The economic hypothesis is that cooperation gives participating miners an asymmetric advantage while preserving existing mining hardware and strengthening the timechain without disruption.
+
+The native MFCL v0.2.0 laboratory rule is a narrower predecessor of this MF01 draft. Four patched Core nodes accepted the CIRCLE010 regtest work and payout. On an isolated signer-authenticated custom signet, three patched nodes and one unmodified control accepted four signed blocks. The stock node accepted a signed, re-solved payout mutation that all patched nodes rejected. That first run submitted blocks by RPC with zero peers. A connected custom-signet run then relayed the signed blocks across four fully handshaken peers. Stock Core accepted and announced the payout mutation; each patched peer saw the PoW-valid block, rejected it under MFCL, and retained the valid height-three tip. An M1 miner produced a valid testnet4 height-one block accepted locally by unmodified Core with networking disabled. Live-tip public testnet propagation and native vectors for the complete MF01 rule are the next proof gates. The [native signet receipt](../research/circle011/signet_002/observed/proof/RESULT.json), [connected relay receipt](../research/circle011/relay_003/RESULT.json), and [current research cursor](../research/CURRENT.md) record the exact scope. MF01's Merkle commitment, carry vault, keyless authority, omission rule, and finality rule remain proposed until their native consensus checks are implemented and tested.
 
 ## Motivation: Node Diversity and the Consensus Threat Model
 
@@ -117,6 +123,8 @@ Child block $h+1$ settles total reward $R_{h+1}$ in exact `Q64.64` fixed-point s
 
 This proposal deploys as a **soft fork** compatible with unpatched Bitcoin full nodes. Parent `MF01` commitments use standard unspendable `OP_RETURN` outputs, child payback outputs and the `P2MR` Cooperative State and Carry Vault obey existing subsidy-plus-fee caps and 100-block maturity rules, `OP_CHECKBOUNDARY` redefines upgradable `OP_NOP4` cleanly inside witness scripts, `P2WSH` keyless hash-lock adapters execute on unmodified Bitcoin Core `v31.3.0`, and the Dual-Lens Junction connects unmodified legacy Stratum V1/V2 ASICs over standard LAN TCP with zero firmware modification.
 
+The observed MFCL custom-signet differential demonstrates the restriction pattern: an unmodified Core node accepted a valid signed block that patched nodes rejected under the additional payout rule. This is evidence for the laboratory rule. MF01 activation follows its complete native rule, interoperable vectors, and specified deployment parameters.
+
 ## Reference Implementation
 
 - **minefield** (full-node soft-fork verifier, Dual-Lens Stratum ASIC junction, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, `HTTPC02` air-gap, regtest E2E, and this BIP): `https://github.com/colonytech/minefield`
@@ -131,6 +139,10 @@ Reproducible vectors verified via `python3 firmware/pricklypair_authority.py --s
 
 - **Deterministic consensus vector (`bip_test_vectors.json`):** `17` contributors, `33` admitted shares, parent commitment `C_h = f2b80579fbe614ce139057acc6b5f5d14bc0739329a5fd5e59af04eb6f0f30b3`, `5,000,000,000` sats exact conservation, `7/7` negative-control controls rejected, `10,000`-contributor rollup root `db5e1ebb53530a0c24b4a0db6b789c7aec4897aae8f2681cef945e8bdcf803ac` (`84,297` vBytes), `4,096` bijective 3D Hilbert cells, `8`-epoch `Q64.64` carry conservation, `6,864` B sub-watt full-node validation (`543.33 us`), `4,096` B `HTTPC02` air-gap, `67`-chain `WOTS-SHA256`, bounded agent grants + `6`-leaf Org `P2MR` (`bc1zegjnnhy9d73w9jw70amk0eupsceygqlsvtzwjen687pvpdzj49jq4c44lj`), and Dual-Lens Stratum junction (`312,500,000` sats unified settlement).
 - **Live `bitcoind v31.3.0` regtest vector (`E2E-MINEFIELD-PA-REGTEST.json`):** `4` Apple M1 Metal particle engines (`31` shares, `191.12 MH/s`, `12.05 MiB` RSS), parent `MF01` commitment txid `72e338a252448896ddad7d3abef96921f013863b6949db30af467844e3166392` (height `103`), child `5,000,000,000`-sat settlement txid `ab5b36d833ac6a6b9cb71976ca6aa3e5ae338d013635f780f7f05cd16a950107` (height `104`), keyless `dice` preimage spend txid `502a8074e5188930c4cbdb5b111fa43be0f837f877f944c9ba38f20946b9a66b` (height `105`, `0` signatures, `0` pubkeys, `100` dice rolls / `258.496` bits entropy), `5/5` negative-control fault conditions rejected, live `HTTPC02` `4,096`-byte bidirectional air-gap (`wallet`, `miner`, `node`), and live 3-ASIC Stratum V1 junction verified.
+
+## Changelog
+
+- 0.4.2 (2026-12-19): Added the observed regtest and connected custom-signet scope, the testnet proof sequence, and the native MFCL-to-proposed-MF01 boundary. The v0.4.1 inscription and Zenodo record remain the historical version.
 
 ## Copyright
 

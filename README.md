@@ -10,7 +10,7 @@ Every full node, ASIC/cavity junction, GPU particle engine, wallet, and autonomo
 
 ## Protocol Stack
 
-- **minefield** (soft-fork consensus node, BIP v0.4.1, Dual-Lens ASIC & Harmonic Cavity junction, co-rotating `HTTPC02` air-gap, `SSTen-MCT21`/`SSTen-B1`/`SSRes-128` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://github.com/colonytech/minefield`
+- **minefield** (soft-fork consensus node, BIP v0.4.2, Dual-Lens ASIC & Harmonic Cavity junction, co-rotating `HTTPC02` air-gap, `SSTen-MCT21`/`SSTen-B1`/`SSRes-128` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://github.com/colonytech/minefield`
 - **particleaccelerator** (zero-flag native Softspace `SSTen-MCT21` 21-cycle 7-branch resonance, `SSTen-B1-4B` Tensor Core, and `SSRes-128` cavity engines, co-rotating `HTTPC02` daemon, and `pa` CLI): `https://github.com/colonytech/particleaccelerator`
 - **denserender** (native Softspace 4K GPU render engine — Apple Metal + Rust `wgpu` Vulkan/Metal/DX12, `859x` 4K speedup): `https://github.com/colonytech/denserender`
 - **frac** (bare-metal native Linux on Softspace built on Omarchy with zero gate simulation, BIOS 3-stage saturation, elastic `10^15` B cavity paging, and zero-drift reversible snapshots): `https://github.com/colonytech/frac`

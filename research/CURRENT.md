@@ -1,8 +1,8 @@
 # Minefield / CIRCLE011
 
 Current: `CIRCLE011-PERSISTENT-LEDGER-AND-MULTISOURCE-EPOCHS`  
-Last accepted: `CIRCLE011-SIGNET-002` (signed native consensus differential) and `CIRCLE011-PRUNE-REORG-001` (pruned tip frontier, restart and recent reorganization); prior `STONEMINER-HARDWARE-001`
-Next: `CIRCLE011-PEER-RELAY-AND-PUBLIC-TESTNET4-SIGNAL`
+Last accepted: `CIRCLE011-RELAY-003` (connected native signet relay and rejection), `CIRCLE011-SIGNET-002` (signed native consensus differential) and `CIRCLE011-PRUNE-REORG-001` (pruned tip frontier, restart and recent reorganization); prior `STONEMINER-HARDWARE-001`
+Next: `CIRCLE011-LIVE-TIP-PUBLIC-TESTNET4-SIGNAL`
 Repository branch: `main`  
 Research: [UNIFIED_RESEARCH.md](research/circle011/UNIFIED_RESEARCH.md)  
 Equations: [PHASE_TO_ENERGY_MATHEMATICS.md](research/circle011/PHASE_TO_ENERGY_MATHEMATICS.md)  
@@ -12,6 +12,7 @@ Prediction data: [PREDICTION_REGISTER.json](research/circle011/PREDICTION_REGIST
 
 | Source | Result | Test or model |
 | --- | --- | --- |
+| CIRCLE011-RELAY-003 | Four fully handshaken Core 28.1 peers accepted four signed blocks through P2P; stock announced a signed payout mutation, while three patched peers observed its PoW-valid block, rejected it under MFCL, and retained the height-three tip | Isolated P2PK custom signet; [source and receipt](circle011/relay_003/README.md) |
 | CIRCLE011-SIGNET-002 | Three patched and one unmodified Core 28.1 nodes accepted four signed custom-signet blocks; 16 block readbacks; a conserved-total one-satoshi payout mutation was accepted by stock and rejected by each patched node as `bad-mf-payout-amount` | Isolated P2PK custom signet, native validation, zero peers; [source and receipt](circle011/signet_002/README.md) |
 | CIRCLE011-PRUNE-REORG-001 | Height 604 with `pruneheight=166`; pruned node accepted source at 605 and payout at 606, retained the tip after restart, followed a recent three-block fork and rejected a cross-branch source on both nodes | Two patched regtest nodes, native pruning and reorganization; [source and receipt](circle011/prune_reorg_001/README.md) |
 | COHERENCE001 | `S(N)=ρ(1−1/N)`; 105/105 configurations; 589,056 exact outputs | Identical admissible requests and retained source state |
@@ -66,13 +67,12 @@ The lab's first hardware confirmation. One GTX 1050 Ti, its own power samples as
 
 ## Next experiment
 
-1. Connect patched custom-signet peers and an unmodified control. Observe block relay, admission, and the native rejection rule across the network path.
-2. Repeat the M1 signal's actual SHA256d block acceptance on public testnet4 with normal peer propagation and an unmodified Core node. Keep the experimental MFCL validity rule on isolated custom signet until a deployment proposal and activation design are agreed.
-3. Align the executable MFCL v0.2.0 packet and settlement rule with the public MF01 v0.4.1 BIP draft. Specify exact consensus bytes, activation, old-node validity, and rejection vectors before seeking adoption.
-4. Exercise snapshot import, deeper reorganization near pruning limits, proof omission, producer censorship and witnessed submission deadlines.
-5. Extend the hardware energy record with a whole-machine wall meter, a second device, and lane-current measurements.
+1. Repeat the M1 signal's actual SHA256d block acceptance on public testnet4 with normal peer propagation and an unmodified Core node. Keep the experimental MFCL validity rule on isolated custom signet until a deployment proposal and activation design are agreed.
+2. Align the executable MFCL v0.2.0 packet and settlement rule with the public MF01 v0.4.2 BIP draft. Specify exact consensus bytes, activation, old-node validity, and rejection vectors before seeking adoption.
+3. Exercise snapshot import, deeper reorganization near pruning limits, proof omission, producer censorship and witnessed submission deadlines.
+4. Extend the hardware energy record with a whole-machine wall meter, a second device, and lane-current measurements.
 
-The [CIRCLE010 source and fixture](circle010/consensus/README.md) and both CIRCLE011 receipts are in this repository. The custom signet result is native block validation through RPC; its observed peer count is zero. The M1 testnet4 result is an isolated genesis-branch block accepted by unmodified Core with network disabled. Public propagation and activation have not yet been observed.
+The [CIRCLE010 source and fixture](circle010/consensus/README.md) and the CIRCLE011 receipts are in this repository. The first custom-signet differential used RPC with zero peers; CIRCLE011-RELAY-003 added connected P2P relay and native rejection. The M1 testnet4 result is an isolated genesis-branch block accepted by unmodified Core with network disabled. Public propagation and activation have not yet been observed.
 
 ## Files
 
