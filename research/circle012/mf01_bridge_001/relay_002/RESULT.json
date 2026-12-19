@@ -1,0 +1,590 @@
+{
+  "schema": "minefield.circle012.mf01-connected-signet.v1",
+  "network": "isolated custom P2PK signet",
+  "challenge": "2102fe8d1eb1bcb3432b1db5833ff5f2226d9cb5e65cee430558c18ed3a3c86ce1afac",
+  "public_peers": 0,
+  "source_sha256": "656d76387e61b14e8268dd47add30964b2e6a6a74dfe82f97e8b2c1248ad573e",
+  "patched_binary_sha256": "caeb0c3865c182308a7396a15a3a9771917c9cd917654b6e631973f1fd877b70",
+  "stock_binary_sha256": "c2e73c31a0b371bd0721bc8bb6d199736fa1f3d2bb45edb7c8056eab3cec168a",
+  "fixtures": {
+    "block1": {
+      "sha256": "c8dbdbe7af5c7c8b9bc070a77249b3cdc9e151dd6beb8356269de0b53a3c2102",
+      "blockhash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51"
+    },
+    "block2": {
+      "sha256": "3168e6d6fba94a425641cb44c1116b4092d44eeb1a6ea2fae564eb6f91bdebb6",
+      "blockhash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036"
+    },
+    "block3": {
+      "sha256": "80ad2985e3fe6fcaf76528f1ac1582f87681e7ea5a825935224913f4f4a6569a",
+      "blockhash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5"
+    },
+    "block4": {
+      "sha256": "2f0b473a9dfb55a93d557b95c6dbbcd0a32653007086dfba658627649bb493bc",
+      "blockhash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677"
+    },
+    "root_bitflip": {
+      "sha256": "d3bfdee446eb4fadef1414697d5918103b271050f6d9f45e88e0233161633e7b",
+      "blockhash": "000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0"
+    }
+  },
+  "phases": {
+    "valid": {
+      "mode": "valid_relay",
+      "blocks": {
+        "block1": {
+          "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+          "producer_submitblock": null,
+          "nodes": {
+            "patched0": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "stock": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block2": {
+          "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+          "producer_submitblock": null,
+          "nodes": {
+            "patched0": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "stock": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block3": {
+          "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+          "producer_submitblock": null,
+          "nodes": {
+            "patched0": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            },
+            "stock": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block4": {
+          "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+          "producer_submitblock": null,
+          "nodes": {
+            "patched0": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            },
+            "stock": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            }
+          }
+        }
+      },
+      "genesis": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+      "handshakes_before_blocks": {
+        "patched0": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:33901",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 1,
+            "addr": "127.0.0.1:57459",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 2,
+            "addr": "127.0.0.1:53183",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched1": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:46624",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched2": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:39708",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "stock": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:47142",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ]
+      },
+      "final_heights": {
+        "patched0": 4,
+        "patched1": 4,
+        "patched2": 4,
+        "stock": 4
+      },
+      "final_tips": {
+        "patched0": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+        "patched1": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+        "patched2": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+        "stock": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677"
+      },
+      "status": "PASS",
+      "processes_stopped": true
+    },
+    "altered": {
+      "mode": "altered_root",
+      "blocks": {
+        "block1": {
+          "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+          "producer_submitblock": null,
+          "nodes": {
+            "stock": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "patched0": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block2": {
+          "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+          "producer_submitblock": null,
+          "nodes": {
+            "stock": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "patched0": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            }
+          }
+        }
+      },
+      "genesis": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+      "handshakes_before_blocks": {
+        "stock": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:51739",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 1,
+            "addr": "127.0.0.1:45903",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 2,
+            "addr": "127.0.0.1:50949",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched0": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:47808",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched1": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:35280",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched2": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:42792",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ]
+      },
+      "altered_block_hash": "000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0",
+      "handshakes_before_altered": {
+        "patched0": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:47808",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched1": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:35280",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched2": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:42792",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "stock": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:51739",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 1,
+            "addr": "127.0.0.1:45903",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 2,
+            "addr": "127.0.0.1:50949",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ]
+      },
+      "altered": {
+        "stock_submitblock": null,
+        "stock_getblock": {
+          "hash": "000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0",
+          "height": 3,
+          "confirmations": 1
+        },
+        "patched_rejections": {
+          "patched0": {
+            "reason": "bad-mf01-root",
+            "height": 2,
+            "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+            "debug": [
+              "Saw new header hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 height=3",
+              "Saw new cmpctblock header hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 peer=0",
+              "[validation] NewPoWValidBlock: block hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0",
+              "[bench] MineFieldVerify hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 height=3 mode=retained ok=0 reason=bad-mf01-root shares=2 bytes=133 compressions=5 cpu_ns=120394 justcheck=0",
+              "[validation] BlockChecked: block hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 state=bad-mf01-root",
+              "InvalidChainFound: invalid block=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0  height=3  log2_work=24.206105  date=2026-12-19T17:20:13Z",
+              "[error] ConnectTip: ConnectBlock 000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 failed, bad-mf01-root",
+              "InvalidChainFound: invalid block=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0  height=3  log2_work=24.206105  date=2026-12-19T17:20:13Z"
+            ]
+          },
+          "patched1": {
+            "reason": "bad-mf01-root",
+            "height": 2,
+            "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+            "debug": [
+              "Saw new header hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 height=3",
+              "Saw new cmpctblock header hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 peer=0",
+              "[validation] NewPoWValidBlock: block hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0",
+              "[bench] MineFieldVerify hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 height=3 mode=retained ok=0 reason=bad-mf01-root shares=2 bytes=133 compressions=5 cpu_ns=172543 justcheck=0",
+              "[validation] BlockChecked: block hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 state=bad-mf01-root",
+              "InvalidChainFound: invalid block=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0  height=3  log2_work=24.206105  date=2026-12-19T17:20:13Z",
+              "[error] ConnectTip: ConnectBlock 000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 failed, bad-mf01-root",
+              "InvalidChainFound: invalid block=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0  height=3  log2_work=24.206105  date=2026-12-19T17:20:13Z"
+            ]
+          },
+          "patched2": {
+            "reason": "bad-mf01-root",
+            "height": 2,
+            "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+            "debug": [
+              "Saw new header hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 height=3",
+              "Saw new cmpctblock header hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 peer=0",
+              "[validation] NewPoWValidBlock: block hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0",
+              "[bench] MineFieldVerify hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 height=3 mode=retained ok=0 reason=bad-mf01-root shares=2 bytes=133 compressions=5 cpu_ns=197305 justcheck=0",
+              "[validation] BlockChecked: block hash=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 state=bad-mf01-root",
+              "InvalidChainFound: invalid block=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0  height=3  log2_work=24.206105  date=2026-12-19T17:20:13Z",
+              "[error] ConnectTip: ConnectBlock 000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0 failed, bad-mf01-root",
+              "InvalidChainFound: invalid block=000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0  height=3  log2_work=24.206105  date=2026-12-19T17:20:13Z"
+            ]
+          }
+        },
+        "peers_after_rejection": {
+          "patched0": [
+            {
+              "id": 0,
+              "addr": "127.0.0.1:47808",
+              "inbound": true,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            }
+          ],
+          "patched1": [
+            {
+              "id": 0,
+              "addr": "127.0.0.1:35280",
+              "inbound": true,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            }
+          ],
+          "patched2": [
+            {
+              "id": 0,
+              "addr": "127.0.0.1:42792",
+              "inbound": true,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            }
+          ],
+          "stock": [
+            {
+              "id": 0,
+              "addr": "127.0.0.1:51739",
+              "inbound": false,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            },
+            {
+              "id": 1,
+              "addr": "127.0.0.1:45903",
+              "inbound": false,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            },
+            {
+              "id": 2,
+              "addr": "127.0.0.1:50949",
+              "inbound": false,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            }
+          ]
+        }
+      },
+      "final_heights": {
+        "patched0": 2,
+        "patched1": 2,
+        "patched2": 2,
+        "stock": 3
+      },
+      "final_tips": {
+        "patched0": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+        "patched1": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+        "patched2": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+        "stock": "000002a6705314a4cd0d86ca8ba352f874546235218073275d066e760b1670a0"
+      },
+      "status": "PASS",
+      "processes_stopped": true
+    }
+  },
+  "status": "PASS_MF01_CONNECTED_SIGNET_RELAY_AND_ADMISSION"
+}

@@ -1,0 +1,13 @@
+{
+  "files": {
+    "README.md": "22aba2fce7fc6989d9e15c17b0de9bbe1a9c3e6cda6ee6be60f30e0c3e7f0c37",
+    "RESULT.json": "b180b191607140881b1ac492a8552845ecf21c808bf8d307e4260f8c9d436002",
+    "fixtures/block1.hex": "c8dbdbe7af5c7c8b9bc070a77249b3cdc9e151dd6beb8356269de0b53a3c2102",
+    "fixtures/block2.hex": "3168e6d6fba94a425641cb44c1116b4092d44eeb1a6ea2fae564eb6f91bdebb6",
+    "fixtures/block3.hex": "80ad2985e3fe6fcaf76528f1ac1582f87681e7ea5a825935224913f4f4a6569a",
+    "fixtures/block4.hex": "2f0b473a9dfb55a93d557b95c6dbbcd0a32653007086dfba658627649bb493bc",
+    "fixtures/root_bitflip.hex": "d3bfdee446eb4fadef1414697d5918103b271050f6d9f45e88e0233161633e7b",
+    "relay_journey.py": "656d76387e61b14e8268dd47add30964b2e6a6a74dfe82f97e8b2c1248ad573e"
+  },
+  "schema": "minefield.mf01-connected-relay-artifacts.v1"
+}
