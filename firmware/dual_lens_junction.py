@@ -455,6 +455,15 @@ def build_stratum_merkle_header(
     return hdr80
 
 
+def compact_bits_to_target(nbits_hex: str) -> int:
+    nb = int(nbits_hex, 16) & 0xFFFFFFFF
+    exp = (nb >> 24) & 0xFF
+    mant = nb & 0x007FFFFF
+    if (nb & 0x00800000) != 0 or mant == 0 or exp == 0 or exp > 32:
+        return 0
+    return (mant >> (8 * (3 - exp))) if exp <= 3 else (mant << (8 * (exp - 3)))
+
+
 class StratumDualLensBridge:
     """Loopback/LAN Stratum V1 TCP grab point translating unmodified BIOS-locked ASICs
     into phase-coupled harmonic pistons backed by 4,096-byte HTTPC01/HTTPC02 air-gap frames."""
@@ -505,7 +514,8 @@ class StratumDualLensBridge:
                         break
                     try:
                         msg = json.loads(line.decode("utf-8").strip())
-                    except Exception:
+                    except (UnicodeDecodeError, json.JSONDecodeError):
+                        self._send({"id": None, "result": False, "error": [20, "malformed_json", None]})
                         continue
                     msg_id = msg.get("id")
                     method = msg.get("method", "")
@@ -614,8 +624,9 @@ class StratumDualLensBridge:
                         h_be = sha256d(hdr80)[::-1]
                         h_int = int.from_bytes(h_be, "big")
                         lz = 256 if h_int == 0 else (256 - h_int.bit_length())
-                        if lz < bridge.target_zeros:
-                            self._send({"id": msg_id, "result": False, "error": [23, "Low difficulty share", None]})
+                        bits_target = compact_bits_to_target(bridge.nbits_hex)
+                        if bits_target <= 0 or h_int > bits_target or lz < bridge.target_zeros:
+                            self._send({"id": msg_id, "result": False, "error": [23, "low_difficulty_share", None]})
                             continue
 
                         # Wrap verified ASIC piston stroke in uniform 4,096-byte HTTPC02 air-gap frame
@@ -631,10 +642,10 @@ class StratumDualLensBridge:
                             "hash_be_hex": h_be.hex(),
                             "leading_zeros": lz,
                         }
-                        airgap_status = 200
-                        req_bytes = 4096
-                        resp_bytes = 4096
-                        if bridge.node_base_url:
+                        if not bridge.node_base_url:
+                            self._send({"id": msg_id, "result": False, "error": [25, "upstream_node_unconfigured", None]})
+                            continue
+                        try:
                             airgap_status, _ag_resp, req_bytes, resp_bytes = httpc_relay.relay_airgap_exchange(
                                 bridge.node_base_url,
                                 role="miner",
@@ -643,11 +654,12 @@ class StratumDualLensBridge:
                                 operation="submit_asic_piston_stroke",
                                 effect_body=effect,
                             )
-                        else:
-                            f_req = httpc_relay.pack_airgap_frame(
-                                "miner", "request", world_id, bridge.prev_hash_be_hex, "submit_asic_piston_stroke", effect
-                            )
-                            req_bytes = len(f_req)
+                        except OSError:
+                            self._send({"id": msg_id, "result": False, "error": [25, "upstream_relay_unreachable", None]})
+                            continue
+                        if airgap_status != 200:
+                            self._send({"id": msg_id, "result": False, "error": [25, "upstream_airgap_rejected", None]})
+                            continue
 
                         stroke_rec = {
                             "world_id": world_id,
@@ -921,10 +933,8 @@ class HarmonicCavityKeepAliveJunction:
 
             def setup(self) -> None:
                 super().setup()
-                try:
+                if self.connection.family in (socket.AF_INET, socket.AF_INET6):
                     self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-                except Exception:
-                    pass
 
             def log_message(self, fmt: str, *args: Any) -> None:
                 return
@@ -1076,8 +1086,50 @@ def run_self_test(node_base_url: Optional[str] = None) -> Dict[str, Any]:
     wave_z16 = evaluate_harmonic_piston_wave(n_pistons=16, sigma_jitter_rad=0.00083)
     assert wave_d12["pistons_in_wave_verified"] and wave_z16["pistons_in_wave_verified"]
 
-    # 3. Verify live TCP Stratum V1 Grab Point with 3 stock BIOS-locked ASICs (S9 + Avalon + WhatsMiner)
-    bridge = StratumDualLensBridge(host="127.0.0.1", port=0, node_base_url=node_base_url, ring_harmonics=12, target_zeros=10)
+    # 3. Verify fail-closed rejection when upstream node_base_url is unconfigured (zero silent fallback)
+    unconfigured_bridge = StratumDualLensBridge(host="127.0.0.1", port=0, node_base_url=None, ring_harmonics=12, target_zeros=8)
+    u_port = unconfigured_bridge.start()
+    unconfigured_rejected = False
+    try:
+        try:
+            simulate_stock_asic_stratum_client("127.0.0.1", u_port, "world-failclosed.w1", "bmminer/2.0.0-antminer-s9", target_zeros=8, roll_version_lane=1)
+        except AssertionError:
+            unconfigured_rejected = True
+    finally:
+        unconfigured_bridge.stop()
+    assert unconfigured_rejected and len(unconfigured_bridge.accepted_piston_strokes) == 0
+
+    # 4. Verify live TCP Stratum V1 Grab Point with 3 stock BIOS-locked ASICs (S9 + Avalon + WhatsMiner)
+    local_airgap_srv = None
+    eff_node_url = node_base_url
+    if eff_node_url is None:
+        class _LoopbackAirgapHandler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, fmt: str, *args: Any) -> None:
+                return
+
+            def do_POST(self) -> None:
+                n = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(n)
+                dec = httpc_relay.unpack_airgap_frame(raw, expected_direction="request")
+                resp_f = httpc_relay.pack_airgap_frame(
+                    role=dec["role"],
+                    direction="response",
+                    world_id=dec["world_id"],
+                    state_root=dec["next_state_root"],
+                    operation=dec["operation"],
+                    effect_body={"accepted": True},
+                )
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Length", str(len(resp_f)))
+                self.end_headers()
+                self.wfile.write(resp_f)
+
+        local_airgap_srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _LoopbackAirgapHandler)
+        threading.Thread(target=local_airgap_srv.serve_forever, daemon=True).start()
+        eff_node_url = f"http://127.0.0.1:{local_airgap_srv.server_address[1]}"
+
+    bridge = StratumDualLensBridge(host="127.0.0.1", port=0, node_base_url=eff_node_url, ring_harmonics=12, target_zeros=10)
     port = bridge.start()
     try:
         c1 = simulate_stock_asic_stratum_client("127.0.0.1", port, "world-s9-vintage.w1", "bmminer/2.0.0-antminer-s9", target_zeros=10, roll_version_lane=1)
@@ -1089,6 +1141,9 @@ def run_self_test(node_base_url: Optional[str] = None) -> Dict[str, Any]:
         assert len(strokes) == 3
     finally:
         bridge.stop()
+        if local_airgap_srv is not None:
+            local_airgap_srv.shutdown()
+            local_airgap_srv.server_close()
 
     # 4. Verify Unified Node Microjoule + Harmonic Piston Q64.64 Settlement (every microjoule & every piston paid)
     nodes_uj = [

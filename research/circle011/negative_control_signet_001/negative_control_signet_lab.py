@@ -242,6 +242,6 @@ def main():
      'witness_availability_at_95pct_online_2_silent':availability(.95,2),
      'process_cpu_seconds':time.process_time()-t0
     }
-    (ROOT/'NEGATIVE_CONTROL_RESULT.json').write_text(json.dumps(results,indent=2,sort_keys=True)+'\n')
+    (ROOT/'NEGATIVE_CONTROL_result.json').write_text(json.dumps(results,indent=2,sort_keys=True)+'\n')
     print(json.dumps({k:v for k,v in results['observed'].items() if k not in ('payout_with_omitted_proof','payout_without_omitted_proof','censored_omitted_valid_work_id','identical_onchain_commitment_after_censorship')},indent=2))
 if __name__=='__main__':main()

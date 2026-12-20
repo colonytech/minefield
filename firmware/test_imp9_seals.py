@@ -142,7 +142,7 @@ def test_inprocess_minefield_node_state_seals() -> Dict[str, Any]:
     node.register_world(
         {
             "world_id": "world-imp9-isolated",
-            "payout_script_hex": bundle["regtest_p2wsh_spk_hex"],
+            "payout_script_hex": bundle["p2mr_script_pubkey_hex"],
             "payout_p2mr_root_hex": bundle["p2mr_root_hex"],
         }
     )

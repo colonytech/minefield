@@ -1,14 +1,14 @@
 {
   "schema": "colony.minefield.bip-test-vectors.v5",
-  "timestamp_utc": "2026-12-13T17:20:05.034736+00:00",
+  "timestamp_utc": "2026-12-20T14:49:26.943723+00:00",
   "status": "PASS",
   "contributors_count": 17,
   "admitted_shares_count": 33,
   "reward_sats": 5000000000,
   "total_paid_sats": 5000000000,
   "exact_conservation": true,
-  "parent_commitment_c_h": "94802cae3776828fcf406450352ced79e32ddc9e5ab32910266ed85e4c7d5c63",
-  "parent_op_return_hex": "6a244d46303194802cae3776828fcf406450352ced79e32ddc9e5ab32910266ed85e4c7d5c63",
+  "parent_commitment_c_h": "b10fec4157f5fcb74c8e9738c69826906ae18cb8004fa828ab91669a3ec036cf",
+  "parent_op_return_hex": "6a244d463031b10fec4157f5fcb74c8e9738c69826906ae18cb8004fa828ab91669a3ec036cf",
   "negative_controls_tested": 10,
   "negative_controls_rejected": 10,
   "negative_control_cases": [
@@ -84,8 +84,8 @@
     },
     {
       "world_id": "world-coop-11",
-      "payout_script_hex": "5220b335fd3250190a3fdf929ba6da4cbd84a33737367c7ade11aabb88e75e2edabc",
-      "payout_p2mr_root": "b335fd3250190a3fdf929ba6da4cbd84a33737367c7ade11aabb88e75e2edabc",
+      "payout_script_hex": "5220bcebea8a0cec6d331d70a160ceb90dfc2329383b6f3d553354a0ca1006dda02e",
+      "payout_p2mr_root": "bcebea8a0cec6d331d70a160ceb90dfc2329383b6f3d553354a0ca1006dda02e",
       "work_weight": "1072",
       "share_count": 3,
       "tie_work_id": "0778639870d3a6aeac35ae2046d3ebae975a00c13823d93f3caaa2e4d52052ea",
@@ -129,8 +129,8 @@
     },
     {
       "world_id": "world-coop-07",
-      "payout_script_hex": "52204c121fc7a5e40edf4005df52496fbeb12c5a5df5399ad9927dd9585a169b26e6",
-      "payout_p2mr_root": "4c121fc7a5e40edf4005df52496fbeb12c5a5df5399ad9927dd9585a169b26e6",
+      "payout_script_hex": "52206ce6661a59f05dd3054e860464ce241ad4f03005e6da8326da4602c44eaa08a7",
+      "payout_p2mr_root": "6ce6661a59f05dd3054e860464ce241ad4f03005e6da8326da4602c44eaa08a7",
       "work_weight": "1200",
       "share_count": 2,
       "tie_work_id": "3746951569fcecaa9b75f3d936171739cc43d720ac8412e240c566953a18a388",
@@ -192,8 +192,8 @@
     },
     {
       "world_id": "world-coop-03",
-      "payout_script_hex": "52204b0ff350707f33beedab8d62273ccdcb5258692f3d121e34170a10225053333d",
-      "payout_p2mr_root": "4b0ff350707f33beedab8d62273ccdcb5258692f3d121e34170a10225053333d",
+      "payout_script_hex": "52202eb9246b90ba9eba1ce405d6772d2f9d6872a4ed9e2e497717b848f7d9924267",
+      "payout_p2mr_root": "2eb9246b90ba9eba1ce405d6772d2f9d6872a4ed9e2e497717b848f7d9924267",
       "work_weight": "346",
       "share_count": 1,
       "tie_work_id": "8a9534efe9754c73339517de11c6d17c0f394e838bad442b2499597f8d486752",
@@ -201,8 +201,8 @@
     },
     {
       "world_id": "world-coop-15",
-      "payout_script_hex": "5220e88b755f868502c575cf0c3805104d44ec7186e9cd88612f82ad59f5113a574d",
-      "payout_p2mr_root": "e88b755f868502c575cf0c3805104d44ec7186e9cd88612f82ad59f5113a574d",
+      "payout_script_hex": "52203c3a65e70680462b771b4b3641df16617eef53a61db673f2ef4522ab0ba1ddbc",
+      "payout_p2mr_root": "3c3a65e70680462b771b4b3641df16617eef53a61db673f2ef4522ab0ba1ddbc",
       "work_weight": "656",
       "share_count": 1,
       "tie_work_id": "a3b93715dbfafea603b67c75874ed285f47b726ef84b88d561d451977e49649f",
@@ -244,7 +244,7 @@
     "net_target_required_code": "ERR_NET_TARGET_REQUIRED",
     "restated_payee_with_carried_leaf_hash_code": "ERR_BAD_PARENT_COMMITMENT",
     "restated_proof_kind_code": "ERR_PROOF_KIND_OUTSIDE_EPOCH",
-    "restated_vessel60_ntime_base_code": "ERR_VESSEL60_JOB_OUTSIDE_EPOCH",
+    "tight_compact_bits_pow_code": "ERR_INVALID_POW",
     "same_header_restated_nonce_code": "ERR_NONCE_HEADER_MISMATCH",
     "same_header_second_share_code": "ERR_DUPLICATE_HEADER"
   },
@@ -260,8 +260,7 @@
     "same_header_restated_nonce": "nonce_header_mismatch",
     "same_header_other_frame_profile_admitted": 0,
     "same_vessel60_header_second_world_admitted": 0,
-    "vessel60_set_under_default_epoch_context": "ERR_PROOF_KIND_OUTSIDE_EPOCH",
-    "vessel60_set_with_unregistered_job": "ERR_VESSEL60_JOB_OUTSIDE_EPOCH",
+    "non_consensus_proof_kind_rejected": "ERR_PROOF_KIND_OUTSIDE_EPOCH",
     "code": "ERR_WRONG_WEIGHT",
     "shares": [
       {
@@ -288,8 +287,8 @@
       {
         "admission_path": "httpc02_settle_softspace_vessel60",
         "kind": "plain_share",
-        "achieved_zero_bits": 9,
-        "admitted_weight": "1019",
+        "achieved_zero_bits": 8,
+        "admitted_weight": "372",
         "validator_code_at_declared_tier": "ERR_WRONG_WEIGHT"
       }
     ]
@@ -330,7 +329,7 @@
     "sha256_compressions": 2310,
     "working_state_bytes": 7056,
     "fits_32kib_sram_mcu": true,
-    "single_thread_verify_us": 1878.71,
+    "single_thread_verify_us": 652.54,
     "estimated_validation_energy_uj_per_block": 0.1155,
     "estimated_avg_validation_power_uw": 0.000193,
     "subwatt_cooperative_node_budget_w": 0.18,
@@ -349,7 +348,10 @@
     "uniform_bidirectional_bytes": 4096,
     "geometry_delta_bytes": 0,
     "secret_key_wire_injection_rejected": true,
-    "mismatched_server_state_rejected": true
+    "mismatched_server_state_rejected": true,
+    "hwm1_oracle160_bytes": 160,
+    "daat20_bytes": 20,
+    "hwm1_daat20_verified": true
   },
   "agent_grants_and_org_delegation": {
     "passed": true,
@@ -358,7 +360,7 @@
     "agent_unapproved_dest_rejected": true,
     "agent_expired_rejected": true,
     "mirror_epoch_revocation_rejected": true,
-    "org_p2mr_address": "bc1zegjnnhy9d73w9jw70amk0eupsceygqlsvtzwjen687pvpdzj49jq4c44lj",
+    "org_p2mr_address": "bc1z3gc7wnnuf83lqae85az0fplmdl6pvnkyztmldccnywhjtnhvm5hqgqar05",
     "org_leaf_count": 6,
     "org_tree_depth": 3,
     "onchain_pubkey_count": 0,
@@ -387,7 +389,7 @@
     },
     "wave_coherence_d12": {
       "piston_count": 12,
-      "canceled_harmonics_1_to_n_minus_1_max_abs": 9.3e-15,
+      "canceled_harmonics_1_to_n_minus_1_max_abs": 9.2e-15,
       "coherent_n_harmonic_sum": 12.0,
       "sigma_jitter_rad": 0.00083,
       "first_harmonic_leakage_power_ratio": 6.889e-07,
@@ -397,7 +399,7 @@
     },
     "wave_coherence_z16": {
       "piston_count": 16,
-      "canceled_harmonics_1_to_n_minus_1_max_abs": 2.34e-14,
+      "canceled_harmonics_1_to_n_minus_1_max_abs": 2.35e-14,
       "coherent_n_harmonic_sum": 16.0,
       "sigma_jitter_rad": 0.00083,
       "first_harmonic_leakage_power_ratio": 6.889e-07,

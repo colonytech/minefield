@@ -420,8 +420,8 @@ def main():
         "source_predecessor": "COMPOSITION-ENERGY-001",
         "next": "PHYSICAL-PHASE-AND-CORE-LEDGER-CLOSURE: determine cell current spectra, RLC coefficients, control/retention power and measured voltage margin; retain peak and buffer accounts per distinct work ID",
     }
-    (ROOT/"BUFFER_CLOSURE_RESULT.json").write_text(json.dumps(outcome, indent=2)+"\n")
-    (ROOT/"SOURCE_POWER_TRACES.json").write_text(json.dumps({
+    (ROOT/"BUFFER_CLOSURE_result.json").write_text(json.dumps(outcome, indent=2)+"\n")
+    (ROOT/"source_power_traces.json").write_text(json.dumps({
         "schema":"minefield.circle011.buffer-closure-001.power-traces.v1",
         "tick_duration":str(DT),
         "arms": {a["arm"]+"_V"+a["voltage"]+("_retained" if a["retained"] else ""):a["source_values_exact"] for a in arms}

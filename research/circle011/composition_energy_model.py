@@ -378,9 +378,9 @@ def main():
         "source_evidence": [
             "research/circle010/coherent_field/raw/SOURCE_CLOSED_CERTIFICATE.json",
             "research/circle010/coherent_field/docs/INDEPENDENT_REVIEW.md",
-            "research/circle011/PHASE_TO_ENERGY_MATHEMATICS.md"],
+            "research/circle011/phase_to_energy_mathematics.md"],
     }
-    target = HERE / "COMPOSITION_BOUND_001_RESULT.json"
+    target = HERE / "COMPOSITION_BOUND_001_result.json"
     target.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({
         "status": report["status"],

@@ -166,7 +166,7 @@ def prove():
 
 if __name__ == "__main__":
     result = prove()
-    (HERE/"CONTINUOUS_ENCLOSURE_001_RESULT.json").write_text(
+    (HERE/"CONTINUOUS_ENCLOSURE_001_result.json").write_text(
         json.dumps(result,indent=2)+"\n")
     print(json.dumps({k: result[k] for k in (
         "status", "energy_error_per_schedule_upper_float",

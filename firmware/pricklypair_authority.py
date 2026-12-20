@@ -25,7 +25,7 @@ class EpochRollbackError(RuntimeError):
 
 
 # ---------------------------------------------------------------------------
-# Bech32 / Bech32m (BIP 173 + BIP 350) for P2WSH (v0) and BIP 360 P2MR (v2)
+# Bech32m (BIP 350) for native BIP 360 P2MR (SegWit v2)
 # ---------------------------------------------------------------------------
 
 _BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
@@ -271,7 +271,7 @@ def create_dice_checkpoint(
         + cleaned.encode("utf-8")
     ).digest()
 
-    # 73-byte one-time preimage (<= 80-byte Bitcoin Core MAX_STANDARD_P2WSH_STACK_ITEM_SIZE)
+    # 73-byte one-time preimage (<= 80-byte standard witness stack item size)
     preimage = b"pricklypair.p2mr.dice.v1\x00" + world_tag8 + epoch_be8 + roll_entropy32
     assert len(preimage) == 73
     h_leaf = hashlib.sha256(preimage).digest()
@@ -388,30 +388,129 @@ def _tapbranch_hash(a: bytes, b: bytes) -> bytes:
     return tagged_hash("TapBranch", (a + b) if a <= b else (b + a))
 
 
-def _merkleize_leaves(leaf_hashes: List[bytes]) -> Tuple[bytes, int]:
+def _merkleize_leaves_with_proofs(leaf_hashes: List[bytes]) -> Tuple[bytes, int, List[List[bytes]]]:
+    """build a depth >= 1 commutative tapbranch merkle tree and per-leaf inclusion proofs.
+
+    corresponds directly to leanonme.p2mr_spec.merkle_root and extract_leaf_and_proof.
+    """
     if len(leaf_hashes) < 2:
-        raise ValueError("BIP 360 P2MR builder requires >= 2 leaves so tree depth >= 1")
-    level = list(leaf_hashes)
+        raise ValueError("bip 360 p2mr builder requires >= 2 leaves so tree depth >= 1")
+    level: List[Tuple[bytes, List[int]]] = [(h, [i]) for i, h in enumerate(leaf_hashes)]
+    proofs: List[List[bytes]] = [[] for _ in leaf_hashes]
     depth = 0
     while len(level) > 1:
-        nxt: List[bytes] = []
+        nxt: List[Tuple[bytes, List[int]]] = []
         i = 0
         while i < len(level):
             if i + 1 < len(level):
-                nxt.append(_tapbranch_hash(level[i], level[i + 1]))
+                left_h, left_idxs = level[i]
+                right_h, right_idxs = level[i + 1]
+                for idx in left_idxs:
+                    proofs[idx].append(right_h)
+                for idx in right_idxs:
+                    proofs[idx].append(left_h)
+                nxt.append((_tapbranch_hash(left_h, right_h), left_idxs + right_idxs))
                 i += 2
             else:
                 nxt.append(level[i])
                 i += 1
         level = nxt
         depth += 1
-    return level[0], depth
+    return level[0][0], depth, proofs
+
+
+def _merkleize_leaves(leaf_hashes: List[bytes]) -> Tuple[bytes, int]:
+    root, depth, _ = _merkleize_leaves_with_proofs(leaf_hashes)
+    return root, depth
+
+
+def fold_p2mr_merkle_proof(leaf_hash: bytes, siblings: Sequence[bytes]) -> bytes:
+    """fold commutative tapbranch siblings bottom-up from leaf_hash to merkle root."""
+    cur = bytes(leaf_hash)
+    for sib in siblings:
+        if len(sib) != 32:
+            raise ValueError(f"merkle sibling must be 32 bytes, got {len(sib)}")
+        cur = _tapbranch_hash(cur, bytes(sib))
+    return cur
+
+
+def parse_witness_program(spk_hex: str) -> Tuple[int, bytes]:
+    """decode a segwit scriptpubkey into (witness_version, witness_program)."""
+    spk = bytes.fromhex(spk_hex)
+    if len(spk) < 4:
+        raise ValueError("scriptpubkey too short for witness program")
+    op_ver = spk[0]
+    if op_ver == 0x00:
+        witver = 0
+    elif 0x51 <= op_ver <= 0x60:
+        witver = op_ver - 0x50
+    else:
+        raise ValueError(f"non-segwit leading opcode: 0x{op_ver:02x}")
+    prog_len = spk[1]
+    if prog_len != len(spk) - 2:
+        raise ValueError(f"witness program length mismatch: header={prog_len} actual={len(spk) - 2}")
+    return witver, spk[2:]
+
+
+def extract_hashlock_hashes(leaf_script: bytes) -> List[bytes]:
+    """parse a canonical keyless hashlock leaf script and return expected sha256 digests in stack order.
+
+    rejects any script containing signature opcodes (op_checksig / op_checksigverify /
+    op_checkmultisig / op_checksigadd) or non-canonical opcodes.
+    """
+    forbidden_sig_ops = {0xAC, 0xAD, 0xAE, 0xAF, 0xBA}
+    idx = 0
+    n = len(leaf_script)
+    if n < 35:
+        raise ValueError("leaf script too short for keyless hashlock")
+
+    # Optional prefix push + OP_DROP (e.g. convenience cap tag)
+    if leaf_script[idx] != 0xA8:
+        op = leaf_script[idx]
+        idx += 1
+        if 1 <= op <= 0x4B:
+            push_len = op
+        elif op == 0x4C and idx < n:
+            push_len = leaf_script[idx]
+            idx += 1
+        else:
+            raise ValueError(f"unexpected prefix opcode 0x{op:02x} in keyless leaf script")
+        if idx + push_len >= n or leaf_script[idx + push_len] != 0x75:
+            raise ValueError("missing op_drop after prefix tag in keyless leaf script")
+        idx += push_len + 1
+
+    hashes_pop_order: List[bytes] = []
+    while idx < n:
+        if leaf_script[idx] in forbidden_sig_ops:
+            raise ValueError(f"forbidden signature opcode 0x{leaf_script[idx]:02x} in keyless leaf script")
+        if leaf_script[idx] != 0xA8:
+            raise ValueError(f"expected op_sha256 (0xa8) at offset {idx}, got 0x{leaf_script[idx]:02x}")
+        idx += 1
+        if idx + 34 > n or leaf_script[idx] != 0x20:
+            raise ValueError(f"expected 32-byte hash push at offset {idx}")
+        idx += 1
+        h_bytes = leaf_script[idx : idx + 32]
+        idx += 32
+        cmp_op = leaf_script[idx]
+        idx += 1
+        if idx < n:
+            if cmp_op != 0x88:
+                raise ValueError(f"expected op_equalverify (0x88) for non-final clause, got 0x{cmp_op:02x}")
+        else:
+            if cmp_op != 0x87:
+                raise ValueError(f"expected op_equal (0x87) for final clause, got 0x{cmp_op:02x}")
+        hashes_pop_order.append(h_bytes)
+
+    if not hashes_pop_order:
+        raise ValueError("leaf script contains zero hashlock clauses")
+    # Script pops top of witness stack first, so witness push order is reversed.
+    return list(reversed(hashes_pop_order))
 
 
 def build_combined_hashlock_script(h_leaves_hex: Sequence[str], prefix_commit: Optional[bytes] = None) -> bytes:
-    """Build k-of-k keyless hash-preimage script (with optional P2MR root commitment prefix)."""
+    """build k-of-k keyless hash-preimage script (with optional prefix tag)."""
     if not h_leaves_hex:
-        raise ValueError("At least one checkpoint h_leaf required")
+        raise ValueError("at least one checkpoint h_leaf required")
     parts = bytearray()
     if prefix_commit is not None:
         parts.extend(_push_bytes(prefix_commit))
@@ -431,12 +530,15 @@ def build_p2mr_payout_bundle(
     primary_checkpoints: Sequence[Dict[str, Any]],
     recovery_checkpoints: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """Build canonical depth >= 1 BIP 360 P2MR script tree + live regtest P2WSH keyless adapter."""
+    """build canonical depth >= 1 native bip 360 p2mr (segwit v2) script-tree commitment."""
     if not primary_checkpoints:
         raise ValueError("primary_checkpoints must be non-empty")
 
     primary_h_list = [cp["h_leaf_hex"] for cp in primary_checkpoints]
-    primary_leaf_script = build_combined_hashlock_script(primary_h_list)
+    if len(primary_checkpoints) == 1 and primary_checkpoints[0].get("leaf_script_hex"):
+        primary_leaf_script = bytes.fromhex(primary_checkpoints[0]["leaf_script_hex"])
+    else:
+        primary_leaf_script = build_combined_hashlock_script(primary_h_list)
 
     leaves_meta: List[Dict[str, Any]] = [
         {
@@ -448,7 +550,10 @@ def build_p2mr_payout_bundle(
     ]
 
     if recovery_checkpoints:
-        rec_script = build_combined_hashlock_script([cp["h_leaf_hex"] for cp in recovery_checkpoints])
+        if len(recovery_checkpoints) == 1 and recovery_checkpoints[0].get("leaf_script_hex"):
+            rec_script = bytes.fromhex(recovery_checkpoints[0]["leaf_script_hex"])
+        else:
+            rec_script = build_combined_hashlock_script([cp["h_leaf_hex"] for cp in recovery_checkpoints])
         leaves_meta.append(
             {
                 "role": "mirror_recovery_cutset",
@@ -473,24 +578,24 @@ def build_p2mr_payout_bundle(
         )
 
     leaf_hashes = [bytes.fromhex(item["tapleaf_hash_hex"]) for item in leaves_meta]
-    p2mr_root, tree_depth = _merkleize_leaves(leaf_hashes)
+    p2mr_root, tree_depth, sibling_paths = _merkleize_leaves_with_proofs(leaf_hashes)
     assert tree_depth >= 1
+
+    for idx, item in enumerate(leaves_meta):
+        sibs = sibling_paths[idx]
+        item["merkle_siblings_hex"] = [s.hex() for s in sibs]
+        # BIP 360 native P2MR control block: 1-byte leaf version (0xc0) || 32*d-byte merkle path (zero internal pubkey)
+        item["control_block_hex"] = (bytes([0xC0]) + b"".join(sibs)).hex()
 
     # BIP 360 Pay-to-Merkle-Root witness v2 program: OP_2 (0x52) + PUSH32 (0x20) + 32-byte Merkle root
     p2mr_spk = b"\x52\x20" + p2mr_root
     p2mr_addr_mainnet = encode_segwit_address("bc", 2, p2mr_root)
     p2mr_addr_regtest = encode_segwit_address("bcrt", 2, p2mr_root)
 
-    # Live unpatched bitcoind 31.3 regtest P2WSH adapter embedding exact 32-byte BIP 360 P2MR root
-    regtest_witness_script = build_combined_hashlock_script(primary_h_list, prefix_commit=p2mr_root)
-    wsh_digest = hashlib.sha256(regtest_witness_script).digest()
-    regtest_p2wsh_spk = b"\x00\x20" + wsh_digest
-    regtest_p2wsh_addr = encode_segwit_address("bcrt", 0, wsh_digest)
-
     return {
         "world_id": world_id,
         "epoch": epoch,
-        "bip": "BIP-360-P2MR",
+        "bip": "bip-360-p2mr",
         "witness_version": 2,
         "internal_pubkey": None,
         "key_path_enabled": False,
@@ -500,31 +605,131 @@ def build_p2mr_payout_bundle(
         "p2mr_script_pubkey_hex": p2mr_spk.hex(),
         "p2mr_address_mainnet": p2mr_addr_mainnet,
         "p2mr_address_regtest": p2mr_addr_regtest,
-        "regtest_witness_script_hex": regtest_witness_script.hex(),
-        "regtest_p2wsh_spk_hex": regtest_p2wsh_spk.hex(),
-        "regtest_p2wsh_address": regtest_p2wsh_addr,
+        "primary_leaf_script_hex": leaves_meta[0]["script_hex"],
+        "primary_merkle_siblings_hex": leaves_meta[0]["merkle_siblings_hex"],
+        "primary_control_block_hex": leaves_meta[0]["control_block_hex"],
         "leaves": leaves_meta,
     }
 
 
-def build_keyless_p2wsh_spend_tx(
+def verify_native_p2mr_redemption(
+    p2mr_spk_hex: str,
+    preimages: Sequence[bytes],
+    leaf_script_hex: str,
+    control_block_hex: str,
+    consumed_hashes: Optional[Iterable[str]] = None,
+) -> Dict[str, Any]:
+    """verify native bip 360 p2mr redemption directly matching leanonme.p2mr_spec.p2mr_redemption_valid.
+
+    enforces fail-closed:
+      1. native segwit v2 32-byte witness program (`5220<32B>`); rejects segwit v0 surrogates.
+      2. non-empty merkle sibling path (tree depth >= 1) and keyless control block (`0xc0 || siblings`).
+      3. keyless hashlock leaf script (zero signature opcodes) matching exact sha256(preimage) digests.
+      4. commutative tapbranch merkle fold opens exactly to the committed 32-byte p2mr root.
+      5. anti-replay check against consumed_hashes when supplied.
+    """
+    try:
+        witver, committed_root = parse_witness_program(p2mr_spk_hex)
+    except Exception as exc:
+        return {"ok": False, "error": "err_invalid_witness_program", "detail": str(exc)}
+
+    if witver == 0:
+        return {"ok": False, "error": "err_segwit_v0_surrogate_rejected", "witness_version": witver}
+    if witver != 2 or len(committed_root) != 32:
+        return {"ok": False, "error": "err_non_p2mr_witness_program", "witness_version": witver, "program_len": len(committed_root)}
+
+    try:
+        cb = bytes.fromhex(control_block_hex)
+        leaf_script = bytes.fromhex(leaf_script_hex)
+    except Exception as exc:
+        return {"ok": False, "error": "err_malformed_witness_hex", "detail": str(exc)}
+
+    if len(cb) < 33 or ((len(cb) - 1) % 32) != 0:
+        return {"ok": False, "error": "err_invalid_p2mr_control_block", "control_block_bytes": len(cb)}
+    leaf_version = cb[0] & 0xFE
+    if leaf_version != 0xC0:
+        return {"ok": False, "error": "err_unsupported_leaf_version", "leaf_version": leaf_version}
+    siblings = [cb[1 + 32 * i : 1 + 32 * (i + 1)] for i in range((len(cb) - 1) // 32)]
+    if len(siblings) < 1:
+        return {"ok": False, "error": "err_merkle_depth_lt_1"}
+
+    try:
+        expected_hashes = extract_hashlock_hashes(leaf_script)
+    except Exception as exc:
+        return {"ok": False, "error": "err_invalid_leaf_script", "detail": str(exc)}
+
+    if len(preimages) != len(expected_hashes):
+        return {
+            "ok": False,
+            "error": "err_preimage_count_mismatch",
+            "expected": len(expected_hashes),
+            "provided": len(preimages),
+        }
+
+    consumed_set = set(consumed_hashes) if consumed_hashes is not None else set()
+    preimage_hashes_hex: List[str] = []
+    for pre, exp_h in zip(preimages, expected_hashes):
+        obs_h = hashlib.sha256(pre).digest()
+        if obs_h != exp_h:
+            return {"ok": False, "error": "err_preimage_mismatch"}
+        h_hex = exp_h.hex()
+        if h_hex in consumed_set:
+            return {"ok": False, "error": "err_preimage_replay", "h_leaf_hex": h_hex}
+        preimage_hashes_hex.append(h_hex)
+
+    leaf_hash = _tapleaf_hash(leaf_script, leaf_version=leaf_version)
+    recomputed_root = fold_p2mr_merkle_proof(leaf_hash, siblings)
+    if recomputed_root != committed_root:
+        return {
+            "ok": False,
+            "error": "err_merkle_root_mismatch",
+            "recomputed_root_hex": recomputed_root.hex(),
+            "committed_root_hex": committed_root.hex(),
+        }
+
+    return {
+        "ok": True,
+        "status": "verified",
+        "witness_version": 2,
+        "p2mr_root_hex": committed_root.hex(),
+        "merkle_depth": len(siblings),
+        "leaf_hash_hex": leaf_hash.hex(),
+        "preimage_hashes_hex": preimage_hashes_hex,
+        "onchain_pubkey_count": 0,
+        "signature_count": 0,
+    }
+
+
+def build_native_p2mr_spend_tx(
     prev_txid_hex: str,
     prev_vout: int,
     output_value_sats: int,
-    dest_spk_hex: str,
+    dest_p2mr_spk_hex: str,
     preimages: Sequence[bytes],
-    witness_script_hex: str,
+    leaf_script_hex: str,
+    control_block_hex: str,
+    source_p2mr_spk_hex: Optional[str] = None,
 ) -> Tuple[str, str]:
-    """Serialize a SegWit v0 P2WSH transaction spending purely via one-time hash preimages.
+    """serialize a native bip 360 segwit v2 p2mr transaction spending purely via one-time hash preimages.
 
-    Zero ECDSA, zero Schnorr, zero OP_CHECKSIG, zero private keys.
-    Returns (raw_tx_hex, txid_hex).
+    witness stack: [preimages..., leaf_script, control_block(0xc0 || merkle_siblings)].
+    zero ecdsa, zero schnorr, zero internal public key, zero op_checksig.
+    returns (raw_tx_hex, txid_hex).
     """
     prev_hash_le = bytes.fromhex(prev_txid_hex)[::-1]
     if len(prev_hash_le) != 32:
         raise ValueError("prev_txid_hex must be 32 bytes")
-    dest_spk = bytes.fromhex(dest_spk_hex)
-    witness_script = bytes.fromhex(witness_script_hex)
+    dest_ver, dest_prog = parse_witness_program(dest_p2mr_spk_hex)
+    if dest_ver != 2 or len(dest_prog) != 32:
+        raise ValueError(f"destination must be native bip 360 p2mr v2 (5220<32B>), got v{dest_ver} len={len(dest_prog)}")
+    if source_p2mr_spk_hex is not None:
+        ver = verify_native_p2mr_redemption(source_p2mr_spk_hex, preimages, leaf_script_hex, control_block_hex)
+        if not ver["ok"]:
+            raise ValueError(f"native p2mr redemption failed verification: {ver}")
+
+    dest_spk = bytes.fromhex(dest_p2mr_spk_hex)
+    leaf_script = bytes.fromhex(leaf_script_hex)
+    control_block = bytes.fromhex(control_block_hex)
 
     version = struct.pack("<I", 2)
     marker_flag = b"\x00\x01"
@@ -534,7 +739,7 @@ def build_keyless_p2wsh_spend_tx(
     txouts = b"\x01" + txout
     locktime = struct.pack("<I", 0)
 
-    stack_items = list(preimages) + [witness_script]
+    stack_items = list(preimages) + [leaf_script, control_block]
     witness = _compact_size(len(stack_items)) + b"".join(
         _compact_size(len(item)) + item for item in stack_items
     )
@@ -2407,11 +2612,85 @@ def run_self_test() -> Dict[str, Any]:
         assert b["onchain_pubkey_count"] == 0
         assert b["p2mr_address_mainnet"].startswith("bc1z")
         assert b["p2mr_address_regtest"].startswith("bcrt1z")
-        assert b["regtest_p2wsh_address"].startswith("bcrt1q")
+        assert b["p2mr_script_pubkey_hex"].startswith("5220") and len(b["p2mr_script_pubkey_hex"]) == 68
+        assert len(b["primary_merkle_siblings_hex"]) >= 1
 
-    # Verify keyless P2WSH spend builder produces deterministic tx with zero signatures
-    raw_tx, txid = build_keyless_p2wsh_spend_tx(
-        "11" * 32, 0, 49_999_000, p2mr_d["regtest_p2wsh_spk_hex"], [dice_pre], p2mr_a["regtest_witness_script_hex"]
+    # Verify native BIP 360 P2MR redemption across primary, mirror-recovery, 2-of-2, and convenience leaves
+    ver_a_prim = verify_native_p2mr_redemption(
+        p2mr_a["p2mr_script_pubkey_hex"],
+        [dice_pre],
+        p2mr_a["leaves"][0]["script_hex"],
+        p2mr_a["leaves"][0]["control_block_hex"],
+    )
+    assert ver_a_prim["ok"] and ver_a_prim["witness_version"] == 2 and ver_a_prim["merkle_depth"] >= 1
+    ver_a_rec = verify_native_p2mr_redemption(
+        p2mr_a["p2mr_script_pubkey_hex"],
+        [fido_pre],
+        p2mr_a["leaves"][1]["script_hex"],
+        p2mr_a["leaves"][1]["control_block_hex"],
+    )
+    assert ver_a_rec["ok"]
+    ver_c_2of2 = verify_native_p2mr_redemption(
+        p2mr_c["p2mr_script_pubkey_hex"],
+        [dice_pre, fido_pre],
+        p2mr_c["primary_leaf_script_hex"],
+        p2mr_c["primary_control_block_hex"],
+    )
+    assert ver_c_2of2["ok"]
+    ver_d_phone = verify_native_p2mr_redemption(
+        p2mr_d["p2mr_script_pubkey_hex"],
+        [phone_pre],
+        p2mr_d["primary_leaf_script_hex"],
+        p2mr_d["primary_control_block_hex"],
+    )
+    assert ver_d_phone["ok"]
+
+    # Negative controls proving leanonme.p2mr_spec fail-closed rejection:
+    v0_surr = verify_native_p2mr_redemption(
+        "0020" + p2mr_a["p2mr_root_hex"],
+        [dice_pre],
+        p2mr_a["primary_leaf_script_hex"],
+        p2mr_a["primary_control_block_hex"],
+    )
+    assert (not v0_surr["ok"]) and v0_surr["error"] == "err_segwit_v0_surrogate_rejected"
+
+    bad_pre = bytes([dice_pre[0] ^ 1]) + dice_pre[1:]
+    v_bad_pre = verify_native_p2mr_redemption(
+        p2mr_a["p2mr_script_pubkey_hex"],
+        [bad_pre],
+        p2mr_a["primary_leaf_script_hex"],
+        p2mr_a["primary_control_block_hex"],
+    )
+    assert (not v_bad_pre["ok"]) and v_bad_pre["error"] == "err_preimage_mismatch"
+
+    bad_root_spk = "5220" + ("ff" * 32)
+    v_bad_root = verify_native_p2mr_redemption(
+        bad_root_spk,
+        [dice_pre],
+        p2mr_a["primary_leaf_script_hex"],
+        p2mr_a["primary_control_block_hex"],
+    )
+    assert (not v_bad_root["ok"]) and v_bad_root["error"] == "err_merkle_root_mismatch"
+
+    v_replay = verify_native_p2mr_redemption(
+        p2mr_a["p2mr_script_pubkey_hex"],
+        [dice_pre],
+        p2mr_a["primary_leaf_script_hex"],
+        p2mr_a["primary_control_block_hex"],
+        consumed_hashes=ver_a_prim["preimage_hashes_hex"],
+    )
+    assert (not v_replay["ok"]) and v_replay["error"] == "err_preimage_replay"
+
+    # Verify native BIP 360 P2MR spend builder produces deterministic SegWit v2 tx with zero signatures
+    raw_tx, txid = build_native_p2mr_spend_tx(
+        "11" * 32,
+        0,
+        49_999_000,
+        p2mr_d["p2mr_script_pubkey_hex"],
+        [dice_pre],
+        p2mr_a["primary_leaf_script_hex"],
+        p2mr_a["primary_control_block_hex"],
+        source_p2mr_spk_hex=p2mr_a["p2mr_script_pubkey_hex"],
     )
     assert len(txid) == 64 and len(raw_tx) > 100
     assert len(phone_pre) <= 80 and len(fido_pre) <= 80 and len(dice_pre) <= 80
@@ -2466,9 +2745,14 @@ def run_self_test() -> Dict[str, Any]:
         "p2mr_samples": {
             "sovereign_dice_mainnet": p2mr_a["p2mr_address_mainnet"],
             "sovereign_dice_regtest_p2mr": p2mr_a["p2mr_address_regtest"],
-            "sovereign_dice_regtest_p2wsh": p2mr_a["regtest_p2wsh_address"],
+            "sovereign_dice_p2mr_spk_hex": p2mr_a["p2mr_script_pubkey_hex"],
             "tree_depth": p2mr_a["tree_depth"],
             "onchain_pubkey_count": 0,
+            "native_p2mr_redemption_verified": True,
+            "segwit_v0_surrogate_rejected": True,
+            "bad_preimage_rejected": True,
+            "altered_root_rejected": True,
+            "preimage_replay_rejected": True,
         },
         "anti_rollback_checks": {
             "replay_rejected": replay_rejected,
@@ -2482,7 +2766,7 @@ def run_self_test() -> Dict[str, Any]:
             "daat20_bytes": DAAT20_BYTES,
             "oracle160_bytes": HWM1_ORACLE160_BYTES,
         },
-        "wots_output_bound_mempool_immunity": _verify_wots_mempool_immunity(rolls_100, p2mr_d["regtest_p2wsh_spk_hex"]),
+        "wots_output_bound_mempool_immunity": _verify_wots_mempool_immunity(rolls_100, p2mr_d["p2mr_script_pubkey_hex"]),
         "agent_grants_and_org_delegation": _verify_agent_and_org_delegation(
             rolls_100, "5220" + p2mr_d["p2mr_root_hex"], "5220" + p2mr_a["p2mr_root_hex"]
         ),

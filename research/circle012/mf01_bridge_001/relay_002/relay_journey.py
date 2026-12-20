@@ -241,8 +241,8 @@ def main():
         result["error"] = repr(error)
         raise
     finally:
-        (output / "RESULT.json").write_text(json.dumps(result, indent=2) + "\n")
-        print(json.dumps({"status": result["status"], "result": str(output / "RESULT.json")}),
+        (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+        print(json.dumps({"status": result["status"], "result": str(output / "result.json")}),
               flush=True)
 
 

@@ -8,17 +8,17 @@ import platform
 
 HERE=Path(__file__).resolve().parent
 names=[
-    "BUFFER_CLOSURE_MODEL.py",
-    "PLOT_BUFFER_TRACES.py",
-    "BUILD_MANIFEST.py",
+    "buffer_closure_model.py",
+    "plot_buffer_traces.py",
+    "build_manifest.py",
     "PUBLISH_TO_SHC_MAC.py",
-    "BUFFER_CLOSURE_THEOREM.md",
-    "README.md",
-    "BUFFER_CLOSURE_RESULT.json",
-    "SOURCE_POWER_TRACES.json",
-    "BUFFER_TRACE.svg",
+    "buffer_closure_theorem.md",
+    "readme.md",
+    "BUFFER_CLOSURE_result.json",
+    "source_power_traces.json",
+    "buffer_trace.svg",
 ]
-proof=json.loads((HERE/"BUFFER_CLOSURE_RESULT.json").read_text())
+proof=json.loads((HERE/"BUFFER_CLOSURE_result.json").read_text())
 assert proof["status"]=="PASS_EXACT_COMPOSITION_AND_SOURCE_CLOSURE"
 files={name:{"size":(HERE/name).stat().st_size,
              "sha256":hashlib.sha256((HERE/name).read_bytes()).hexdigest()}
@@ -38,6 +38,6 @@ manifest={
     "main_source_path":"research/circle011/buffer_closure_001/",
     "next":"CIRCLE011-CLOCK-BOUNDARY-002-PHYSICAL-PHASE-AND-CORE-LEDGER-CLOSURE",
 }
-(HERE/"EXPERIMENT_MANIFEST.json").write_text(json.dumps(manifest,indent=2)+"\n")
+(HERE/"EXPERIMENT_manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 print(json.dumps({"experiment":manifest["experiment"],"files":len(files),
                   "result":proof["status"]},indent=2))

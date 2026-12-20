@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape
 
 
 ROOT = Path(__file__).resolve().parent
-traces = json.loads((ROOT/"SOURCE_POWER_TRACES.json").read_text())["arms"]
+traces = json.loads((ROOT/"source_power_traces.json").read_text())["arms"]
 names = [k for k in traces if k.startswith("synchronous_V1") or
          k.startswith("grouped_V17/20") or
          k.startswith("paired_V17/20") or
@@ -83,5 +83,5 @@ for i,k in enumerate(names):
     out.append(f'<line x1="{x}" x2="{x+33}" y1="824" y2="824" stroke="{colors[k]}" stroke-width="3"/>')
     out.append(f'<text x="{x+43}" y="828" font-size="12">{escape(labels[k])}</text>')
 out += ['</g>','</svg>']
-(ROOT/"BUFFER_TRACE.svg").write_text("\n".join(out)+"\n")
-print("BUFFER_TRACE.svg",W,H,"lines",len(out))
+(ROOT/"buffer_trace.svg").write_text("\n".join(out)+"\n")
+print("buffer_trace.svg",W,H,"lines",len(out))

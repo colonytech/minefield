@@ -1,0 +1,7 @@
+# circle011 pruned source ledger and reorganization
+
+`prune_reorg_journey.py` is the executed source. the exact result and source hashes are in `EXPERIMENT_MANIFEST.json`; `METHOD.md` explains the observed run. the journey uses two patched core 28.1 regtest nodes, one archival and one with `-prune=550 -fastprune=1`. it reads the circle010 bootstrap fixture from `../../circle010/consensus/raw/WORK_FIXTURE.json` and finds its binary in `../../circle010/consensus/bin/bitcoind-circle010`, or through `MINEFIELD_CORE_BIN`.
+
+to replay, build the circle010 regtest rule from the source in `../../circle010/consensus`, then run `python3 -B prune_reorg_journey.py` in a disposable working copy. its output path must be fresh. the observed run reached height 604, core reported `pruneheight=166`, and the pruned node lacked the height-2 block body. it accepted a new source block at 605 with 16 shares and the payout child at 606, retained the tip after restart, converged after a recent two-versus-three block fork, and rejected a re-solved cross-branch source identity as `bad-mf-source` on both nodes. native rpc observations are in `PRUNE_REORG_RESULT.json`.
+
+this proves validation at the retained tip frontier under those conditions. snapshot import, a reorganization below the prune frontier, and public testnet activation remain next gates. the preserved result used the exact patched binary named in `METHOD.md`; a new build records a new binary hash.

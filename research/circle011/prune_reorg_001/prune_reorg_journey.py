@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = next((path for path in (
     HERE / "CIRCLE010-consensus",
     HERE.parent.parent / "circle010" / "consensus",
-) if (path / "raw" / "WORK_FIXTURE.json").exists()), None)
+) if (path / "raw" / "work_fixture.json").exists()), None)
 if ROOT is None:
     raise RuntimeError("CIRCLE010 runtime package or private research/circle010/consensus is required")
 sys.path.insert(0, str(ROOT / "source"))
@@ -34,7 +34,7 @@ BIN = Path(os.environ.get("MINEFIELD_CORE_BIN", str(ROOT / "bin" / "bitcoind-cir
 if not BIN.is_file():
     raise RuntimeError("Set MINEFIELD_CORE_BIN to the patched Bitcoin Core 28.1 binary")
 OUT = HERE / "prune_reorg_run"
-RESULT = HERE / "PRUNE_REORG_RESULT.json"
+RESULT = HERE / "PRUNE_REORG_result.json"
 
 
 class LabNode(Node):
@@ -126,7 +126,7 @@ def main():
     try:
         archival.start()
         pruned.start()
-        fixture = json.loads((ROOT / "raw" / "WORK_FIXTURE.json").read_text())
+        fixture = json.loads((ROOT / "raw" / "work_fixture.json").read_text())
         for block in fixture["blocks"]:
             submit(archival, block)
             submit(pruned, block)

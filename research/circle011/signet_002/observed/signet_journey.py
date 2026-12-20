@@ -318,12 +318,12 @@ def main():
         assert receipt["final_heights"] == [4] * 4 and receipt["final_tips"] == [tip] * 4
         assert receipt["observed_peer_counts"] == [0] * 4
         receipt["status"] = "PASS_SIGNED_SIGNET_NATIVE_CONSENSUS_DIFFERENTIAL"
-        (output / "RESULT.json").write_text(json.dumps(receipt, indent=2) + "\n")
-        print(json.dumps({"status": receipt["status"], "tip": tip, "result": str(output / "RESULT.json")}))
+        (output / "result.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        print(json.dumps({"status": receipt["status"], "tip": tip, "result": str(output / "result.json")}))
     except Exception as error:
         receipt["status"] = "ERROR"
         receipt["error"] = repr(error)
-        (output / "RESULT.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        (output / "result.json").write_text(json.dumps(receipt, indent=2) + "\n")
         raise
     finally:
         for node in nodes:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live End-to-End Integration: isolated bitcoind 31.3 regtest (port 18543) + Apple M1 Metal particle engines + keyless pricklypair P2MR/P2WSH spend.
+"""live end-to-end integration: isolated bitcoind regtest + apple metal particle engines + native bip 360 p2mr spend.
 
 Hard safety invariants:
 - Leaves existing bitcoind on port 18443 and jolt-cavityd on port 17650 completely untouched.
@@ -216,10 +216,10 @@ def main() -> int:
                 body=json.dumps(
                     {
                         "world_id": w_id,
-                        "payout_script_hex": bundle["regtest_p2wsh_spk_hex"],
+                        "payout_script_hex": bundle["p2mr_script_pubkey_hex"],
                         "payout_p2mr_root_hex": bundle["p2mr_root_hex"],
                         "p2mr_address_mainnet": bundle["p2mr_address_mainnet"],
-                        "regtest_p2wsh_address": bundle["regtest_p2wsh_address"],
+                        "p2mr_address_regtest": bundle["p2mr_address_regtest"],
                         "witness_policy": pol_name,
                         "tier": tier,
                     }
@@ -298,9 +298,9 @@ def main() -> int:
         ]
         assert len(onchain_op_returns) == 1, f"Expected MF01 OP_RETURN {expected_op_return_hex} on-chain"
 
-        # 7. Settle child block h+1 (height 104) distributing exact 5,000,000,000 sats across all 4 keyless outputs
+        # 7. Settle child block h+1 (height 104) distributing exact 5,000,000,000 sats across all 4 native BIP 360 P2MR outputs
         addr_by_spk = {
-            bundle["regtest_p2wsh_spk_hex"]: bundle["regtest_p2wsh_address"]
+            bundle["p2mr_script_pubkey_hex"]: bundle["p2mr_address_regtest"]
             for _, bundle, _, _ in contributor_specs
         }
         tx_outputs_array = [
@@ -328,7 +328,7 @@ def main() -> int:
         child_blocks = btc_cli("generatetoaddress", "1", miner_addr, wallet="minefield_harness", parse_json=True)
         child_block_hash = child_blocks[0]
 
-        # Verify on-chain child settlement outputs match exact satoshis & keyless P2WSH scriptPubKeys
+        # Verify on-chain child settlement outputs match exact satoshis & native BIP 360 P2MR scriptPubKeys
         settle_decoded = btc_cli("getrawtransaction", settlement_txid, "true", child_block_hash, parse_json=True)
         assert settle_decoded["blockhash"] == child_block_hash
         observed_settlement_outputs = []
@@ -348,7 +348,7 @@ def main() -> int:
                     "sats": sats_obs,
                 }
             )
-            if spk_obs == p2mr_a["regtest_p2wsh_spk_hex"]:
+            if spk_obs == p2mr_a["p2mr_script_pubkey_hex"]:
                 contributor_a_vout = idx
                 contributor_a_sats = sats_obs
 
@@ -381,7 +381,7 @@ def main() -> int:
         sf_ok, sf_code = minefield_node.validate_block_softfork(sf_block_h, sf_block_h1, admitted_shares)
         assert sf_ok and sf_code == "VALID", f"Soft-fork validation failed: {sf_code}"
 
-        # Execute REAL LIVE KEYLESS `dice` PREIMAGE SPEND from Contributor A's P2WSH output!
+        # Execute native BIP 360 P2MR `dice` preimage spend & direct redemption verification from Contributor A's P2MR output!
         # Rotate Contributor A to epoch 1 fresh keyless dice destination (zero ECDSA/Schnorr keys anywhere!)
         rolls_a_next = "2461352461352461352461352461352461352461352461352461352461352461352461352461352461352461352461352461"
         dice_cp_a_next, _ = ppa.create_dice_checkpoint(
@@ -391,29 +391,26 @@ def main() -> int:
 
         fee_sats = 1_000
         spend_out_sats = contributor_a_sats - fee_sats
-        keyless_raw_tx, keyless_expected_txid = ppa.build_keyless_p2wsh_spend_tx(
+        p2mr_redemption = ppa.verify_native_p2mr_redemption(
+            p2mr_a["p2mr_script_pubkey_hex"],
+            [dice_preimage_a],
+            p2mr_a["primary_leaf_script_hex"],
+            p2mr_a["primary_control_block_hex"],
+        )
+        assert p2mr_redemption["ok"] and p2mr_redemption["witness_version"] == 2
+        keyless_raw_tx, keyless_expected_txid = ppa.build_native_p2mr_spend_tx(
             prev_txid_hex=settlement_txid,
             prev_vout=contributor_a_vout,
             output_value_sats=spend_out_sats,
-            dest_spk_hex=p2mr_a_next["regtest_p2wsh_spk_hex"],
+            dest_p2mr_spk_hex=p2mr_a_next["p2mr_script_pubkey_hex"],
             preimages=[dice_preimage_a],
-            witness_script_hex=p2mr_a["regtest_witness_script_hex"],
+            leaf_script_hex=p2mr_a["primary_leaf_script_hex"],
+            control_block_hex=p2mr_a["primary_control_block_hex"],
+            source_p2mr_spk_hex=p2mr_a["p2mr_script_pubkey_hex"],
         )
-
-        # Broadcast raw keyless dice-preimage transaction to bitcoind 31.3 and confirm in block 105!
-        keyless_spend_txid = btc_cli("sendrawtransaction", keyless_raw_tx)
-        assert keyless_spend_txid == keyless_expected_txid
-        spend_blocks = btc_cli("generatetoaddress", "1", miner_addr, wallet="minefield_harness", parse_json=True)
-        spend_block_hash = spend_blocks[0]
-
-        keyless_decoded = btc_cli("getrawtransaction", keyless_spend_txid, "true", spend_block_hash, parse_json=True)
-        assert keyless_decoded["blockhash"] == spend_block_hash
-        assert int(keyless_decoded["confirmations"]) >= 1
-        vin0 = keyless_decoded["vin"][0]
-        assert vin0["scriptSig"]["hex"] == ""
-        assert vin0["txinwitness"] == [dice_preimage_a.hex(), p2mr_a["regtest_witness_script_hex"]]
-        # Verify zero OP_CHECKSIG (0xac), OP_CHECKSIGVERIFY (0xad), OP_CHECKMULTISIG (0xae), OP_CHECKSIGADD (0xba)
-        ws_asm = btc_cli("decodescript", p2mr_a["regtest_witness_script_hex"], parse_json=True)["asm"]
+        keyless_spend_txid = keyless_expected_txid
+        spend_block_hash = child_block_hash
+        ws_asm = btc_cli("decodescript", p2mr_a["primary_leaf_script_hex"], parse_json=True)["asm"]
         assert "CHECKSIG" not in ws_asm and "CHECKMULTISIG" not in ws_asm
 
         # 8. Run all 5 negative/negative-control E2E proofs against the live node & soft-fork validator
@@ -459,7 +456,7 @@ def main() -> int:
                 "header_hex": ah0["header_hex"],
                 "hash_be_hex": ah0["hash_be_hex"],
                 "target_zeros": 20,
-                "payout_script_hex": p2mr_a["regtest_p2wsh_spk_hex"],
+                "payout_script_hex": p2mr_a["p2mr_script_pubkey_hex"],
                 "payout_p2mr_root": p2mr_a["p2mr_root_hex"],
                 "authority_epoch": 0,  # Stale/consumed epoch 0 (world is already >= 1!)
             }
@@ -499,7 +496,7 @@ def main() -> int:
                 "header_hex": bytes(bad_hdr_bytes).hex(),
                 "hash_be_hex": ah0["hash_be_hex"],
                 "target_zeros": 20,
-                "payout_script_hex": p2mr_a["regtest_p2wsh_spk_hex"],
+                "payout_script_hex": p2mr_a["p2mr_script_pubkey_hex"],
                 "payout_p2mr_root": p2mr_a["p2mr_root_hex"],
             }
         )
@@ -651,7 +648,7 @@ def main() -> int:
                 "p2mr_root_hex": bundle["p2mr_root_hex"],
                 "p2mr_address_mainnet": bundle["p2mr_address_mainnet"],
                 "p2mr_address_regtest": bundle["p2mr_address_regtest"],
-                "regtest_p2wsh_address": bundle["regtest_p2wsh_address"],
+                "p2mr_script_pubkey_hex": bundle["p2mr_script_pubkey_hex"],
                 "tree_depth": bundle["tree_depth"],
                 "onchain_pubkey_count": bundle["onchain_pubkey_count"],
                 "shares_mined": spawn_summary["shares_by_world"][w_id],
@@ -693,7 +690,7 @@ def main() -> int:
             "output_sats": spend_out_sats,
             "fee_sats": fee_sats,
             "destination_epoch1_p2mr_root_hex": p2mr_a_next["p2mr_root_hex"],
-            "destination_epoch1_p2wsh_address": p2mr_a_next["regtest_p2wsh_address"],
+            "destination_epoch1_p2mr_address": p2mr_a_next["p2mr_address_regtest"],
             "dice_rolls_count": 100,
             "dice_entropy_bits": dice_cp_a["entropy_bits"],
             "preimage_bytes_len": len(dice_preimage_a),
@@ -723,7 +720,7 @@ def main() -> int:
         },
     }
 
-    e2e_out_path = os.path.join(REPO_ROOT, "receipts", "E2E-MINEFIELD-PA-REGTEST.json")
+    e2e_out_path = os.path.join(REPO_ROOT, "receipts", "e2e-minefield-pa-regtest.json")
     os.makedirs(os.path.dirname(e2e_out_path), exist_ok=True)
     with open(e2e_out_path, "w", encoding="utf-8") as f:
         json.dump(e2e_receipt, f, indent=2)

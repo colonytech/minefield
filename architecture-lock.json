@@ -1,0 +1,37 @@
+{
+  "schema": "colony.architecture_lock.v1",
+  "repo": "colonytech/minefield",
+  "enforce_lowercase": true,
+  "lean_spec": {
+    "require_lean_first": true,
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "root": "proofs/lean",
+    "required_files": [
+      "reverse_uno.lean",
+      "mining_spec.lean",
+      "p2mr_spec.lean"
+    ],
+    "required_theorems": [
+      "capped_impl_violates_full_domain",
+      "fallback_runtime_violates_strip_ablation",
+      "proxy_metric_violates_consensus_soundness",
+      "miner_roundtrip_zero_erasure",
+      "miner_exports_only_valid_blocks",
+      "p2wsh_surrogate_violates_native_p2mr",
+      "extract_proof_opens_root",
+      "p2mr_redemption_sound"
+    ],
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "forbidden_patterns": [
+    "\\bkVessel80MaxHamming\\b",
+    "\\bSSTEN_B1_MAX_HAMMING_FOR_ZEROS\\b",
+    "\\bSSTEN_MCT21_MAX_HAMMING_FOR_ZEROS\\b",
+    "\\bhamming_admissible\\b",
+    "\\bregtest_p2wsh_(?:address|spk_hex)\\b"
+  ]
+}
