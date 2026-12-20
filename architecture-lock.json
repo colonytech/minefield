@@ -9,7 +9,9 @@
     "required_files": [
       "reverse_uno.lean",
       "mining_spec.lean",
-      "p2mr_spec.lean"
+      "p2mr_spec.lean",
+      "jolt_spec.lean",
+      "cavity_core.lean"
     ],
     "required_theorems": [
       "capped_impl_violates_full_domain",
@@ -19,7 +21,10 @@
       "miner_exports_only_valid_blocks",
       "p2wsh_surrogate_violates_native_p2mr",
       "extract_proof_opens_root",
-      "p2mr_redemption_sound"
+      "p2mr_redemption_sound",
+      "list_tail_undo_not_injective",
+      "overwrite_store_not_injective",
+      "decoupled_generation_breaks_confinement"
     ],
     "allowed_axioms": [
       "propext",
@@ -33,5 +38,6 @@
     "\\bSSTEN_MCT21_MAX_HAMMING_FOR_ZEROS\\b",
     "\\bhamming_admissible\\b",
     "\\bregtest_p2wsh_(?:address|spk_hex)\\b"
-  ]
+  ],
+  "enforce_cavity_confinement": true
 }
