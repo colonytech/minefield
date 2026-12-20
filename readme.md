@@ -10,14 +10,14 @@ every full node, asic/cavity junction, gpu particle engine, wallet, and autonomo
 
 ## protocol stack
 
-- **minefield** (soft-fork consensus node, bip v0.4.2, dual-lens asic & harmonic cavity junction, co-rotating `HTTPC02` air-gap, `SSTen-MCT21`/`SSTen-B1`/`SSRes-128` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://github.com/colonytech/minefield`
-- **particleaccelerator** (zero-flag native softspace `SSTen-MCT21` 21-cycle 7-branch resonance, `SSTen-B1-4B` tensor core, and `SSRes-128` cavity engines, co-rotating `HTTPC02` daemon, and `pa` cli): `https://github.com/colonytech/particleaccelerator`
-- **denserender** (native softspace 4k gpu render engine — apple metal + rust `wgpu` vulkan/metal/dx12, `859x` 4k speedup): `https://github.com/colonytech/denserender`
-- **frac** (bare-metal native linux on softspace built on omarchy with zero gate simulation, bios 3-stage saturation, elastic `10^15` b cavity paging, and zero-drift reversible snapshots): `https://github.com/colonytech/frac`
-- **speedrunpapi** (local universal engine for exact native programs, r1cs circuit determinism proofs, and onnx plan verification in softspace): `https://github.com/colonytech/speedrunpapi`
-- **pricklypair** (self-hosted keyless checkpoint socket and `189`-policy mirror algebra): `https://github.com/colonytech/pricklypair`
-- **httpc** (conjugate state transfer and uniform `4,096`-byte air-gap envelopes, v0.3.0): `https://github.com/colonytech/httpc`
-- **softspace** (`softspace` & `softerspace`, ietf `draft-lmtlssss-softspace-03` submission `173872`, posted, doi `10.5281/zenodo.24985270`; staged `draft-lmtlssss-softspace-04` adding `IMP-9` $o(\text{changed})$ `224 B` additive-prf incremental state seals, `20 B Da'at`, and `160 B HWM1-ORACLE`): `https://github.com/colonytech/softspace`
+- **minefield** (soft-fork consensus node, bip v0.4.2, dual-lens asic & harmonic cavity junction, co-rotating `HTTPC02` air-gap, `SSTen-MCT21`/`SSTen-B1`/`SSRes-128` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://git.colony.technology/minefield`
+- **particleaccelerator** (zero-flag native softspace `SSTen-MCT21` 21-cycle 7-branch resonance, `SSTen-B1-4B` tensor core, and `SSRes-128` cavity engines, co-rotating `HTTPC02` daemon, and `pa` cli): `https://git.colony.technology/particleaccelerator`
+- **denserender** (native softspace resolution-unbounded gpu render engine on apple metal and rust `wgpu` vulkan/metal/dx12, `859x` speedup): `https://git.colony.technology/denserender`
+- **frac** (bare-metal native linux on softspace built on omarchy with zero gate simulation, bios 3-stage saturation, elastic `10^15` b cavity paging, and zero-drift reversible snapshots): `https://git.colony.technology/frac`
+- **speedrunpapi** (local universal engine for exact native programs, r1cs circuit determinism proofs, and onnx plan verification in softspace): `https://git.colony.technology/speedrunpapi`
+- **pricklypair** (self-hosted keyless checkpoint socket and `189`-policy mirror algebra): `https://git.colony.technology/pricklypair`
+- **httpc** (conjugate state transfer and uniform `4,096`-byte air-gap envelopes, v0.3.0): `https://git.colony.technology/httpc`
+- **softspace** (`softspace` & `softerspace`, ietf `draft-lmtlssss-softspace-03` submission `173872`, posted, doi `10.5281/zenodo.24985270`; staged `draft-lmtlssss-softspace-04` adding `IMP-9` $o(\text{changed})$ `224 B` additive-prf incremental state seals, `20 B Da'at`, and `160 B HWM1-ORACLE`): `https://git.colony.technology/softspace`
 - **aquarius** (`softspace` reversible interior engine, paper 2.2.0, `290` lean 4.35.0 proofs across `22` modules, theorems `A0–A26`, concept doi `10.5281/zenodo.24620018`): `https://github.com/aquariuslab/aquarius`
 
 ## quickstart

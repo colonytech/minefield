@@ -4,7 +4,7 @@
   "experiment": "BUFFER-CLOSURE-001",
   "source_commit": "3337c015d667217f1430dbd76c2709636ef4332f",
   "pointer_commit": "2651172a83495b8023b6dd6fa6dd3e676ee7dbaf",
-  "repo": "https://github.com/colonytech/minefield",
+  "repo": "https://git.colony.technology/minefield",
   "source_files": 10,
   "cursor_files": 9,
   "next": "CIRCLE011-CLOCK-BOUNDARY-002-PHYSICAL-PHASE-AND-CORE-LEDGER-CLOSURE",

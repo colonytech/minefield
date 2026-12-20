@@ -3,7 +3,7 @@
   "experiment": "STONEMINER-HARDWARE-001",
   "date_utc": "2026-11-16",
   "status": "PASS_IDENTICAL_VERIFIED_OUTPUT_AND_CARD_METERED_ENERGY",
-  "source_repository": "https://github.com/colonytech/minefield",
+  "source_repository": "https://git.colony.technology/minefield",
   "source_branch": "main",
   "kernel_source_branch": "stoneminer",
   "kernel_source_commit": "1180b57b94fb603769705f11181e24c04abf667a",

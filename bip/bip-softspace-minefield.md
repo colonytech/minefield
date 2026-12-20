@@ -127,11 +127,11 @@ the observed mfcl custom-signet differential demonstrates the restriction patter
 
 ## reference implementation
 
-- **minefield** (full-node soft-fork verifier, dual-lens stratum asic junction, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, `HTTPC02` air-gap, regtest e2e, and this bip): `https://github.com/colonytech/minefield`
-- **particleaccelerator** (native apple metal + nvidia cuda 4-kernel sha256d engine, `pa` cli, and m1 optimality suite): `https://github.com/colonytech/particleaccelerator`
-- **pricklypair** (keyless boundary authority, `189`-policy mirror algebra, `dice` / `fido` / `phone` socket): `https://github.com/colonytech/pricklypair`
-- **httpc** (conjugate state transfer and fixed-geometry air-gap relay, v0.3.0): `https://github.com/colonytech/httpc`
-- **softspace** (ietf `draft-lmtlssss-softspace-00`, zenodo doi `10.5281/zenodo.24782017`): `https://github.com/colonytech/softspace`
+- **minefield** (full-node soft-fork verifier, dual-lens stratum asic junction, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, `HTTPC02` air-gap, regtest e2e, and this bip): `https://git.colony.technology/minefield`
+- **particleaccelerator** (native apple metal + nvidia cuda 4-kernel sha256d engine, `pa` cli, and m1 optimality suite): `https://git.colony.technology/particleaccelerator`
+- **pricklypair** (keyless boundary authority, `189`-policy mirror algebra, `dice` / `fido` / `phone` socket): `https://git.colony.technology/pricklypair`
+- **httpc** (conjugate state transfer and fixed-geometry air-gap relay, v0.3.0): `https://git.colony.technology/httpc`
+- **softspace** (ietf `draft-lmtlssss-softspace-00`, zenodo doi `10.5281/zenodo.24782017`): `https://git.colony.technology/softspace`
 
 ## test vectors
 
