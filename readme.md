@@ -17,8 +17,13 @@ every full node, asic/cavity junction, gpu particle engine, wallet, and autonomo
 - **speedrunpapi** (local universal engine for exact native programs, r1cs circuit determinism proofs, and onnx plan verification in softspace): `https://git.colony.technology/speedrunpapi`
 - **pricklypair** (self-hosted keyless checkpoint socket and `189`-policy mirror algebra): `https://git.colony.technology/pricklypair`
 - **httpc** (conjugate state transfer and uniform `4,096`-byte air-gap envelopes, v0.3.0): `https://git.colony.technology/httpc`
-- **softspace** (`softspace` & `softerspace`, ietf `draft-lmtlssss-softspace-03` submission `173872`, posted, doi `10.5281/zenodo.24985270`; staged `draft-lmtlssss-softspace-04` adding `IMP-9` $o(\text{changed})$ `224 B` additive-prf incremental state seals, `20 B Da'at`, and `160 B HWM1-ORACLE`): `https://git.colony.technology/softspace`
-- **aquarius** (`softspace` reversible interior engine, paper 2.2.0, `290` lean 4.35.0 proofs across `22` modules, theorems `A0–A26`, concept doi `10.5281/zenodo.24620018`): `https://github.com/aquariuslab/aquarius`
+- **softspace** (`softspace` & `softerspace`, ietf `draft-lmtlssss-softspace-05`, doi `10.5281/zenodo.25464671`, adding nested kinetic charts, `imp-9` `224 b` incremental state seals, `20 b da'at`, and `160 b hwm1-oracle`): `https://git.colony.technology/softspace`
+- **pulsar** (sovereign nested kinetic pod engine over `softerspace`, `pbit`, and `highwayman` `grp1`, unifying hosted open-weight models and native innerface computation grounded in `aquarius 2.2.2` doi `10.5281/zenodo.25464866`, `v1.0.0`, doi `10.5281/zenodo.25465349`): `https://git.colony.technology/pulsar` · `https://github.com/aquariuslab/pulsar`
+- **highwayman** (`draft-lmtlssss-highwayman-00`, binary transport quartet and `grp1` geometric round-point lateral line, doi `10.5281/zenodo.25464654`): `https://git.colony.technology/highwayman`
+- **liquidlight** (`draft-lmtlssss-liquidlight-01`, display-observer optical transport, doi `10.5281/zenodo.25464699`): `https://git.colony.technology/liquidlight`
+- **pbit** (constant `237,600` b dyadic petabit manifold): `https://git.colony.technology/pbit`
+- **softshell** (outer language boundary membrane and `n3a = 0` shield, doi `10.5281/zenodo.25454108`): `https://git.colony.technology/softshell`
+- **leanonme** (lean 4.35.0 formal specification spine `v1.1.0`, doi `10.5281/zenodo.25464635`): `https://git.colony.technology/leanonme`
 
 ## quickstart
 
