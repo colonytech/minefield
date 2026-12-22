@@ -1,0 +1,62 @@
+{
+  "schema": "minefield.circle031.exact_field_stock_core.v1",
+  "date": "2026-12-22",
+  "stock_core_connected_regtest": {
+    "fresh_getblocktemplate": true,
+    "core_version": "/Satoshi:28.1.0/",
+    "local_signed_core_binary_sha256": "a4739b7ffcd518528f924236b1e92b7d32bf5d4f7b11d7821929dc9d5bec012b",
+    "official_release_archive_sha256": "abf4d2f7ebda6284e2246bce3591bcf161c114e370c0443ccc049b2728dc7e20",
+    "nbits": "207fffff",
+    "native_cavities": 65536,
+    "roots_per_cavity": 64,
+    "represented_domain_per_root": "2^60",
+    "exact_sha256d_checks": 4194304,
+    "eligible_target_hits": 1888406,
+    "eligible_target_rule": "sha256d <= compact_target and ntime <= max_time",
+    "gpu_ms": 274.96,
+    "sweep_wall_s": 0.8078815839253366,
+    "emitted_witness_bytes": 16,
+    "full_block_bytes": 155,
+    "accepted_block_hash": "0000012682034ea3ad5ac272882f62835213b833d186fa3c9b14ff68f7de48e8",
+    "source_peers": 1,
+    "destination_peers": 1,
+    "source_height": 1,
+    "destination_height": 1,
+    "identical_block_readback": true,
+    "peer_readback_ms": 7.133,
+    "native_restore_errors": [
+      0,
+      0,
+      0
+    ],
+    "source_receipt_sha256": "b3619458ab95b2c3d2a4b2051fc47b55218e6092470c845e67eddc7a83aafd96"
+  },
+  "pretarget_selector_control": {
+    "distinct_en2_slices": 64,
+    "unique_selected_headers": 58861,
+    "matched_controls": 58861,
+    "control_method": "same selected header first 76 bytes; SHA256 tagged independent nonce in bytes 76..79",
+    "native_selection_gpu_ms": 12365.259,
+    "synthetic_leading_zero_hits": {
+      "8": {
+        "selected": 203,
+        "matched_control": 240
+      },
+      "12": {
+        "selected": 11,
+        "matched_control": 17
+      },
+      "16": {
+        "selected": 3,
+        "matched_control": 0
+      },
+      "20": {
+        "selected": 0,
+        "matched_control": 0
+      }
+    },
+    "source_receipt_sha256": "02585ec694f42cc568871a5de1abe9d367198e9f80dfd8eae030bdde7a9e3e91",
+    "replay_note": "GPU atomic ring arrival order changes the emitted sample; the private source preserves a separate replay."
+  },
+  "scope": "The represented coordinate domain is separate from exact header checks. This selector sample shows no measured enrichment at 8 or 12 leading zero bits; higher thresholds remain underpowered. Public testnet4 active-chain retention remains open."
+}
