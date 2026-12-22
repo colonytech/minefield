@@ -1,0 +1,139 @@
+{
+  "schema": "circle019.testnet4.job18.p2p_readback.v1",
+  "candidate_hash": "000000003a3f096be4196f4e0bc9c3d26059fe9819a235b81129aa53405626bb",
+  "parent_hash": "0000000001760e44f64bb9dd93ea5526deb5517890314ca4d5587461e192cf82",
+  "height": 167283,
+  "m1_observation_utc": "2026-12-19T22:13:40Z",
+  "m6_independent_observation_utc": "2026-12-19T22:17:01Z",
+  "source_receipt_sha256": {
+    "m1_relay": "4ed7cdaf4e7072aa54a42b6a896c11d6a896ab3aeb90c6e28289732127d8573d",
+    "m6_independent": "19d712b5f83fc35e3b5f9a8d762586372a6f2f4abcdf6a5f7298f09324463acd"
+  },
+  "m1_full_block_socket_sends": {
+    "peer_count": 6,
+    "distinct_ipv4_24": 6,
+    "first_epoch_utc": 1797718434.257639,
+    "last_epoch_utc": 1797718434.258903,
+    "retry_delays_s": [
+      0.5,
+      1.0
+    ]
+  },
+  "m6_peer_readback": [
+    {
+      "ip": "185.232.70.226",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "92.118.190.35",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "103.165.192.207",
+      "reported_height": 167283,
+      "tip": "000000006dca28735fe64d1f87fe0edde7dc0e3381bc9140d7d14499f97a800c",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "51.158.61.33",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "103.165.192.204",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "89.58.9.219",
+      "reported_height": 167283,
+      "tip": "000000006dca28735fe64d1f87fe0edde7dc0e3381bc9140d7d14499f97a800c",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "37.60.238.117",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "77.90.35.156",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "103.165.192.205",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "168.119.11.220",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "95.141.35.117",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "216.230.225.61",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "103.165.192.203",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    },
+    {
+      "ip": "103.165.192.206",
+      "reported_height": 167283,
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "linked_pow_valid": true,
+      "contains_candidate": false
+    }
+  ],
+  "competing_tip_counts": {
+    "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37": 12,
+    "000000006dca28735fe64d1f87fe0edde7dc0e3381bc9140d7d14499f97a800c": 2
+  },
+  "explorer_readback": [
+    {
+      "url": "https://mempool.space/testnet4/api",
+      "tip": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "candidate_lookup_error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://blockstream.info/testnet4/api",
+      "tip": "0000000003f22d29b1ba701754d9446d69ead6ea11741a576311aff10ca1886d",
+      "candidate_lookup_error": "HTTPError: HTTP Error 404: Not Found"
+    }
+  ],
+  "conclusion": "The full block was sent to six peer sockets. The independent 14-peer readback saw competing descendants and zero copies of this candidate; both explorers returned 404 at the observation time. Public propagation is unconfirmed."
+}

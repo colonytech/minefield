@@ -1,0 +1,170 @@
+--- a/src/minefield/consensus.h
++++ b/src/minefield/consensus.h
+@@ -683,6 +683,18 @@
+     return coin.nValue>0 && coin.scriptPubKey.size()==34 &&
+         coin.scriptPubKey[0]==OP_0 && coin.scriptPubKey[1]==32;
+ }
++inline bool IsLabVaultInput(const CTxIn& input,const Coin& coin)
++{
++    if (!IsLabVaultWSH(coin.out) || input.scriptWitness.stack.empty()) return false;
++    const Bytes& bytes=input.scriptWitness.stack.back();
++    if (bytes.size()!=73 || bytes[0]!=OP_SHA256 || bytes[1]!=32 ||
++        bytes[34]!=OP_EQUALVERIFY || bytes[35]!=OP_DROP || bytes[36]!=OP_DROP ||
++        bytes[37]!=OP_DROP || bytes[38]!=32 || bytes[71]!=OP_DROP ||
++        bytes[72]!=OP_TRUE) return false;
++    Digest hash{};
++    CSHA256().Write(bytes.data(),bytes.size()).Finalize(hash.data());
++    return coin.out.scriptPubKey==(CScript()<<OP_0<<Bytes(hash.begin(),hash.end()));
++}
+ inline bool ParseVaultLedger(const Bytes& bytes,std::map<CScript,Wide>& claims)
+ {
+     Reader reader(bytes); std::array<unsigned char,4> magic{}; uint8_t version; uint16_t count;
+@@ -706,42 +718,50 @@
+     bool has_vault=false;
+     for (const auto& input:tx.vin) {
+         const Coin& coin=view.AccessCoin(input.prevout);
+-        if (coin.IsCoinBase() && coin.nHeight>=MIXED_HEIGHT+1 && IsLabVaultWSH(coin.out)) has_vault=true;
++        if (IsLabVaultInput(input,coin)) has_vault=true;
+     }
+     if (!has_vault) return true;
+-    if (tx.vin.size()!=2 || fee!=0 || tx.vout.empty()) { reason="bad-mf01-vault-shape"; return false; }
++    if (tx.vin.size()<2 || tx.vin.size()>MAX_MEMBERS || fee!=0 || tx.vout.empty()) { reason="bad-mf01-vault-shape"; return false; }
+     std::map<CScript,Wide> combined;
+     CAmount input_sats=0;
++    Digest common_lock{};
++    bool have_lock=false;
+     for (const auto& input:tx.vin) {
+         const Coin& coin=view.AccessCoin(input.prevout);
+-        if (!coin.IsCoinBase() || coin.nHeight<MIXED_HEIGHT+1 || !IsLabVaultWSH(coin.out) ||
+-            pindex.nHeight-coin.nHeight<100) { reason="bad-mf01-vault-origin"; return false; }
+-        const CBlockIndex* origin=pindex.pprev->GetAncestor(coin.nHeight);
+-        if (!origin || origin->nTx!=1) { reason="bad-mf01-vault-origin"; return false; }
++        if (!IsLabVaultInput(input,coin)) { reason="bad-mf01-vault-origin"; return false; }
+         const auto& stack=input.scriptWitness.stack;
+-        if (stack.size()!=5 || stack[0].empty() || stack[0].size()>520 ||
+-            stack[1].empty() || stack[1].size()>520 || stack[2].size()>520 ||
+-            stack[3].size()!=32 || stack[4].size()!=73) {
++        if (stack.size()!=5 || stack[0].size()>520 || stack[1].size()>520 ||
++            stack[2].size()>520 || stack[3].size()!=32 || stack[4].size()!=73) {
+             reason="bad-mf01-vault-witness"; return false;
+         }
+-        Bytes raw(stack[0]); raw.insert(raw.end(),stack[1].begin(),stack[1].end());
+-        if (raw.size()>1040) { reason="bad-mf01-vault-origin"; return false; }
+-        CMutableTransaction mutable_coinbase;
+-        try {
+-            SpanReader reader{Span<const unsigned char>{raw}};
+-            mutable_coinbase=CMutableTransaction(deserialize,TX_NO_WITNESS,reader);
+-            if (!reader.empty()) { reason="bad-mf01-vault-origin"; return false; }
+-        } catch (const std::exception&) { reason="bad-mf01-vault-origin"; return false; }
+-        const CTransaction coinbase(mutable_coinbase);
+-        if (!coinbase.IsCoinBase() || coinbase.GetHash()!=input.prevout.hash ||
+-            coinbase.GetHash()!=origin->hashMerkleRoot || coinbase.vout.size()<5 ||
+-            input.prevout.n!=coinbase.vout.size()-4 ||
+-            coinbase.vout[input.prevout.n]!=coin.out) {
+-            reason="bad-mf01-vault-origin"; return false;
+-        }
+-        NodeCarrier origin_carrier; Digest committed{}; std::string unused;
+-        if (!ParseNodeCarrier(coinbase.vout[coinbase.vout.size()-3],origin_carrier,unused) ||
+-            !ParseMF01(coinbase.vout[coinbase.vout.size()-2],committed,unused)) {
++        if (coin.IsCoinBase()) {
++            if (coin.nHeight<MIXED_HEIGHT+1 || pindex.nHeight-coin.nHeight<100 ||
++                stack[0].empty() || stack[1].empty()) {
++                reason="bad-mf01-vault-origin"; return false;
++            }
++            const CBlockIndex* origin=pindex.pprev->GetAncestor(coin.nHeight);
++            if (!origin || origin->nTx!=1) { reason="bad-mf01-vault-origin"; return false; }
++            Bytes raw(stack[0]); raw.insert(raw.end(),stack[1].begin(),stack[1].end());
++            if (raw.size()>1040) { reason="bad-mf01-vault-origin"; return false; }
++            CMutableTransaction mutable_coinbase;
++            try {
++                SpanReader reader{Span<const unsigned char>{raw}};
++                mutable_coinbase=CMutableTransaction(deserialize,TX_NO_WITNESS,reader);
++                if (!reader.empty()) { reason="bad-mf01-vault-origin"; return false; }
++            } catch (const std::exception&) { reason="bad-mf01-vault-origin"; return false; }
++            const CTransaction coinbase(mutable_coinbase);
++            if (!coinbase.IsCoinBase() || coinbase.GetHash()!=input.prevout.hash ||
++                coinbase.GetHash()!=origin->hashMerkleRoot || coinbase.vout.size()<5 ||
++                input.prevout.n!=coinbase.vout.size()-4 ||
++                coinbase.vout[input.prevout.n]!=coin.out) {
++                reason="bad-mf01-vault-origin"; return false;
++            }
++            NodeCarrier origin_carrier; Digest committed{}; std::string unused;
++            if (!ParseNodeCarrier(coinbase.vout[coinbase.vout.size()-3],origin_carrier,unused) ||
++                !ParseMF01(coinbase.vout[coinbase.vout.size()-2],committed,unused)) {
++                reason="bad-mf01-vault-origin"; return false;
++            }
++        } else if (!stack[0].empty() || !stack[1].empty()) {
+             reason="bad-mf01-vault-origin"; return false;
+         }
+         std::map<CScript,Wide> claims;
+@@ -756,6 +776,8 @@
+         Digest actual_lock{};
+         CSHA256().Write(stack[3].data(),stack[3].size()).Finalize(actual_lock.data());
+         if (actual_lock!=lock_hash) { reason="bad-mf01-vault-lock"; return false; }
++        if (have_lock && lock_hash!=common_lock) { reason="bad-mf01-vault-lock"; return false; }
++        common_lock=lock_hash; have_lock=true;
+         Wide opened=0;
+         for (const auto& [script,value]:claims) { opened+=value; combined[script]+=value; }
+         if (opened!=Wide(uint64_t(coin.out.nValue))*(Wide(1)<<64)) {
+@@ -764,12 +786,44 @@
+         input_sats+=coin.out.nValue;
+     }
+     const Wide q=Wide(1)<<64;
+-    Payouts payout; CAmount paid=0;
++    struct Eligible { Wide whole; CScript script; };
++    std::vector<Eligible> eligible;
+     for (const auto& [script,amount]:combined) {
+-        if (amount%q!=0 || amount/q<2000) { reason="bad-mf01-vault-residual"; return false; }
+-        payout[script]=(amount/q).convert_to<CAmount>(); paid+=payout[script];
+-    }
+-    if (paid!=input_sats || tx.vout.size()!=payout.size()) {
++        const Wide whole=amount/q;
++        if (whole>=2000) eligible.push_back({whole,script});
++    }
++    std::sort(eligible.begin(),eligible.end(),[](const Eligible& a,const Eligible& b){
++        return a.whole!=b.whole ? a.whole>b.whole : a.script<b.script;
++    });
++    if (eligible.size()>2048) eligible.resize(2048);
++    std::set<CScript> selected;
++    for (const auto& entry:eligible) selected.insert(entry.script);
++    Payouts payout;
++    std::map<CScript,Wide> residual;
++    CAmount paid=0;
++    for (const auto& [script,amount]:combined) {
++        const Wide whole=amount/q;
++        if (selected.count(script)) {
++            if (whole>MAX_MONEY) { reason="bad-mf01-vault-payout"; return false; }
++            payout[script]=whole.convert_to<CAmount>();
++            paid+=payout[script];
++        }
++        const Wide remainder=amount-(selected.count(script) ? whole*q : Wide(0));
++        if (remainder!=0) residual[script]=remainder;
++    }
++    if (paid>input_sats) { reason="bad-mf01-vault-payout"; return false; }
++    const CAmount residual_sats=input_sats-paid;
++    Wide residual_subunits=0;
++    for (const auto& [script,amount]:residual) residual_subunits+=amount;
++    if (residual_subunits!=Wide(uint64_t(residual_sats))*q) {
++        reason="bad-mf01-vault-residual"; return false;
++    }
++    size_t residual_ledger_bytes=7;
++    for (const auto& [script,amount]:residual) residual_ledger_bytes+=1+script.size()+16;
++    if (residual_sats>0 && (residual.size()>MAX_MEMBERS || residual_ledger_bytes>520)) {
++        reason="bad-mf01-vault-residual"; return false;
++    }
++    if (tx.vout.size()!=payout.size()+(residual_sats>0 ? 1 : 0)) {
+         reason="bad-mf01-vault-payout"; return false;
+     }
+     size_t index=0;
+@@ -778,6 +832,11 @@
+             reason="bad-mf01-vault-payout"; return false;
+         }
+         ++index;
++    }
++    if (residual_sats>0 &&
++        (tx.vout[index].nValue!=residual_sats ||
++         tx.vout[index].scriptPubKey!=VaultWSHScript(CarryRoot(residual),common_lock))) {
++        reason="bad-mf01-vault-residual"; return false;
+     }
+     return true;
+ }

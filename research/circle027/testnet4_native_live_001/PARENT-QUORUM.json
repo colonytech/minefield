@@ -1,0 +1,78 @@
+{
+  "schema": "particleaccelerator.testnet4.public-parent-quorum.v1",
+  "utc": "2026-12-20T04:13:18.869822+00:00",
+  "height": 167324,
+  "parent": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+  "ancestor": "000000006b99b966afc451d1336b64cffd42fb937826768ea90792373f3b195d",
+  "peers": [
+    {
+      "ip": "167.86.82.90",
+      "peer_height": 167324,
+      "version": 70016,
+      "next_hash": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+      "next_header_hex": "000000205d193b3f379207a98e76267893fb42fdcf646b33d151c4af66b9996b00000000893963105eccf1044d60dd16a137ef44b3c87906eca8a9a3eaf8d9fc169e126ed46d276bffff001dabc2ab00",
+      "matches_parent": true
+    },
+    {
+      "ip": "77.90.35.156",
+      "peer_height": 167324,
+      "version": 70016,
+      "next_hash": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+      "next_header_hex": "000000205d193b3f379207a98e76267893fb42fdcf646b33d151c4af66b9996b00000000893963105eccf1044d60dd16a137ef44b3c87906eca8a9a3eaf8d9fc169e126ed46d276bffff001dabc2ab00",
+      "matches_parent": true
+    },
+    {
+      "ip": "103.165.192.205",
+      "peer_height": 167324,
+      "version": 70017,
+      "next_hash": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+      "next_header_hex": "000000205d193b3f379207a98e76267893fb42fdcf646b33d151c4af66b9996b00000000893963105eccf1044d60dd16a137ef44b3c87906eca8a9a3eaf8d9fc169e126ed46d276bffff001dabc2ab00",
+      "matches_parent": true
+    },
+    {
+      "ip": "92.118.190.35",
+      "peer_height": 167324,
+      "version": 70016,
+      "next_hash": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+      "next_header_hex": "000000205d193b3f379207a98e76267893fb42fdcf646b33d151c4af66b9996b00000000893963105eccf1044d60dd16a137ef44b3c87906eca8a9a3eaf8d9fc169e126ed46d276bffff001dabc2ab00",
+      "matches_parent": true
+    },
+    {
+      "ip": "89.58.9.219",
+      "peer_height": 167324,
+      "version": 70016,
+      "next_hash": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+      "next_header_hex": "000000205d193b3f379207a98e76267893fb42fdcf646b33d151c4af66b9996b00000000893963105eccf1044d60dd16a137ef44b3c87906eca8a9a3eaf8d9fc169e126ed46d276bffff001dabc2ab00",
+      "matches_parent": true
+    },
+    {
+      "ip": "168.119.11.220",
+      "peer_height": 167324,
+      "version": 70016,
+      "next_hash": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+      "next_header_hex": "000000205d193b3f379207a98e76267893fb42fdcf646b33d151c4af66b9996b00000000893963105eccf1044d60dd16a137ef44b3c87906eca8a9a3eaf8d9fc169e126ed46d276bffff001dabc2ab00",
+      "matches_parent": true
+    },
+    {
+      "ip": "103.99.169.205",
+      "peer_height": 167324,
+      "version": 70017,
+      "next_hash": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+      "next_header_hex": "000000205d193b3f379207a98e76267893fb42fdcf646b33d151c4af66b9996b00000000893963105eccf1044d60dd16a137ef44b3c87906eca8a9a3eaf8d9fc169e126ed46d276bffff001dabc2ab00",
+      "matches_parent": true
+    }
+  ],
+  "explorers": [
+    {
+      "base": "https://mempool.space/testnet4/api",
+      "tip": "0000000000fe4b559ad73d0f0dc7fdc443a87a885a079799452e999035619336",
+      "matches_parent": false
+    },
+    {
+      "base": "https://blockstream.info/testnet4/api",
+      "tip": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+      "matches_parent": true
+    }
+  ],
+  "matching_peers": 7
+}

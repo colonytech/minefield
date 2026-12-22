@@ -1,0 +1,137 @@
+{
+  "schema": "minefield.vessel80-mfcl-v3-connected-custom-signet.v1",
+  "network": "custom signet, signer challenge scoped, local P2P 127.0.0.1",
+  "stock_binary": "/tmp/mfcl-v2-exp-20261219/bitcoin-28.1/bin/bitcoind",
+  "patched_binary": "/tmp/mfcl-v3-core28/src/bitcoind",
+  "vessel_binary": "/tmp/mfcl-v3-signal-20261219/pa_vessel80",
+  "native_job": {
+    "genesis": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+    "height": 5,
+    "previousblockhash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+    "version": 536870912,
+    "bits": "1e0377ae",
+    "target": "23931797032512946448355080119003371062739634849393183336097152401145856",
+    "template_header": "00000020773628e21ed99d8f3312f0bbfccefa0e6d3df806c30ad93a560b6de16303000000000000000000000000000000000000000000000000000000000000000000000060276bae77031e00000000",
+    "coinbase_template74": "02000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0a55084d46563300000000ffffffff010000000000000000046a024d4600000000",
+    "fused_ms": 242.1256,
+    "roots": 4194304,
+    "represented_yh_per_s": 5112.8006,
+    "emitted": 1024,
+    "source": "2b94a30e785185134b50e27fc268a8f67e5fd36afe64bad54b638f912befb4ff",
+    "mf01_root": "7560309f64b8633ec220f80b4efa3fa5e03ab300cea044d0c8563c4f9e4128f7",
+    "signals": [
+      {
+        "seq": 320,
+        "version": 687867392,
+        "ntime": 1797742856,
+        "nonce": 550437042
+      },
+      {
+        "seq": 321,
+        "version": 842452160,
+        "ntime": 1797744465,
+        "nonce": 2367518929
+      }
+    ],
+    "continuations": [
+      {
+        "native_coordinate": {
+          "seq": 320,
+          "version": 687867392,
+          "ntime": 1797742856,
+          "nonce": 549489926
+        },
+        "native_advertised_digest": "00000000cac164004744137b0d829e8d0100a1aa8e7e4ae1c3628578c3da4b0f",
+        "native_exact_sha256d": "ee6c367231ee32635a43366fadc0afed15179beb13dea1a4a10f715750346185",
+        "exact_nonce_checks": 947117,
+        "completed_sha256d": "000000266642632d272b953d1dd0547d151ae4d6de2da9121a3421c86fbacdb6"
+      },
+      {
+        "native_coordinate": {
+          "seq": 321,
+          "version": 842452160,
+          "ntime": 1797744465,
+          "nonce": 2352649891
+        },
+        "native_advertised_digest": "0000000040beca91f4161161ad9a58542a9153e0007b0973b26f23a44088379d",
+        "native_exact_sha256d": "653a11bc6948b77ce0bd5f979d01ee64f7c3a2dbb44d7ba11e6302037b56e755",
+        "exact_nonce_checks": 14869039,
+        "completed_sha256d": "00000291501f06718876bac37967ff7e030021d177b6897175a092b32d0f6a72"
+      }
+    ],
+    "leaves": [
+      {
+        "seq": 320,
+        "version": 687867392,
+        "ntime": 1797742856,
+        "nonce": 550437042,
+        "header": "00060029773628e21ed99d8f3312f0bbfccefa0e6d3df806c30ad93a560b6de163030000094e3b6d155bd2cfdda60303c1ba492fa343ada3a7c0152f66fd1fc09c2ce2db0861276bae77031eb200cf20",
+        "sha256d": "000000266642632d272b953d1dd0547d151ae4d6de2da9121a3421c86fbacdb6",
+        "work_id": "e6592810444b12dc176dc13771465460b4385c08cc328e03192978e16c91812f",
+        "owner_script": "52209957b4c255355fe210d03a0cba88dd3e3622a74fbe0930196705149944877a0d",
+        "weight": 4838420
+      },
+      {
+        "seq": 321,
+        "version": 842452160,
+        "ntime": 1797744465,
+        "nonce": 2367518929,
+        "header": "c0cc3632773628e21ed99d8f3312f0bbfccefa0e6d3df806c30ad93a560b6de16303000011c221da4ade8a53a10390f136d227786032af9106a4ded76698119cc7f82e2a5167276bae77031ed1781d8d",
+        "sha256d": "00000291501f06718876bac37967ff7e030021d177b6897175a092b32d0f6a72",
+        "work_id": "853cb2716b9303162a21c8f5275f9aae326ee26e904df0cb3410c6ed9b284383",
+        "owner_script": "522094a08610bba4f66fb37389460ee97fe1892053ae90cc7b5d4fe8e4defa28a205",
+        "weight": 4838420
+      }
+    ],
+    "h5_parent_nonce_checks": 12603666,
+    "h5_parent_solve_s": 15.449131125000005
+  },
+  "peer": {
+    "stock_connections": 1,
+    "patched_connections": 1,
+    "stock_protocols": [
+      70016
+    ],
+    "patched_protocols": [
+      70016
+    ]
+  },
+  "blocks": [
+    {
+      "height": 5,
+      "source_stock": {
+        "hash": "00000301ef6b64897ab41bf82ac86aee42b5e3c5e43ad9b11c531bce50931f7a",
+        "submitblock": null,
+        "height": 5,
+        "tip": "00000301ef6b64897ab41bf82ac86aee42b5e3c5e43ad9b11c531bce50931f7a",
+        "exact": true
+      },
+      "receiver_patched": {
+        "height": 5,
+        "tip": "00000301ef6b64897ab41bf82ac86aee42b5e3c5e43ad9b11c531bce50931f7a",
+        "exact": true,
+        "transfer_s": 0.0011381670000005784
+      }
+    },
+    {
+      "height": 6,
+      "source_stock": {
+        "hash": "000001b6a1d9afda231df2cd8f26a81a4451e012dc5998c65c4c788abcdd4ca9",
+        "submitblock": null,
+        "height": 6,
+        "tip": "000001b6a1d9afda231df2cd8f26a81a4451e012dc5998c65c4c788abcdd4ca9",
+        "exact": true
+      },
+      "receiver_patched": {
+        "height": 6,
+        "tip": "000001b6a1d9afda231df2cd8f26a81a4451e012dc5998c65c4c788abcdd4ca9",
+        "exact": true,
+        "transfer_s": 0.00045116700000136234
+      },
+      "parent_nonce_checks": 3368871,
+      "parent_solve_s": 4.062032332999998
+    }
+  ],
+  "elapsed_s": 41.486607709000005,
+  "success": true
+}

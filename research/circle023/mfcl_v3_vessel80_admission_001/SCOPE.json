@@ -1,0 +1,64 @@
+{
+  "schema": "minefield.mfcl-v3-vessel80-signal-lab.scope.v1",
+  "network_scope": "isolated regtest; stock and patched Bitcoin Core 28.1, no public broadcast",
+  "source_dependency": {
+    "private_engine": "colonytech/particleaccelerator@693f69e4098ab62cc23fc6a09cde0e4417e33ce7",
+    "public_v2_lab": "research/circle021/mfcl_v2_lanes_001/mfcl-v2.patch",
+    "v3_patch": "mfcl-v3.patch",
+    "archived_circle014": "unchanged"
+  },
+  "wire": "MFCL v3 packet: prior prefix and 64-bit member leases; immutable 74-byte coinbase template; share count; sorted unique 16-byte tuples (merkle_seq32,nVersion32,nTime32,nonce32) little-endian",
+  "source_commitment": "SHA256('MineField/Source/v4\\0' || network-genesis32 || serialized base header prefix76 with nVersion bits5..28 and nTime low12 cleared || immutable coinbase template74)",
+  "no_circular_merkle": "BaseCandidate serializes the same immutable template with zero shares, zero source and zero MF01 root. Each share txid is SHA256d(template74 with big-endian merkle_seq at bytes48..51). The final MFCL packet and MF01 root never enter that share coinbase.",
+  "identity": "Each full 80-byte share header enters WorkId and MF01 leaf. The 36-bit lane-plus-nonce key remains an owner lease bucket; two distinct full headers can share that bucket without WorkId alias.",
+  "observed": {
+    "native_roots": 256,
+    "admissible_bits_per_root": 68,
+    "native_represented_domain_yh_per_s": 495.868,
+    "native_egress_bitcoin_sha256d_checks": 256,
+    "native_egress_regtest_hits": 123,
+    "first_signal": "Metal-emitted seq162",
+    "second_signal": "same-job admissible coordinate seq163, different nTime, same lane and nonce; independently SHA-valid, not emitted by this native selector",
+    "distinct_work_ids": true,
+    "signal_full_blocks_stock_core_accepted": [
+      "50806beea0c341d7ebcc9b5e3c1691f617638663d3717db31769f3557da53bdf",
+      "2ad6ec315a1c19a5f956098e3f4c09262e9f5a4f8d441ff43673c5f6632095e0"
+    ],
+    "patched_v3_h5": "07659ef083b55950ff67cc26ce51ccdf24b9006f0b99048acfb8c89aad6a3041",
+    "h5_signal_mutation": "stock accepts; patched rejects bad-mf01-root at h4",
+    "h6_payout": "stock and patched accept; state weights 2:4; owner direct 1,666,666,666 and 3,333,333,333 sats, one sat Q64 carry",
+    "h6_payout_mutation": "stock accepts; patched rejects bad-mf-payout-amount at h5",
+    "v1_v2_control": "prior v1/v2 live differential passes under v3 patched Core"
+  },
+  "physical_work": {
+    "native_egress_sha256d_checks": 256,
+    "fixture_alias_header_checks": 1,
+    "fixture_h5_share_header_checks": 2,
+    "fixture_h5_parent_nonce_checks": 2,
+    "fixture_mutant_share_checks": 2,
+    "fixture_mutant_parent_nonce_checks": 2,
+    "fixture_signal_block_independent_checks": 2,
+    "mfcl_v3_countshares_sha256_compressions_per_signal": 6,
+    "scope": "Core internal validation and repeated MF01 root/settlement hashes are not included; represented 2^68 coordinates are not exact Bitcoin hashes"
+  },
+  "next_gates": [
+    "Native SHA256d target-preserving branch selector; current Hamming selector can omit a valid target hit",
+    "Consensus validation of arbitrary serialized template and signal time policy before deployment",
+    "Public signet/testnet4 propagation and adoption proposal"
+  ],
+  "replay": {
+    "env": [
+      "PYTHONPATH=<bitcoin-core>/test/functional",
+      "PA_VESSEL80_BINARY=<compiled private pa_vessel80>",
+      "MFCL_V3_PATCHED_BITCOIND=<v2 plus v3 patched Core28 bitcoind>",
+      "MFCL_V3_STOCK_BITCOIND=<stock Core28 bitcoind>",
+      "MFCL_V3_OUT=<temporary proof directory>"
+    ],
+    "commands": [
+      "python3 prepare_native_job.py",
+      "python3 fixture_v3.py",
+      "python3 live_v3.py",
+      "python3 v3_child.py"
+    ]
+  }
+}

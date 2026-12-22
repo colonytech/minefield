@@ -1,0 +1,16 @@
+{
+  "schema": "minefield.mfcl-v3-consensus-source.v1",
+  "base_v2_sha256": "841ffec50f3976b939b8abd50a3044c32f68d918ccfdbc635033f19d40f23950",
+  "v3_header_sha256": "0fb81f3ad4f0757d00993ec6ae9eb088bcad98c39fa484fabf9c30f2fb09a937",
+  "patch": "mfcl-v3.patch",
+  "patched_core": "/tmp/mfcl-v3-core28/src/bitcoind",
+  "build_job": "mini:job-20261220001833-fbcb2aa7",
+  "build_exit": 0,
+  "v1_v2_control": "v2-control/live-result.json",
+  "v3_packet": "legacy prefix and u64 member leases; 74-byte immutable coinbase template; u16 count; sorted 16-byte LE (seq,version,time,nonce) tuples",
+  "source_v4": "SHA256('MineField/Source/v4\\0' || network32 || normalized base76(version bits5..28 and time low12 cleared) || template74)",
+  "signal_header": "base prevhash/nBits, SHA256d(template74 with big-endian seq at bytes48..51) as Merkle, tuple version/time/nonce",
+  "lease": "36-bit lane bits13..16 plus nonce assigns owner; full header binds WorkId and MF01 leaf, so distinct roots/time with same lease key remain distinct",
+  "source_sha_work": "CountShares accounts 6 SHA256 compressions per signal (coinbase SHA256d 3 + 80-byte header SHA256d 3); MF01Root and child StateWeights reconstruct independently",
+  "limits": "The native Hamming selector remains non-target-preserving; this v3 consensus admission counts exact SHA only on emitted signals."
+}

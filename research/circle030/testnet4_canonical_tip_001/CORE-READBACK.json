@@ -1,0 +1,151 @@
+{
+  "accepted_utc": "2026-12-20T04:55:39.588154+00:00",
+  "block_bytes": 155,
+  "calls": [
+    {
+      "end_epoch": 1797742120.157727,
+      "method": "getbestblockhash",
+      "returncode": 0,
+      "start_epoch": 1797742120.0330591,
+      "stderr": "",
+      "stdout": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424"
+    },
+    {
+      "end_epoch": 1797742120.21897,
+      "method": "getblockheader",
+      "returncode": 0,
+      "start_epoch": 1797742120.2156081,
+      "stderr": "",
+      "stdout": "{\n  \"hash\": \"000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97\",\n  \"confirmations\": -1,\n  \"height\": 167326,\n  \"version\": 536870912,\n  \"versionHex\": \"20000000\",\n  \"merkleroot\": \"652ee47a0ff0a57248570ae43fd67243bb2cf520174f11acc2dce2ee2d1ba2ef\",\n  \"time\": 1797748534,\n  \"mediantime\": 1797742529,\n  \"nonce\": 2363716629,\n  \"bits\": \"1d00ffff\",\n  \"target\": \"00000000ffff0000000000000000000000000000000000000000000000000000\",\n  \"difficulty\": 1,\n  \"chainwork\": \"0000000000000000000000000000000000000000000010ebcde5a3c691307295\",\n  \"nTx\": 1,\n  \"previousblockhash\": \"000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e\"\n}"
+    },
+    {
+      "end_epoch": 1797742120.255595,
+      "method": "getblocktemplate",
+      "returncode": 0,
+      "start_epoch": 1797742120.226304,
+      "stderr": "",
+      "stdout": "inconclusive-not-best-prevblk"
+    },
+    {
+      "end_epoch": 1797742538.4364622,
+      "method": "getbestblockhash",
+      "returncode": 0,
+      "start_epoch": 1797742537.068882,
+      "stderr": "",
+      "stdout": "0000000052415bb2f739310c5774651a95fa85fbf49d6a919146cbbca4a68e54"
+    },
+    {
+      "end_epoch": 1797742538.561832,
+      "method": "getblockheader",
+      "returncode": 0,
+      "start_epoch": 1797742538.438082,
+      "stderr": "",
+      "stdout": "{\n  \"hash\": \"000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97\",\n  \"confirmations\": -1,\n  \"height\": 167326,\n  \"version\": 536870912,\n  \"versionHex\": \"20000000\",\n  \"merkleroot\": \"652ee47a0ff0a57248570ae43fd67243bb2cf520174f11acc2dce2ee2d1ba2ef\",\n  \"time\": 1797748534,\n  \"mediantime\": 1797742529,\n  \"nonce\": 2363716629,\n  \"bits\": \"1d00ffff\",\n  \"target\": \"00000000ffff0000000000000000000000000000000000000000000000000000\",\n  \"difficulty\": 1,\n  \"chainwork\": \"0000000000000000000000000000000000000000000010ebcde5a3c691307295\",\n  \"nTx\": 1,\n  \"previousblockhash\": \"000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e\"\n}"
+    },
+    {
+      "end_epoch": 1797742538.700715,
+      "method": "getblockheader",
+      "returncode": 0,
+      "start_epoch": 1797742538.563494,
+      "stderr": "",
+      "stdout": "{\n  \"hash\": \"0000000052415bb2f739310c5774651a95fa85fbf49d6a919146cbbca4a68e54\",\n  \"confirmations\": 1,\n  \"height\": 167327,\n  \"version\": 536870912,\n  \"versionHex\": \"20000000\",\n  \"merkleroot\": \"786d658294397d2f207d0a90c5dd68e963ae27656aa9045977750049504bbdf8\",\n  \"time\": 1797749735,\n  \"mediantime\": 1797743730,\n  \"nonce\": 5240735,\n  \"bits\": \"1d00ffff\",\n  \"target\": \"00000000ffff0000000000000000000000000000000000000000000000000000\",\n  \"difficulty\": 1,\n  \"chainwork\": \"0000000000000000000000000000000000000000000010ebcde5a3c791317296\",\n  \"nTx\": 16,\n  \"previousblockhash\": \"0000000002c56003287021e30b1605ca43dbf0ecd53f00a0c801e7cc44b0f15d\"\n}"
+    },
+    {
+      "end_epoch": 1797742538.827306,
+      "method": "submitblock",
+      "returncode": 0,
+      "start_epoch": 1797742538.767307,
+      "stderr": "",
+      "stdout": "inconclusive"
+    },
+    {
+      "end_epoch": 1797742538.903751,
+      "method": "getblockheader",
+      "returncode": 0,
+      "start_epoch": 1797742538.829064,
+      "stderr": "",
+      "stdout": "{\n  \"hash\": \"00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5\",\n  \"confirmations\": -1,\n  \"height\": 167327,\n  \"version\": 1037912960,\n  \"versionHex\": \"3ddd4b80\",\n  \"merkleroot\": \"59c29f99568ff0a372861447db54b950c9e24cbf822dcab6fdff8eb1420d0c8d\",\n  \"time\": 1797749735,\n  \"mediantime\": 1797743730,\n  \"nonce\": 587024498,\n  \"bits\": \"1d00ffff\",\n  \"target\": \"00000000ffff0000000000000000000000000000000000000000000000000000\",\n  \"difficulty\": 1,\n  \"chainwork\": \"0000000000000000000000000000000000000000000010ebcde5a3c791317296\",\n  \"nTx\": 1,\n  \"previousblockhash\": \"000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97\"\n}"
+    },
+    {
+      "end_epoch": 1797742539.5152209,
+      "method": "getblock",
+      "returncode": 0,
+      "start_epoch": 1797742538.905232,
+      "stderr": "",
+      "stdout": "804bdd3d97baacc58cf2c1abaeceb7683e8f1221de3f2951fee782863055730f000000008d0c0d42b18efffdb6ca2d82bf4ce2c950b954db47148672a3f08f56999fc259e77b276bffff001d7248fd220102000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0a039f8d0202540002034fffffffff010000000000000000046a024d4600000000"
+    },
+    {
+      "end_epoch": 1797742539.585803,
+      "method": "getbestblockhash",
+      "returncode": 0,
+      "start_epoch": 1797742539.51686,
+      "stderr": "",
+      "stdout": "0000000052415bb2f739310c5774651a95fa85fbf49d6a919146cbbca4a68e54"
+    }
+  ],
+  "candidate_hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+  "chosen_source": "/Volumes/colonytech/Working/bitcoin-testnet4-assumeutxo-150k-20261219/LIVE-TESTNET4-H167327-CANONICAL-CANDIDATE-20261220.json",
+  "exact_checks": 1420741014,
+  "height": 167327,
+  "ntime": 1797749735,
+  "open_epoch": 1797742537,
+  "parent": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+  "pre_submit_gate": {
+    "candidate_chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c791317296",
+    "equal_work": true,
+    "greater_than_tip": false,
+    "parent_chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c691307295",
+    "tip": "0000000052415bb2f739310c5774651a95fa85fbf49d6a919146cbbca4a68e54",
+    "tip_chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c791317296",
+    "tip_height": 167327,
+    "utc": "2026-12-20T04:55:38.702182+00:00"
+  },
+  "preflight_parent_header": {
+    "bits": "1d00ffff",
+    "chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c691307295",
+    "confirmations": -1,
+    "difficulty": 1,
+    "hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+    "height": 167326,
+    "mediantime": 1797742529,
+    "merkleroot": "652ee47a0ff0a57248570ae43fd67243bb2cf520174f11acc2dce2ee2d1ba2ef",
+    "nTx": 1,
+    "nonce": 2363716629,
+    "previousblockhash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+    "target": "00000000ffff0000000000000000000000000000000000000000000000000000",
+    "time": 1797748534,
+    "version": 536870912,
+    "versionHex": "20000000"
+  },
+  "preflight_tip": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+  "prewindow_proposal": "inconclusive-not-best-prevblk",
+  "prewindow_proposal_returncode": 0,
+  "readback": {
+    "active": false,
+    "bestblockhash": "0000000052415bb2f739310c5774651a95fa85fbf49d6a919146cbbca4a68e54",
+    "exact_block": true,
+    "header": {
+      "bits": "1d00ffff",
+      "chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c791317296",
+      "confirmations": -1,
+      "difficulty": 1,
+      "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+      "height": 167327,
+      "mediantime": 1797743730,
+      "merkleroot": "59c29f99568ff0a372861447db54b950c9e24cbf822dcab6fdff8eb1420d0c8d",
+      "nTx": 1,
+      "nonce": 587024498,
+      "previousblockhash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+      "target": "00000000ffff0000000000000000000000000000000000000000000000000000",
+      "time": 1797749735,
+      "version": 1037912960,
+      "versionHex": "3ddd4b80"
+    }
+  },
+  "schema": "particleaccelerator.testnet4.h167327.canonical-scheduled-core-submit.v1",
+  "started_utc": "2026-12-20T04:46:10.678506+00:00",
+  "status": "accepted_sidebranch_exact_readback",
+  "submit_literal": "inconclusive",
+  "submit_returncode": 0,
+  "window_open_utc": "2026-12-20T04:55:37.031341+00:00"
+}

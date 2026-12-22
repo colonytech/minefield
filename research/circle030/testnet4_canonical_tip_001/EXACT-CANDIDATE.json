@@ -1,0 +1,44 @@
+{
+  "bits": "1d00ffff",
+  "block": "804bdd3d97baacc58cf2c1abaeceb7683e8f1221de3f2951fee782863055730f000000008d0c0d42b18efffdb6ca2d82bf4ce2c950b954db47148672a3f08f56999fc259e77b276bffff001d7248fd220102000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0a039f8d0202540002034fffffffff010000000000000000046a024d4600000000",
+  "coinbase": "02000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0a039f8d0202540002034fffffffff010000000000000000046a024d4600000000",
+  "exact_checks_total": 1420741014,
+  "exact_results": [
+    {
+      "checks": 1420741014,
+      "found": true,
+      "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+      "nonce": 587024498,
+      "ntime": 1797749735,
+      "rate": 14918727.77,
+      "seconds": 95.232049,
+      "seq": 131919,
+      "source_index": 0
+    }
+  ],
+  "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+  "header": "804bdd3d97baacc58cf2c1abaeceb7683e8f1221de3f2951fee782863055730f000000008d0c0d42b18efffdb6ca2d82bf4ce2c950b954db47148672a3f08f56999fc259e77b276bffff001d7248fd22",
+  "height": 167327,
+  "host": "M1",
+  "native_emitted": 1024,
+  "native_errors": {
+    "coord_ieee754_restore_errors": 0,
+    "pass_h_decode_errors": 0,
+    "state_uncompute_errors": 0
+  },
+  "native_gpu_ms": 132.8174,
+  "native_roots": 4194304,
+  "nonce": 587024498,
+  "ntime": 1797749735,
+  "opening_epoch": 1797742537,
+  "parent": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+  "pid": 23545,
+  "root_started_epoch": 1797741937.3430882,
+  "schema": "particleaccelerator.testnet4.h167327.earliest.v1",
+  "selected_seq": 131919,
+  "source_index": 0,
+  "started_utc": "2026-12-20T04:45:37.341156+00:00",
+  "status": "exact_candidate",
+  "target": "00000000ffff0000000000000000000000000000000000000000000000000000",
+  "updated_utc": "2026-12-20T04:47:13.144927+00:00"
+}

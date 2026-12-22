@@ -1,0 +1,52 @@
+{
+  "calls": [
+    {
+      "end_epoch": 1797740185.049872,
+      "method": "getbestblockhash",
+      "returncode": 0,
+      "start_epoch": 1797740184.253132,
+      "stderr": "",
+      "stdout": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8"
+    },
+    {
+      "end_epoch": 1797740187.2380002,
+      "method": "submitblock",
+      "returncode": 0,
+      "start_epoch": 1797740185.053907,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "end_epoch": 1797740187.364168,
+      "method": "getbestblockhash",
+      "returncode": 0,
+      "start_epoch": 1797740187.239996,
+      "stderr": "",
+      "stdout": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c"
+    },
+    {
+      "end_epoch": 1797740187.4762392,
+      "method": "getblockheader",
+      "returncode": 0,
+      "start_epoch": 1797740187.3663418,
+      "stderr": "",
+      "stdout": "{\n  \"hash\": \"000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c\",\n  \"confirmations\": 1,\n  \"height\": 167325,\n  \"version\": 625224192,\n  \"versionHex\": \"25442a00\",\n  \"merkleroot\": \"84ac21c53514c9b9ec0901871967663d3b77c27ffb24d79cfd0a8209993826a6\",\n  \"time\": 1797747335,\n  \"mediantime\": 1797741328,\n  \"nonce\": 1661852525,\n  \"bits\": \"1d00ffff\",\n  \"target\": \"00000000ffff0000000000000000000000000000000000000000000000000000\",\n  \"difficulty\": 1,\n  \"chainwork\": \"0000000000000000000000000000000000000000000010ebcde5a3c5912f7294\",\n  \"nTx\": 1,\n  \"previousblockhash\": \"00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8\"\n}"
+    },
+    {
+      "end_epoch": 1797740187.852204,
+      "method": "getblock",
+      "returncode": 0,
+      "start_epoch": 1797740187.478168,
+      "stderr": "",
+      "stdout": "002a4425b8a230a9dbe23e0de88371c286ecbf430c30237fe72a41f51e879ffb00000000a626389909820afd9cd724fb7fc2773b3d666719870109ecb9c91435c521ac848772276bffff001d6ddb0d630102000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0a039d8d02b44600099de9ffffffff010000000000000000046a024d4600000000"
+    }
+  ],
+  "candidate_hash": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+  "height": 167325,
+  "ntime": 1797747335,
+  "parent": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+  "schema": "particleaccelerator.testnet4.recovery-submit.v1",
+  "started_utc": "2026-12-20T04:16:24.238854+00:00",
+  "status": "readback",
+  "submit_literal": ""
+}

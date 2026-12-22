@@ -1,0 +1,35 @@
+{
+  "schema": "minefield.mfcl-v2-lane-lab.v1",
+  "base_source": "research/circle014/mf01_vault_redemption_001/source/minefield_consensus.h",
+  "patch": "mfcl-v2.patch",
+  "network_scope": [
+    "regtest",
+    "whitelisted isolated custom signet"
+  ],
+  "packet_version": 2,
+  "share_key": "uint64le((version_lane_0_to_15 << 32) | nonce_uint32)",
+  "version_lane_mask": "0x0001e000",
+  "source_domain": "MineField/Source/v3",
+  "observed": [
+    "v1 heights 1-5 unchanged on patched Core 28.1",
+    "two same-nonce shares in different lanes admitted at height 5",
+    "patched Core rejected altered MF01 lane root",
+    "stock Core accepted both SHA256d-valid height-5 blocks",
+    "patched Core accepted height-6 Q64.64 owner-specific payout and one-satoshi carry from v2 parent",
+    "stock Core accepted a re-solved child payout mutation that patched Core rejected"
+  ],
+  "next_gate": "variable achieved-weight dispersion at a harder network target; full 68-bit Vessel80 signal admission",
+  "scope": "36-bit MF01 laboratory share geometry; independent of Vessel80 68-bit mining coordinates",
+  "replay": {
+    "environment": [
+      "PYTHONPATH=<bitcoin-core>/test/functional",
+      "MFCL_V2_PATCHED_BITCOIND=<patched-bitcoind>",
+      "MFCL_V2_STOCK_BITCOIND=<stock-bitcoind>"
+    ],
+    "commands": [
+      "python3 build_v2_fixture.py",
+      "python3 live_v2.py",
+      "python3 live_v2_child.py"
+    ]
+  }
+}

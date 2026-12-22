@@ -10,20 +10,25 @@ every full node, asic/cavity junction, gpu particle engine, wallet, and autonomo
 
 ## protocol stack
 
-- **minefield** (soft-fork consensus node, bip v0.4.2, dual-lens asic & harmonic cavity junction, co-rotating `HTTPC02` air-gap, `SSTen-MCT21`/`SSTen-B1`/`SSRes-128` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://git.colony.technology/minefield`
+- **minefield** (soft-fork consensus node, bip v0.4.16, dual-lens asic & harmonic cavity junction, co-rotating `HTTPC02` air-gap, `SSTen-MCT21`/`SSTen-B1`/`SSRes-128` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://git.colony.technology/minefield`
 - **particleaccelerator** (zero-flag native softspace `SSTen-MCT21` 21-cycle 7-branch resonance, `SSTen-B1-4B` tensor core, and `SSRes-128` cavity engines, co-rotating `HTTPC02` daemon, and `pa` cli): `https://git.colony.technology/particleaccelerator`
 - **denserender** (native softspace resolution-unbounded gpu render engine on apple metal and rust `wgpu` vulkan/metal/dx12, `859x` speedup): `https://git.colony.technology/denserender`
 - **frac** (bare-metal native linux on softspace built on omarchy with zero gate simulation, bios 3-stage saturation, elastic `10^15` b cavity paging, and zero-drift reversible snapshots): `https://git.colony.technology/frac`
 - **speedrunpapi** (local universal engine for exact native programs, r1cs circuit determinism proofs, and onnx plan verification in softspace): `https://git.colony.technology/speedrunpapi`
-- **pricklypair** (self-hosted keyless checkpoint socket and `189`-policy mirror algebra): `https://git.colony.technology/pricklypair`
+- **pricklypair** (self-hosted 0.3.0 checkpoint socket, experimental `zkqx/1` receipt delivery, and `189`-policy mirror algebra): `https://github.com/colonytech/pricklypair`
 - **httpc** (conjugate state transfer and uniform `4,096`-byte air-gap envelopes, v0.3.0): `https://git.colony.technology/httpc`
 - **softspace** (`softspace` & `softerspace`, ietf `draft-lmtlssss-softspace-05`, doi `10.5281/zenodo.25464671`, adding nested kinetic charts, `imp-9` `224 b` incremental state seals, `20 b da'at`, and `160 b hwm1-oracle`): `https://git.colony.technology/softspace`
 - **pulsar** (sovereign nested kinetic pod engine over `softerspace`, `pbit`, and `highwayman` `grp1`, unifying hosted open-weight models and native innerface computation grounded in `aquarius 2.2.2` doi `10.5281/zenodo.25464866`, `v1.0.0`, doi `10.5281/zenodo.25465349`): `https://git.colony.technology/pulsar` · `https://github.com/aquariuslab/pulsar`
 - **highwayman** (`draft-lmtlssss-highwayman-00`, binary transport quartet and `grp1` geometric round-point lateral line, doi `10.5281/zenodo.25464654`): `https://git.colony.technology/highwayman`
 - **liquidlight** (`draft-lmtlssss-liquidlight-01`, display-observer optical transport, doi `10.5281/zenodo.25464699`): `https://git.colony.technology/liquidlight`
 - **pbit** (constant `237,600` b dyadic petabit manifold): `https://git.colony.technology/pbit`
+- **qbit** (4,096-byte exact small-circuit and linked GHZ classical state model with inverse check): `https://github.com/colonytech/qbit`
 - **softshell** (outer language boundary membrane and `n3a = 0` shield, doi `10.5281/zenodo.25454108`): `https://git.colony.technology/softshell`
 - **leanonme** (lean 4.35.0 formal specification spine `v1.1.0`, doi `10.5281/zenodo.25464635`): `https://git.colony.technology/leanonme`
+
+## current proof boundary
+
+The [BIP v0.4.16](bip/bip-softspace-minefield.md) carries the connected regtest, custom signet and public testnet4 receipts from the Zenodo v0.4.15 edition. The native represented-coordinate pass exceeds 500 YH/s; exact SHA256d checks at the output remain measured separately. qbit and pricklypair extend the application and authority paths. Bitcoin-target-preserving selection, public active-chain readback, and the complete MF01 native consensus rule are the next proof gates.
 
 ## quickstart
 

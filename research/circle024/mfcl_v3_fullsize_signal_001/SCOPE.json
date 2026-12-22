@@ -1,0 +1,100 @@
+{
+  "schema": "minefield.mfcl-v3-fullsize-regtest.scope.v1",
+  "parent_public_lab": "colonytech/minefield@e30a6583f845445482ad17f986cea7e2c2ebd719/research/circle023/mfcl_v3_vessel80_admission_001",
+  "private_native_engine": "colonytech/particleaccelerator@693f69e4098ab62cc23fc6a09cde0e4417e33ce7",
+  "network_scope": "fresh isolated regtest, stock and MFCL-v3-patched Core 28.1, connected local P2P full-block relay",
+  "hardware": "Apple M1",
+  "job": "same h5 prevhash, nBits, aligned time high20 and independent 74-byte coinbase template as circle023; 65,536 cavities x64 repetitions, target-zeros64, simd16",
+  "native": {
+    "real_coinbase_roots": 4194304,
+    "admissible_bits_per_root": 68,
+    "fused_onchip_pass_ms": 151.5193,
+    "wall_ms": 151.7901,
+    "represented_domain_yh_per_s": 8170.181,
+    "rate_scope": "native_ssten_hamming_admissible_header_coordinates_per_fused_gpu_second",
+    "raw_hamming_hits": 1385,
+    "retained_ring_size": 1024,
+    "exact_bitcoin_sha256d_egress_checks": 1024,
+    "exact_regtest_target_hits_among_retained": 517,
+    "decode_errors": 0,
+    "state_uncompute_errors": 0,
+    "coordinate_restore_errors": 0
+  },
+  "same_run_admission": {
+    "first_metal_emitted_signal": {
+      "seq": 196656,
+      "version": 695178432,
+      "ntime": 1797710600,
+      "nonce": 2066137170
+    },
+    "first_signal_sha256d": "3969a9e660d34b4cd256e9a6210ebd4ce1b03c872ac22e7ed47fa202e3e2a0a1",
+    "second_signal": "same-job, same-lease-key, distinct-root/time SHA-valid alias found with exact SHA; not emitted by native selector",
+    "same_lease_key": 53605744722,
+    "distinct_full_header_work_ids": true,
+    "source_v4": "cae8cefbb07eb58964a8e64b89e655faef0897f0c6ca74e9bafd837c2e6227b6",
+    "mf01_root": "a7877bdec46e7b8fa882118930cbd5b09dd419771e2be5f1f72ae72b85316346",
+    "stock_independent_signal_blocks": [
+      "3969a9e660d34b4cd256e9a6210ebd4ce1b03c872ac22e7ed47fa202e3e2a0a1",
+      "16e6dcef88f16585a16532452da139cfd7544ed5e5494d0e1d8d690efae699c7"
+    ],
+    "patched_accepted_h5": "698cad599f38314fdad9c1ea420f926124ca58a807d834f57d32eddd97c224c1",
+    "stock_accepted_patched_rejected_signal_mutation": "5c4519fc40c97bd37195a9c6aa76b6d81afd2913687d0bb1286fd4cd3636a449",
+    "patched_accepted_h6": "12a297872446a3b8fb20d77dfa5dac183cd488605c535fc2a137ed84af24ec57",
+    "stock_accepted_patched_rejected_payout_mutation": "1c2e6d44a2237b93444728b9bbf360db9b5f3e29b6c975bb6df7af97e45ad756",
+    "h6_state_weights": [
+      2,
+      4
+    ],
+    "h6_direct_sats": [
+      1666666666,
+      3333333333
+    ],
+    "h6_q64_vault_sats": 1,
+    "exact_sha_checks_outside_core": {
+      "native_egress": 1024,
+      "alias_search": 3,
+      "h5_share_leaf_headers": 2,
+      "h5_parent_nonce": 1,
+      "mutant_share_search": 3,
+      "mutant_parent_nonce": 6,
+      "stock_signal_block_independent_headers": 2,
+      "core_validation": "Core internal SHA calls not counted here",
+      "h6": {
+        "valid_nonce_search": 2,
+        "mutation_nonce_search": 1
+      }
+    },
+    "p2p": {
+      "source": "stock Core 28.1, unpruned",
+      "receiver": "MFCL-v3-patched Core 28.1, unpruned",
+      "protocol": 70016,
+      "networkactive": true,
+      "receiver_h5_exact_readback": true,
+      "receiver_h6_exact_readback": true,
+      "source_ibd_after_h5": false
+    }
+  },
+  "limits": [
+    "The represented 2^68 coordinates per root are a domain quotient, not exact Bitcoin SHA256d evaluations or an effective Bitcoin hash rate.",
+    "Native Hamming selection has no Bitcoin-target-preserving completeness proof; 361 raw hits exceeded the 1,024-entry ring and were not inspected by exact SHA.",
+    "The 74-byte template and signal time policy need deployment-grade consensus validation; public signet/testnet4 propagation and BIP adoption remain open.",
+    "Connected relay was observed while the height-five timestamp was current on 2026-12-19; future P2P replay requires a current-time parent chain so nodes exit initial block download."
+  ],
+  "replay": {
+    "env": [
+      "PYTHONPATH=<Core28>/test/functional",
+      "PA_VESSEL80_BINARY=<built private pa_vessel80>",
+      "MFCL_V3_OUT=<isolated proof directory>",
+      "MFCL_V3_STOCK_BITCOIND=<stock Core28 bitcoind>",
+      "MFCL_V3_PATCHED_BITCOIND=<circle023 patched Core28 bitcoind>"
+    ],
+    "commands": [
+      "python3 prepare_native_full.py",
+      "python3 ../../circle023/mfcl_v3_vessel80_admission_001/fixture_v3.py",
+      "python3 ../../circle023/mfcl_v3_vessel80_admission_001/live_v3.py",
+      "python3 ../../circle023/mfcl_v3_vessel80_admission_001/v3_child.py",
+      "python3 p2p_v3.py",
+      "python3 verify_saved_full.py"
+    ]
+  }
+}

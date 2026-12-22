@@ -1,0 +1,25 @@
+{
+  "schema": "colony.particleaccelerator.native-challenge-connected-regtest.v1",
+  "stock_core_subversion": "/Satoshi:28.1.0/",
+  "p2p": "127.0.0.1:49463",
+  "sender": {
+    "networkactive": true,
+    "connections": 1,
+    "height": 1,
+    "initialblockdownload": false,
+    "bestblockhash": "00000021d5aebb89ca218117072a18b07a91c5ada9e0f84f3787d8de833d05bb",
+    "submitblock_response": null
+  },
+  "receiver": {
+    "networkactive": true,
+    "connections": 1,
+    "height": 1,
+    "initialblockdownload": false,
+    "bestblockhash": "00000021d5aebb89ca218117072a18b07a91c5ada9e0f84f3787d8de833d05bb",
+    "peer_synced_headers": 1,
+    "peer_synced_blocks": 1,
+    "exact_block_readback": true
+  },
+  "block_hex": "00002c3806226e46111a0b59caaf126043eb5bbf28c34f3a5e332a1fc7b2b73cf188910f6cfc02095d186318525dac540582d6089120284e764e59fcae28ad0482a7ccbd5d01276bffff7f20f23be3030101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff2f5120522a9ff37d61f4453fd14e4df1fea2a3414fc3faaa294e73a2a686e8ac2dce950c0000000000000000000c9f2effffffff0100f2052a01000000015100000000",
+  "challenge_receipt": "NATIVE-CURRENT-CONNECTED.json"
+}

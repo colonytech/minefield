@@ -1,0 +1,59 @@
+{
+  "schema": "minefield.vessel80-mfcl-v3-connected-regtest.v1",
+  "source_binary": "/tmp/mfcl-v2-exp-20261219/bitcoin-28.1/bin/bitcoind",
+  "receiver_binary": "/tmp/mfcl-v3-core28/src/bitcoind",
+  "blocks": [
+    {
+      "gate": "source-submit-h5",
+      "node": "stock",
+      "hash": "698cad599f38314fdad9c1ea420f926124ca58a807d834f57d32eddd97c224c1",
+      "submitblock": null,
+      "height": 5,
+      "tip": "698cad599f38314fdad9c1ea420f926124ca58a807d834f57d32eddd97c224c1",
+      "exact_block_readback": true
+    },
+    {
+      "gate": "source-submit-h6",
+      "node": "stock",
+      "hash": "12a297872446a3b8fb20d77dfa5dac183cd488605c535fc2a137ed84af24ec57",
+      "submitblock": null,
+      "height": 6,
+      "tip": "12a297872446a3b8fb20d77dfa5dac183cd488605c535fc2a137ed84af24ec57",
+      "exact_block_readback": true
+    }
+  ],
+  "source_subversion": "/Satoshi:28.1.0/",
+  "receiver_subversion": "/Satoshi:28.1.0/",
+  "preload_height_a": 4,
+  "preload_height_b": 4,
+  "peers_before_submit": {
+    "a": 1,
+    "b": 1
+  },
+  "peer_protocols": {
+    "a": [
+      70016
+    ],
+    "b": [
+      70016
+    ]
+  },
+  "source_ibd_after_h5": false,
+  "h5_transfer_s": 0.0005707080000000309,
+  "receiver_h5": {
+    "height": 5,
+    "tip": "698cad599f38314fdad9c1ea420f926124ca58a807d834f57d32eddd97c224c1",
+    "exact_block_readback": true
+  },
+  "h6_transfer_s": 0.0004836660000000492,
+  "receiver_h6": {
+    "height": 6,
+    "tip": "12a297872446a3b8fb20d77dfa5dac183cd488605c535fc2a137ed84af24ec57",
+    "exact_block_readback": true
+  },
+  "networkactive": {
+    "a": true,
+    "b": true
+  },
+  "success": true
+}

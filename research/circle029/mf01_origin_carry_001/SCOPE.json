@@ -1,0 +1,81 @@
+{
+  "schema": "minefield.circle029.origin-backed-carry.scope.v1",
+  "status": "laboratory_proof",
+  "base_public_repo": "colonytech/minefield",
+  "base_main_sha": "82fc32f267206aa01d1fdc8e18c4be14ad04016f",
+  "network": "isolated regtest; stock and patched Core 28.1 submitblock RPC, no P2P propagation claim",
+  "core_diff": "core28-mfcl-v3-carry.patch",
+  "runner": "run.py",
+  "runner_diff": "runner-from-circle014.patch",
+  "replay_env": {
+    "MFCL_V3_CORE_SOURCE": "path to Core 28.1 source/test/functional",
+    "patched": "v3 plus circle029 Core28.1 binary",
+    "stock": "unmodified Core28.1 bitcoind"
+  },
+  "deterministic_clock": 1790000000,
+  "admission": "2..256 vault inputs, exact P2WSH 73-byte vault script, common lock, zero fee",
+  "coinbase_origin": "active-chain coinbase-only block, 100-block maturity, canonical MFVC ledger and origin proof",
+  "residual_origin": "normal transaction P2WSH vault recognized by exact script hash; empty origin-proof witness slots; canonical MFVC ledger backed by UTXO",
+  "payouts": "up to 2048 whole-satoshi outputs with >=2000 sat threshold; rank whole amount descending then script bytes ascending; output order by script",
+  "residual": "canonical Q64.64 ledger with at most 256 scripts and 520 witness bytes; one P2WSH vault output",
+  "conservation": "sum(input_sats)*2^64 = sum(direct_sats)*2^64 + sum(residual_subunits); residual_sats*2^64 = sum(residual_subunits)",
+  "proof": {
+    "runs": [
+      "proof/run-a.json",
+      "proof/run-b.json"
+    ],
+    "results_equal": true,
+    "saved_blocks": [
+      "proof/block6.hex",
+      "proof/block7.hex",
+      "proof/block8.hex",
+      "proof/block9.hex",
+      "proof/block108.hex",
+      "proof/block109.hex"
+    ],
+    "first": {
+      "height": 108,
+      "origins": [
+        6,
+        7,
+        8
+      ],
+      "depths": [
+        102,
+        101,
+        100
+      ],
+      "input_sats": 5997,
+      "direct_sats": 5996,
+      "residual_sats": 1,
+      "txid": "529d221b20cdaf1ce9a1c21d10655b93e8c2805dcf03efea89c0bb89ae3819ff",
+      "block": "3f5d318954641a5bbe511c737d2f79df6c84fcceee85a384454e59c60511d431"
+    },
+    "continuation": {
+      "height": 109,
+      "prior_residual_sats": 1,
+      "mature_origin_sats": 2000,
+      "origin_depth": 100,
+      "direct_sats": 2000,
+      "residual_sats": 1,
+      "txid": "7123cb26f10330796d299c9a92ac5ae6ddff5291bf1591baf72427a4ae0c4bc7",
+      "block": "0848ab6848c05a75e58fde5d073b7b3a7e46c8a158fdc89861c4125fd32f3b51"
+    },
+    "patched_rejections": [
+      "bad-mf01-vault-payout",
+      "bad-mf01-vault-root",
+      "bad-mf01-vault-origin",
+      "bad-mf01-vault-residual",
+      "bad-mf01-vault-shape"
+    ],
+    "old_vector": "proof/two-origin-control.json"
+  },
+  "open_gates": [
+    "BIP360 P2MR native spend",
+    "transaction-bearing origin Merkle branch",
+    "objective node energy receipts",
+    "general fee policy and cross-lock joining",
+    "public activation",
+    "native exact target-preserving signal selection"
+  ]
+}

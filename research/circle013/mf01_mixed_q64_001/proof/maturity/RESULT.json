@@ -1,0 +1,23 @@
+{
+  "schema": "minefield.mf01-stock-maturity-control.v1",
+  "stock_binary_sha256": "c2e73c31a0b371bd0721bc8bb6d199736fa1f3d2bb45edb7c8056eab3cec168a",
+  "source_sha256": "2eeee91b2206efe1f4295f546a66f06438ff009e0c7072dff3787dbabef3374e",
+  "network": "stock Core 28.1 regtest",
+  "vault_height": 1,
+  "vault_block": "77f17f01d16de52a0d72b52116aab6833904a4b8d9aabcf691d8828c619177be",
+  "vault_txid": "39945fde6bf20862338d925c2e55763c1d85a96e72400b01ab782f9555744d61",
+  "vault_vout": 0,
+  "vault_script": "52208ea83bf430f505c7ee21637b78cf16e2e59b400d39c64c86b46d419229c3b185",
+  "tapleaf_script": "a820c740ea8597387527bce82455085920ff52bf9299e8f0aec9503397f2cf70190f8820c741613a650f03808741ed6d5dce2ebeddeffb4f33fd0fc54ba19313a97e1ef07551",
+  "control_block": "c1",
+  "spend_txid": "034892b77ed836464668c7ccea66d79901089fce1ef7db889245fce5c99a7c94",
+  "spend_raw_hex": "02000000000101614d7455952f78ab010b40726ea9851d3c76552e5c928d336208f26bde5f94390000000000ffffffff0118ee052a010000002200204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc3326003209d7ac1c7fe598b29811eb2fdaea7ff1e06eb59b2e710362d265d9990b3c01adc46a820c740ea8597387527bce82455085920ff52bf9299e8f0aec9503397f2cf70190f8820c741613a650f03808741ed6d5dce2ebeddeffb4f33fd0fc54ba19313a97e1ef0755101c100000000",
+  "early_reject": "{'method': 'generateblock', 'error': {'code': -25, 'message': 'testBlockValidity failed: bad-txns-premature-spend-of-coinbase, tried to spend coinbase at depth 1'}}",
+  "early_height": 1,
+  "mature_height": 101,
+  "mature_block": "4d9407900c34e0dc7d85d626b019f80c69f4c0a3b188dd2846d230c8e2d5dba5",
+  "included_txid": "034892b77ed836464668c7ccea66d79901089fce1ef7db889245fce5c99a7c94",
+  "vault_unspent_after_spend": false,
+  "status": "PASS_STOCK_COINBASE_MATURITY_AND_V2_WITNESS",
+  "process_stopped": true
+}

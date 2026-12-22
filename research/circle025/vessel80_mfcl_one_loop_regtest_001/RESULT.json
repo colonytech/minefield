@@ -1,0 +1,108 @@
+{
+  "schema": "minefield.vessel80-mfcl-v3-one-live-loop-result.v1",
+  "network": "isolated regtest with connected stock Core28.1 source and MFCL-v3 patched Core28.1 receiver",
+  "success": true,
+  "fresh_template": {
+    "height": 5,
+    "prevhash": "7331b14383603883cf511d31b0a14c876ce4a6aa09731f2dfcf2798b0de75dbd",
+    "version": 536870912,
+    "bits": "207fffff",
+    "curtime": 1797739223,
+    "base_time": 1797738496,
+    "transaction_count": 0
+  },
+  "native": {
+    "engine": "pa_vessel80_simd16_metal",
+    "roots": 4194304,
+    "fused_ms": 111.037,
+    "admissible_bits_per_root": 68,
+    "native_domain_yh_per_s": 11148.8967,
+    "raw_hits": 1385,
+    "emitted_hits": 1024,
+    "exact_sha_checks": 1024,
+    "bitcoin_target_hits": 506,
+    "wall_ms": 111.3826,
+    "ring_discarded": 361,
+    "coordinate_restore_errors": 0
+  },
+  "rate_scope": "represented native Hamming admissible header-coordinate domain per fused GPU second",
+  "native_signal": {
+    "seq": 132621,
+    "version": 748080320,
+    "ntime": 1797740149,
+    "nonce": 206052637
+  },
+  "mfcl_same_lease_key": 25975856413,
+  "mfcl_distinct_work_ids": true,
+  "parent": {
+    "stock": {
+      "hash": "21ae3ee70cbfbbf2ff02a05e3a19bf63e8af65645e8ebc1a8fdd2867fe90cf8b",
+      "submitblock": null,
+      "height": 5,
+      "tip": "21ae3ee70cbfbbf2ff02a05e3a19bf63e8af65645e8ebc1a8fdd2867fe90cf8b",
+      "exact_block_readback": true
+    },
+    "connected_patched": {
+      "tip": "21ae3ee70cbfbbf2ff02a05e3a19bf63e8af65645e8ebc1a8fdd2867fe90cf8b",
+      "height": 5,
+      "exact_block_readback": true,
+      "relay_wait_s": 0.00043008399999999725
+    }
+  },
+  "settlement": {
+    "stock": {
+      "hash": "057aa16d26b1bdbee119a2037e98e4be159272fa1c13618c8939b6d35ac7ee4c",
+      "submitblock": null,
+      "height": 6,
+      "tip": "057aa16d26b1bdbee119a2037e98e4be159272fa1c13618c8939b6d35ac7ee4c",
+      "exact_block_readback": true
+    },
+    "connected_patched": {
+      "tip": "057aa16d26b1bdbee119a2037e98e4be159272fa1c13618c8939b6d35ac7ee4c",
+      "height": 6,
+      "exact_block_readback": true,
+      "relay_wait_s": 0.0003937920000000039
+    },
+    "positive_outputs": [
+      [
+        3333333333,
+        "522066f75994af4ce28abcb91500f9343ba3d8bdaad0556c463d51801ecfb3a4cc4e"
+      ],
+      [
+        1666666666,
+        "5220b4f4735106e1b2b99960ad7ed46a16ec766c2bc86a21dd2c3990957f3b599c70"
+      ],
+      [
+        1,
+        "52208dde1cb77b73311db99a04f413b198e4f0254fc87b071fdd9c531a6170513290"
+      ]
+    ],
+    "valid_nonce_checks": 1
+  },
+  "connected_p2p_protocols": [
+    [
+      70016
+    ],
+    [
+      70016
+    ]
+  ],
+  "networkactive": [
+    true,
+    true
+  ],
+  "source_initialblockdownload": false,
+  "wall_scope": "monotonic time from fresh stock getblocktemplate call through connected patched peer h6 exact block readback; excludes node startup, h1-h4 preload, and peer handshake",
+  "total_wall_job_to_peer_tip_s": 0.213848,
+  "phase_seconds": {
+    "fresh_stock_getblocktemplate": 0.001288,
+    "private_native_vessel80": 0.19405,
+    "exact_sha256d_all_emitted": 0.004221,
+    "construct_mfcl_h5": 0.002301,
+    "stock_submitblock_h5": 0.002567,
+    "connected_p2p_h5": 0.001701,
+    "patched_getblocktemplate_h6_and_construct": 0.001633,
+    "stock_submitblock_h6": 0.00205,
+    "connected_p2p_h6_and_exact_readback": 0.004002
+  }
+}

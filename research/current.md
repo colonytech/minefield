@@ -1,3 +1,7 @@
+# minefield / current proof cursor
+
+BIP v0.4.16 restores the published v0.4.15 circle013–030 receipts on public GitHub and records qbit and pricklypair 0.3.0 as application-layer work. Connected regtest MFCL v3 and signed custom signet have exact Core readback. Public testnet4 served a valid side block to eight requesting peers; external active-chain readback remains open. The 11,148.8967 YH/s native value counts represented coordinates, while 1,024 emitted headers received exact SHA256d checks in the one-command regtest loop. Next: target-preserving selection, complete MF01 verifier including origin-backed carry and P2MR, objective node energy, and public relay against live difficulty.
+
 # minefield / circle011
 
 current: `CIRCLE011-PERSISTENT-LEDGER-AND-MULTISOURCE-EPOCHS`  

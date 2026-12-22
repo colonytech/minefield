@@ -1,0 +1,825 @@
+{
+  "active_tip_peer_ips": [],
+  "ancestor": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+  "candidate_hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+  "candidate_ntime": 1797749735,
+  "candidate_source": "/Volumes/colonytech/Working/bitcoin-testnet4-assumeutxo-150k-20261219/LIVE-TESTNET4-H167327-CANONICAL-CANDIDATE-20261220.json",
+  "earliest_open_epoch": 1797742537,
+  "local_open_epoch": 1797742537,
+  "our_work_since_anchor": 8590065666,
+  "parent": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+  "peer_ips": [
+    "167.86.82.90",
+    "77.90.35.156",
+    "103.165.192.205",
+    "103.165.192.202",
+    "103.165.192.203",
+    "103.165.192.204",
+    "103.165.192.206",
+    "103.165.192.207"
+  ],
+  "peers": {
+    "103.165.192.202": {
+      "advertised_services": 1032,
+      "block_epoch": 1797742536.6919968,
+      "clock_offset_lower": -0.6900150775909424,
+      "clock_offset_upper": 0.5231637954711914,
+      "end_epoch": 1797742545.734565,
+      "fresh_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "fresh_gate_epoch": 1797742529.8662431,
+      "fresh_gate_scheduled_epoch": 1797742529.690015,
+      "handshake_epoch": 1797742495.6901991,
+      "headers_epoch": 1797742536.6916301,
+      "initial_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "initial_gate_epoch": 1797742496.102617,
+      "peer_height": 167326,
+      "peer_safe_send_epoch": 1797742536.690015,
+      "peer_version": 70017,
+      "rejects": [],
+      "relay_mode": "greater_work_candidate",
+      "requests": [
+        {
+          "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+          "type": 1073741826
+        }
+      ],
+      "sent_hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+      "start_epoch": 1797742495.20149,
+      "status": "send_complete"
+    },
+    "103.165.192.203": {
+      "advertised_services": 1032,
+      "block_epoch": 1797742536.691613,
+      "clock_offset_lower": -0.6895711421966553,
+      "clock_offset_upper": 0.5233879089355469,
+      "end_epoch": 1797742545.7173471,
+      "fresh_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "fresh_gate_epoch": 1797742529.8659031,
+      "fresh_gate_scheduled_epoch": 1797742529.6895711,
+      "handshake_epoch": 1797742495.690061,
+      "headers_epoch": 1797742536.691564,
+      "initial_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "initial_gate_epoch": 1797742496.1025972,
+      "peer_height": 167326,
+      "peer_safe_send_epoch": 1797742536.6895711,
+      "peer_version": 70017,
+      "rejects": [],
+      "relay_mode": "greater_work_candidate",
+      "requests": [
+        {
+          "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+          "type": 1073741826
+        }
+      ],
+      "sent_hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+      "start_epoch": 1797742495.201633,
+      "status": "send_complete"
+    },
+    "103.165.192.204": {
+      "advertised_services": 1032,
+      "block_epoch": 1797742536.691839,
+      "clock_offset_lower": -0.6894700527191162,
+      "clock_offset_upper": 0.5232119560241699,
+      "end_epoch": 1797742545.719133,
+      "fresh_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "fresh_gate_epoch": 1797742529.865776,
+      "fresh_gate_scheduled_epoch": 1797742529.68947,
+      "handshake_epoch": 1797742495.6899898,
+      "headers_epoch": 1797742536.6917162,
+      "initial_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "initial_gate_epoch": 1797742496.098609,
+      "peer_height": 167326,
+      "peer_safe_send_epoch": 1797742536.68947,
+      "peer_version": 70017,
+      "rejects": [],
+      "relay_mode": "greater_work_candidate",
+      "requests": [
+        {
+          "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+          "type": 1073741826
+        }
+      ],
+      "sent_hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+      "start_epoch": 1797742495.201788,
+      "status": "send_complete"
+    },
+    "103.165.192.205": {
+      "advertised_services": 1032,
+      "block_epoch": 1797742536.6918259,
+      "clock_offset_lower": -0.6895430088043213,
+      "clock_offset_upper": 0.5233018398284912,
+      "end_epoch": 1797742545.740423,
+      "fresh_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "fresh_gate_epoch": 1797742529.8662689,
+      "fresh_gate_scheduled_epoch": 1797742529.689543,
+      "handshake_epoch": 1797742495.6898408,
+      "headers_epoch": 1797742536.691679,
+      "initial_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "initial_gate_epoch": 1797742496.102802,
+      "peer_height": 167326,
+      "peer_safe_send_epoch": 1797742536.689543,
+      "peer_version": 70017,
+      "rejects": [],
+      "relay_mode": "greater_work_candidate",
+      "requests": [
+        {
+          "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+          "type": 1073741826
+        }
+      ],
+      "sent_hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+      "start_epoch": 1797742495.201201,
+      "status": "send_complete"
+    },
+    "103.165.192.206": {
+      "advertised_services": 1032,
+      "block_epoch": 1797742536.692024,
+      "clock_offset_lower": -0.6896569728851318,
+      "clock_offset_upper": 0.5234889984130859,
+      "end_epoch": 1797742545.733163,
+      "fresh_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "fresh_gate_epoch": 1797742529.865963,
+      "fresh_gate_scheduled_epoch": 1797742529.689657,
+      "handshake_epoch": 1797742495.690133,
+      "headers_epoch": 1797742536.6920042,
+      "initial_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "initial_gate_epoch": 1797742496.102134,
+      "peer_height": 167326,
+      "peer_safe_send_epoch": 1797742536.689657,
+      "peer_version": 70017,
+      "rejects": [],
+      "relay_mode": "greater_work_candidate",
+      "requests": [
+        {
+          "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+          "type": 1073741826
+        }
+      ],
+      "sent_hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+      "start_epoch": 1797742495.2019641,
+      "status": "send_complete"
+    },
+    "103.165.192.207": {
+      "advertised_services": 1032,
+      "block_epoch": 1797742536.690007,
+      "clock_offset_lower": -0.6886320114135742,
+      "clock_offset_upper": 0.523414134979248,
+      "end_epoch": 1797742545.6943538,
+      "fresh_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "fresh_gate_epoch": 1797742529.864981,
+      "fresh_gate_scheduled_epoch": 1797742529.688632,
+      "handshake_epoch": 1797742495.6888692,
+      "headers_epoch": 1797742536.689984,
+      "initial_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "initial_gate_epoch": 1797742496.0963168,
+      "peer_height": 167326,
+      "peer_safe_send_epoch": 1797742536.688632,
+      "peer_version": 70017,
+      "rejects": [],
+      "relay_mode": "greater_work_candidate",
+      "requests": [
+        {
+          "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+          "type": 1073741826
+        }
+      ],
+      "sent_hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+      "start_epoch": 1797742495.202123,
+      "status": "send_complete"
+    },
+    "167.86.82.90": {
+      "advertised_services": 1032,
+      "block_epoch": 1797742536.7687318,
+      "clock_offset_lower": -0.7674269676208496,
+      "clock_offset_upper": 0.47593188285827637,
+      "end_epoch": 1797742545.771667,
+      "fresh_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "fresh_gate_epoch": 1797742530.020066,
+      "fresh_gate_scheduled_epoch": 1797742529.767427,
+      "handshake_epoch": 1797742495.7675068,
+      "headers_epoch": 1797742536.76871,
+      "initial_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "initial_gate_epoch": 1797742496.313823,
+      "peer_height": 167326,
+      "peer_safe_send_epoch": 1797742536.767427,
+      "peer_version": 70016,
+      "rejects": [],
+      "relay_mode": "greater_work_candidate",
+      "requests": [
+        {
+          "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+          "type": 1073741826
+        }
+      ],
+      "sent_hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+      "start_epoch": 1797742495.200338,
+      "status": "send_complete"
+    },
+    "77.90.35.156": {
+      "advertised_services": 1032,
+      "block_epoch": 1797742536.82631,
+      "clock_offset_lower": -0.8249578475952148,
+      "clock_offset_upper": 0.4551999568939209,
+      "end_epoch": 1797742545.829089,
+      "fresh_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "fresh_gate_epoch": 1797742530.086137,
+      "fresh_gate_scheduled_epoch": 1797742529.8249578,
+      "handshake_epoch": 1797742495.825176,
+      "headers_epoch": 1797742536.826292,
+      "initial_gate": {
+        "first_hash": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "height_delta": 1,
+        "parent_on_branch": true,
+        "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+        "work_since_anchor": 4295032833
+      },
+      "initial_gate_epoch": 1797742496.373992,
+      "peer_height": 167326,
+      "peer_safe_send_epoch": 1797742536.8249578,
+      "peer_version": 70016,
+      "rejects": [],
+      "relay_mode": "greater_work_candidate",
+      "requests": [
+        {
+          "hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+          "type": 1073741826
+        }
+      ],
+      "sent_hash": "00000000a82729ae00e045cc6135467dd5443166b541bb4d16ca20a22bc17bf5",
+      "start_epoch": 1797742495.20099,
+      "status": "send_complete"
+    }
+  },
+  "preconnect_epoch": 1797742495,
+  "readback_attempts": [
+    {
+      "epoch": 1797742561.193884,
+      "peers": [
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742556.526249,
+          "error": "AssertionError: ",
+          "ip": "167.86.82.90",
+          "start_epoch": 1797742545.833396
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742555.8021271,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "77.90.35.156",
+          "start_epoch": 1797742545.833707
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742560.104843,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.205",
+          "start_epoch": 1797742545.834146
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742560.79759,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.202",
+          "start_epoch": 1797742545.834572
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742561.1934452,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.203",
+          "start_epoch": 1797742545.834812
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742560.8054872,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.204",
+          "start_epoch": 1797742545.834979
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742555.6649978,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "103.165.192.206",
+          "start_epoch": 1797742545.8352058
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742555.6650739,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "103.165.192.207",
+          "start_epoch": 1797742545.835708
+        }
+      ]
+    },
+    {
+      "epoch": 1797742578.6651468,
+      "peers": [
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742578.664768,
+          "error": "AssertionError: ",
+          "ip": "167.86.82.90",
+          "start_epoch": 1797742565.260139
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742575.1540082,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "77.90.35.156",
+          "start_epoch": 1797742565.260298
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742576.299597,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.205",
+          "start_epoch": 1797742565.260423
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742576.511585,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.202",
+          "start_epoch": 1797742565.260535
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742575.895411,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.203",
+          "start_epoch": 1797742565.260628
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742575.903726,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.204",
+          "start_epoch": 1797742565.260729
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742574.9062269,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "103.165.192.206",
+          "start_epoch": 1797742565.260841
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742574.9061272,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "103.165.192.207",
+          "start_epoch": 1797742565.2610009
+        }
+      ]
+    },
+    {
+      "epoch": 1797742593.729821,
+      "peers": [
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742593.372899,
+          "error": "AssertionError: ",
+          "ip": "167.86.82.90",
+          "start_epoch": 1797742582.733431
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742592.6670709,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "77.90.35.156",
+          "start_epoch": 1797742582.733757
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742593.4477031,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.205",
+          "start_epoch": 1797742582.734015
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742593.729557,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.202",
+          "start_epoch": 1797742582.734337
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742593.3090298,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.203",
+          "start_epoch": 1797742582.734622
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742593.549088,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.204",
+          "start_epoch": 1797742582.7347589
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742592.3135371,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "103.165.192.206",
+          "start_epoch": 1797742582.734911
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742592.313746,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "103.165.192.207",
+          "start_epoch": 1797742582.735086
+        }
+      ]
+    },
+    {
+      "epoch": 1797742611.240698,
+      "peers": [
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742608.381851,
+          "error": "AssertionError: ",
+          "ip": "167.86.82.90",
+          "start_epoch": 1797742597.738903
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742607.60194,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "77.90.35.156",
+          "start_epoch": 1797742597.7392771
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742608.387269,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.205",
+          "start_epoch": 1797742597.7395499
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742611.240386,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.202",
+          "start_epoch": 1797742597.739728
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742610.194093,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.203",
+          "start_epoch": 1797742597.739871
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742608.44131,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.204",
+          "start_epoch": 1797742597.740025
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742607.35474,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "103.165.192.206",
+          "start_epoch": 1797742597.740144
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742607.354822,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "103.165.192.207",
+          "start_epoch": 1797742597.7402508
+        }
+      ]
+    },
+    {
+      "epoch": 1797742626.84768,
+      "peers": [
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742626.8102322,
+          "error": "AssertionError: ",
+          "ip": "167.86.82.90",
+          "start_epoch": 1797742615.317753
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742625.253236,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "77.90.35.156",
+          "start_epoch": 1797742615.317884
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742626.8473222,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.205",
+          "start_epoch": 1797742615.318007
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742626.7196312,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.202",
+          "start_epoch": 1797742615.318114
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742626.2657979,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.203",
+          "start_epoch": 1797742615.318263
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742626.38573,
+          "error": "AssertionError: ",
+          "ip": "103.165.192.204",
+          "start_epoch": 1797742615.318441
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742625.074553,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "103.165.192.206",
+          "start_epoch": 1797742615.3185432
+        },
+        {
+          "block": {
+            "timeout": true
+          },
+          "end_epoch": 1797742625.074682,
+          "header_tip": {
+            "first_hash": "000000008be72c1c4b0b4917324f4ccb421b31b62421dfe6d3940a2fa76841d7",
+            "height_delta": 2,
+            "parent_on_branch": false,
+            "tip": "00000000582966835f72d168b5daa59ff62ad5fbda30f35a80f92116cca6d4b4",
+            "work_since_anchor": 8590065666
+          },
+          "ip": "103.165.192.207",
+          "start_epoch": 1797742615.318639
+        }
+      ]
+    }
+  ],
+  "schema": "particleaccelerator.testnet4.canonical-child-persistent-relay.v1",
+  "send_complete_epoch": 1797742545.8316212,
+  "started_utc": "2026-12-20T04:47:06.823099+00:00",
+  "status": "sent_without_exact_child_readback"
+}

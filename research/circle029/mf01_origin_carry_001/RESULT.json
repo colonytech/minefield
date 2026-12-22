@@ -1,0 +1,68 @@
+{
+  "schema": "minefield.circle029.origin-backed-carry.result.v1",
+  "status": "PASS_MF01_THREE_ORIGIN_FRACTIONAL_CONTINUATION",
+  "paired_results_equal": true,
+  "network": "regtest",
+  "source_sha256": "779d841d001ca10da8f3018c95341b259aba788dbcd3fe043abb3e04c44092de",
+  "patched_binary_sha256": "4d098facda022586fca468e1ac86a188d783391504b5e7280de5cf1387ccc52e",
+  "stock_binary_sha256": "a4739b7ffcd518528f924236b1e92b7d32bf5d4f7b11d7821929dc9d5bec012b",
+  "old_two_origin_control": {
+    "status": "PASS_MF01_MATURED_CROSS_EPOCH_REDEMPTION",
+    "txid": "78251e4e280b4ba289a432276e95dfab357f99a43ac3fcc140bcfba5b9b70d6c",
+    "block107": "681684e4418080d84c5db204a44f74fdbee7f7af60017a5b6863cf943fe1213f"
+  },
+  "first_redemption": {
+    "block108": "3f5d318954641a5bbe511c737d2f79df6c84fcceee85a384454e59c60511d431",
+    "txid": "529d221b20cdaf1ce9a1c21d10655b93e8c2805dcf03efea89c0bb89ae3819ff",
+    "input_sats": 5997,
+    "payout_sats": 5996,
+    "residual_sats": 1,
+    "fee_sats": 0,
+    "origin_depths": [
+      102,
+      101,
+      100
+    ],
+    "residual_root": "8163ec005e9fd3572c77cff0d62bd12c90b272a48ae597186f0dcda41e4fadde",
+    "residual_claims": [
+      {
+        "script": "522066f75994af4ce28abcb91500f9343ba3d8bdaad0556c463d51801ecfb3a4cc4e",
+        "subunits": "442500495070143"
+      },
+      {
+        "script": "5220b994bb171f5530a092f1af88b0a10190cefcaf4c53bd7dbc80ee390abc38c0c5",
+        "subunits": "18446301573214481473"
+      }
+    ]
+  },
+  "continuation": {
+    "block109": "0848ab6848c05a75e58fde5d073b7b3a7e46c8a158fdc89861c4125fd32f3b51",
+    "txid": "7123cb26f10330796d299c9a92ac5ae6ddff5291bf1591baf72427a4ae0c4bc7",
+    "prior_residual_input_sats": 1,
+    "mature_origin9_input_sats": 2000,
+    "origin9_depth": 100,
+    "direct_sats": 2000,
+    "residual_sats": 1,
+    "fee_sats": 0,
+    "input_subunits": "36911934891492812783616",
+    "output_subunits": "36911934891492812783616",
+    "new_residual_root": "aa62d396a625df1ae4dac4999aeddcdb0537e28aa9f9940af4d3a211faf20968"
+  },
+  "stock_accepted_mutants": true,
+  "patched_rejections": {
+    "destination_substitution": "bad-mf01-vault-payout",
+    "ledger_bitflip": "bad-mf01-vault-root",
+    "origin_bitflip": "bad-mf01-vault-origin",
+    "residual_root_substitution": "bad-mf01-vault-residual",
+    "residual_diversion": "bad-mf01-vault-shape"
+  },
+  "limitations": [
+    "isolated regtest RPC",
+    "P2WSH surrogate",
+    "coinbase-only origin blocks",
+    "common lock",
+    "zero fee",
+    "node picojoules signer-attested",
+    "native P2MR and public activation open"
+  ]
+}

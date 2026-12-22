@@ -1,0 +1,258 @@
+diff --git a/src/minefield/consensus.h b/src/minefield/consensus.h
+--- a/src/minefield/consensus.h
++++ b/src/minefield/consensus.h
+@@ -27,5 +27,6 @@
+ #include <set>
+ #include <string>
+ #include <time.h>
++#include <tuple>
+ #include <utility>
+ #include <vector>
+@@ -61,13 +62,24 @@
+ struct Member { uint64_t first{0}; uint64_t count{0}; CScript script; };
+ struct Plan { Digest program{}; CScript provider; std::vector<Member> members; };
+-struct Packet { uint8_t version{1}; uint32_t height{0}; Digest network{}; Digest source{}; Plan plan; std::vector<uint64_t> nonces; };
++struct Signal { uint32_t merkle_seq{0}; uint32_t version{0}; uint32_t time{0}; uint32_t nonce{0}; };
++struct Packet {
++    uint8_t version{1}; uint32_t height{0}; Digest network{}; Digest source{}; Plan plan;
++    std::vector<uint64_t> nonces;
++    std::array<unsigned char,74> coinbase_template{};
++    std::vector<Signal> signals;
++};
+ static constexpr uint32_t VERSION_LANE_MASK = 0x0001e000u;
++static constexpr uint32_t VERSION_ROLL_MASK = 0x1fffffe0u;
+ static constexpr uint64_t VERSIONED_SHARE_SPACE = 1ULL << 36;
+ inline uint64_t ShareKey(const Packet& packet, const CBlockHeader& header)
+ {
+-    return packet.version == 2 ?
++    return packet.version >= 2 ?
+         (uint64_t((uint32_t(header.nVersion) & VERSION_LANE_MASK) >> 13) << 32) |
+             uint64_t(header.nNonce) : uint64_t(header.nNonce);
++}
++inline uint64_t SignalLeaseKey(const Signal& signal)
++{
++    return (uint64_t((signal.version & VERSION_LANE_MASK) >> 13) << 32) | signal.nonce;
+ }
+ inline CBlockHeader HeaderForKey(const CBlockHeader& base, const Packet& packet, uint64_t key)
+ {
+@@ -110,19 +122,26 @@
+     WriteLE32(out.data()+72, header.nBits);
+     return out;
+ }
+-inline Digest Source(const Digest& network, const CBlockHeader& header, uint8_t packet_version=1)
++inline Digest Source(const Digest& network, const CBlockHeader& header, const Packet& packet)
+ {
+     static constexpr unsigned char v1_domain[] = "MineField/Source/v2";
+     static constexpr unsigned char v2_domain[] = "MineField/Source/v3";
++    static constexpr unsigned char v3_domain[] = "MineField/Source/v4";
+     auto prefix = Prefix(header);
+-    if (packet_version == 2) {
++    if (packet.version == 2) {
+         WriteLE32(prefix.data(), uint32_t(header.nVersion) & ~VERSION_LANE_MASK);
++    } else if (packet.version == 3) {
++        WriteLE32(prefix.data(), uint32_t(header.nVersion) & ~VERSION_ROLL_MASK);
++        WriteLE32(prefix.data()+68, header.nTime & ~4095u);
+     }
+     Digest out{};
+     CSHA256 hash;
+-    if (packet_version == 2) hash.Write(v2_domain, sizeof(v2_domain));
++    if (packet.version == 3) hash.Write(v3_domain, sizeof(v3_domain));
++    else if (packet.version == 2) hash.Write(v2_domain, sizeof(v2_domain));
+     else hash.Write(v1_domain, sizeof(v1_domain));
+-    hash.Write(network.data(), network.size()).Write(prefix.data(), prefix.size()).Finalize(out.data());
++    hash.Write(network.data(), network.size()).Write(prefix.data(), prefix.size());
++    if (packet.version == 3) hash.Write(packet.coinbase_template.data(), packet.coinbase_template.size());
++    hash.Finalize(out.data());
+     return out;
+ }
+ inline Digest WorkId(const Digest& network, const CBlockHeader& header, uint32_t nonce)
+@@ -155,7 +174,7 @@
+ {
+     if (bytes.size() > MAX_PAYLOAD) { reason="bad-mf-size"; return false; }
+     Reader r(bytes); std::array<unsigned char,4> magic{}; uint8_t version;
+-    if (!r.take(4,magic.data()) || magic != MAGIC || !r.u8(version) || (version != 1 && version != 2)) { reason="bad-mf-version"; return false; }
++    if (!r.take(4,magic.data()) || magic != MAGIC || !r.u8(version) || (version != 1 && version != 2 && version != 3)) { reason="bad-mf-version"; return false; }
+     out.version=version;
+     if (!r.u32(out.height) || !r.take(32,out.network.data()) || !r.take(32,out.source.data()) || !r.take(32,out.plan.program.data()) || !r.script(out.plan.provider)) { reason="bad-mf-format"; return false; }
+     uint16_t n;
+@@ -165,18 +184,37 @@
+     uint64_t previous_end=0;
+     for (uint16_t i=0; i<n; ++i) {
+         Member m;
+-        if (!(version == 2 ? r.u64(m.first) : ([&](){uint32_t first; if(!r.u32(first)) return false; m.first=first; return true;})()) ||
++        if (!(version >= 2 ? r.u64(m.first) : ([&](){uint32_t first; if(!r.u32(first)) return false; m.first=first; return true;})()) ||
+             !r.u64(m.count) || !r.script(m.script)) { reason="bad-mf-format"; return false; }
+-        const uint64_t limit=version == 2 ? VERSIONED_SHARE_SPACE : (1ULL<<32);
++        const uint64_t limit=version >= 2 ? VERSIONED_SHARE_SPACE : (1ULL<<32);
+         if (m.count == 0 || m.count > limit || m.first >= limit ||
+             m.count > limit-m.first || (i && m.first<previous_end)) { reason="bad-mf-leases"; return false; }
+         if (!scripts.insert(m.script).second) { reason="bad-mf-owner-duplicate"; return false; }
+         previous_end=m.first+m.count;
+         out.plan.members.push_back(std::move(m));
+     }
++    if (version == 3 && !r.take(out.coinbase_template.size(),out.coinbase_template.data())) {
++        reason="bad-mf-template"; return false;
++    }
+     if (!r.u16(n) || n > MAX_SHARES) { reason="bad-mf-share-count"; return false; }
+     out.nonces.clear(); out.nonces.reserve(n);
++    out.signals.clear(); out.signals.reserve(version == 3 ? n : 0);
+     for (uint16_t i=0;i<n;++i) {
++        if (version == 3) {
++            Signal signal;
++            if (!r.u32(signal.merkle_seq) || !r.u32(signal.version) ||
++                !r.u32(signal.time) || !r.u32(signal.nonce)) { reason="bad-mf-signal"; return false; }
++            if (i) {
++                const Signal& prev=out.signals.back();
++                if (std::tie(signal.merkle_seq,signal.version,signal.time,signal.nonce) <=
++                    std::tie(prev.merkle_seq,prev.version,prev.time,prev.nonce)) {
++                    reason="bad-mf-signal-order"; return false;
++                }
++            }
++            out.nonces.push_back(SignalLeaseKey(signal));
++            out.signals.push_back(signal);
++            continue;
++        }
+         uint64_t key;
+         if (version == 2) {
+             if (!r.u64(key) || key >= VERSIONED_SHARE_SPACE) { reason="bad-mf-share-key"; return false; }
+@@ -201,6 +239,26 @@
+     CSHA256().Write(data.data(), data.size()).Finalize(first.data());
+     CSHA256().Write(first.data(), first.size()).Finalize(second.data());
+     return second;
++}
++inline CBlockHeader HeaderForIndex(const CBlockHeader& base,const Packet& packet,size_t index)
++{
++    if (packet.version != 3) return HeaderForKey(base,packet,packet.nonces[index]);
++    const Signal& signal=packet.signals[index];
++    Bytes coinbase(packet.coinbase_template.begin(),packet.coinbase_template.end());
++    for (size_t i=0;i<4;++i) coinbase[48+i]=static_cast<unsigned char>(signal.merkle_seq >> (24-8*i));
++    const Digest root=DoubleSHA(coinbase);
++    CBlockHeader out=base;
++    std::copy(root.begin(),root.end(),out.hashMerkleRoot.begin());
++    out.nVersion=int32_t(signal.version);
++    out.nTime=signal.time;
++    out.nNonce=signal.nonce;
++    return out;
++}
++inline bool SignalAllowed(const CBlockHeader& base,const Packet& packet,const Signal& signal)
++{
++    if (packet.version!=3) return true;
++    return (signal.version & ~VERSION_ROLL_MASK)==(uint32_t(base.nVersion) & ~VERSION_ROLL_MASK) &&
++           (signal.time & ~4095u)==(base.nTime & ~4095u);
+ }
+ inline CScript MF01Script(const Digest& root)
+ {
+@@ -286,9 +344,10 @@
+     std::vector<std::pair<Digest,Digest>> sorted;
+     sorted.reserve(packet.nonces.size());
+     arith_uint256 net_target; net_target.SetCompact(base.nBits);
+-    for (uint64_t key : packet.nonces) {
++    for (size_t i=0;i<packet.nonces.size();++i) {
++        const uint64_t key=packet.nonces[i];
+         const int owner=Owner(packet.plan, key);
+-        CBlockHeader header=HeaderForKey(base, packet, key);
++        CBlockHeader header=HeaderForIndex(base,packet,i);
+         const uint256 digest=header.GetHash();
+         arith_uint256 achieved=UintToArith256(digest);
+         const arith_uint256 effective=achieved>net_target ? achieved : net_target;
+@@ -342,11 +401,17 @@
+     out.insert(out.end(),p.network.begin(),p.network.end()); out.insert(out.end(),p.source.begin(),p.source.end()); out.insert(out.end(),p.plan.program.begin(),p.plan.program.end());
+     PutScript(out,p.plan.provider); Put16(out,p.plan.members.size());
+     for (const auto& m:p.plan.members) {
+-        if (p.version == 2) Put64(out,m.first); else Put32(out,uint32_t(m.first));
++        if (p.version >= 2) Put64(out,m.first); else Put32(out,uint32_t(m.first));
+         Put64(out,m.count); PutScript(out,m.script);
+     }
++    if (p.version == 3) out.insert(out.end(),p.coinbase_template.begin(),p.coinbase_template.end());
+     Put16(out,p.nonces.size());
+-    for (uint64_t key:p.nonces) {
++    if (p.version == 3) {
++        for (const Signal& signal:p.signals) {
++            Put32(out,signal.merkle_seq); Put32(out,signal.version);
++            Put32(out,signal.time); Put32(out,signal.nonce);
++        }
++    } else for (uint64_t key:p.nonces) {
+         if (p.version == 2) Put64(out,key); else Put32(out,uint32_t(key));
+     }
+     return out;
+@@ -388,14 +453,18 @@
+     if (!direct && packet.version == 1 && !packet.nonces.empty()) retained.Write(prefix.data(),64);
+     unsigned char tail[16]; std::memcpy(tail,prefix.data()+64,12);
+     const auto target=ShareTarget(parent,consensus);
+-    stats.sha_compressions=direct || packet.version == 2 || packet.nonces.empty() ? 0 : 1;
+-    for (uint64_t key:packet.nonces) {
++    stats.sha_compressions=direct || packet.version >= 2 || packet.nonces.empty() ? 0 : 1;
++    for (size_t i=0;i<packet.nonces.size();++i) {
++        const uint64_t key=packet.nonces[i];
+         int owner=Owner(packet.plan,key);
+         if (owner<0) { reason="bad-mf-work-lease"; return false; }
+         uint256 digest;
+-        if (direct || packet.version == 2) {
+-            CBlockHeader header=HeaderForKey(parent,packet,key);
+-            digest=header.GetHash(); stats.sha_compressions+=3;
++        if (direct || packet.version >= 2) {
++            if (packet.version==3 && !SignalAllowed(parent,packet,packet.signals[i])) {
++                reason="bad-mf-signal-window"; return false;
++            }
++            CBlockHeader header=HeaderForIndex(parent,packet,i);
++            digest=header.GetHash(); stats.sha_compressions+=packet.version==3 ? 6 : 3;
+         } else {
+             WriteLE32(tail+12,uint32_t(key)); unsigned char first[32];
+             CSHA256(retained).Write(tail,sizeof(tail)).Finalize(first);
+@@ -454,7 +523,7 @@
+                             const NodeCarrier* carrier=nullptr)
+ {
+     CBlock base=block;
+-    Packet empty=packet; empty.source={}; empty.nonces.clear();
++    Packet empty=packet; empty.source={}; empty.nonces.clear(); empty.signals.clear();
+     CMutableTransaction cb(*block.vtx[0]); cb.vout[0].scriptPubKey=CScript()<<OP_RETURN<<Serialize(empty);
+     // Both variable commitments are normalized before deriving the share source.
+     // The final MF01 root is filled only after source-bound shares are known.
+@@ -485,9 +554,10 @@
+                                      parent.vtx[0]->vout.size()-3,&carrier);
+     arith_uint256 net_target; net_target.SetCompact(base.nBits);
+     std::map<CScript,Wide> weights;
+-    for (uint64_t key:packet.nonces) {
++    for (size_t i=0;i<packet.nonces.size();++i) {
++        const uint64_t key=packet.nonces[i];
+         const int owner=Owner(packet.plan,key);
+-        const CBlockHeader trial=HeaderForKey(base,packet,key);
++        const CBlockHeader trial=HeaderForIndex(base,packet,i);
+         weights[packet.plan.members[size_t(owner)].script]+=AchievedWork(trial.GetHash(),net_target);
+     }
+     const int winner=Owner(packet.plan,ShareKey(packet,parent));
+@@ -753,7 +823,7 @@
+ {
+     Packet current;
+     if(!FromCoinbase(*block.vtx[0],current,stats,reason)) return false;
+-    if(current.version == 2 && height < MIXED_HEIGHT) { reason="bad-mf-version-height"; return false; }
++    if(current.version >= 2 && height < MIXED_HEIGHT) { reason="bad-mf-version-height"; return false; }
+     if(current.height!=uint32_t(height)) { reason="bad-mf-height"; return false; }
+     const auto network=Network(params);
+     if(current.network!=network) { reason="bad-mf-network"; return false; }
+@@ -807,12 +877,13 @@
+         const size_t node_index=1+expected.size()+(settled && settled->vault ? 1 : 0);
+         const CBlock base=BaseCandidate(block,current,signet,node_index+(mixed ? 1 : 0),
+                                          node_index,mixed ? &carrier : nullptr);
+-        if(current.source!=Source(network,base,current.version)) { reason="bad-mf-source"; return false; }
++        if(current.source!=Source(network,base,current)) { reason="bad-mf-source"; return false; }
+         std::vector<uint32_t> counts;
+         if(!CountShares(base,current,params.GetConsensus(),direct,counts,stats,reason)) return false;
+         std::set<Digest> ids;
+-        for (uint64_t key:current.nonces) {
+-            const auto header=HeaderForKey(base,current,key);
++        for (size_t i=0;i<current.nonces.size();++i) {
++            const uint64_t key=current.nonces[i];
++            const auto header=HeaderForIndex(base,current,i);
+             if(!ids.insert(WorkId(network,header,uint32_t(key))).second) { reason="bad-mf01-duplicate"; return false; }
+         }
+         expected_root=MF01Root(network,base,current,mixed ? &carrier : nullptr);
+@@ -820,7 +891,7 @@
+     if (mixed) {
+         const size_t node_index=1+expected.size()+(settled && settled->vault ? 1 : 0);
+         const CBlock base=BaseCandidate(block,current,signet,node_index+1,node_index,&carrier);
+-        const Digest source=Source(network,base,current.version);
++        const Digest source=Source(network,base,current);
+         for (const auto& receipt:carrier.receipts) if (receipt.id!=NodeId(network,source,receipt)) {
+             reason="bad-mf01-node-id"; return false;
+         }

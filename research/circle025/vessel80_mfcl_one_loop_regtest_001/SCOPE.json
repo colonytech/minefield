@@ -1,0 +1,36 @@
+{
+  "schema": "minefield.vessel80-mfcl-v3-one-live-loop.scope.v1",
+  "parent_public_lab": "colonytech/minefield@29304ffc72635e9afb16b42736337d5706232802/research/circle024/mfcl_v3_fullsize_signal_001",
+  "private_native_engine": "colonytech/particleaccelerator@693f69e4098ab62cc23fc6a09cde0e4417e33ce7",
+  "hardware": "Apple M1",
+  "network": "fresh isolated regtest; one connected stock Core 28.1 source and MFCL-v3-patched Core 28.1 receiver, each unpruned and networkactive",
+  "single_command": "python3 research/circle025/vessel80_mfcl_one_loop_regtest_001/one_loop.py",
+  "command_start": "The runner starts fresh nodes, preloads h1-h4, and connects the stock and patched peers. It starts the measured job at stock getblocktemplate for h5.",
+  "command_end": "Stock submitblock accepts h5 and h6. The connected patched peer advances to each tip by P2P and returns byte-identical block data for both heights.",
+  "wall_scope": "Monotonic time from the fresh stock getblocktemplate call to patched peer h6 exact block readback. Node startup, h1-h4 preload, and peer handshake precede this interval.",
+  "native_job": "4,194,304 real coinbase Merkle roots from 65,536 cavities x 64 repetitions; native Hamming-admissible 2^68 header-coordinate representation per root",
+  "rate_scope": "The YH/s figure counts native represented Hamming-admissible coordinates per fused GPU second. Exact Bitcoin SHA256d checks occur on every emitted coordinate and are counted separately.",
+  "saved_files": [
+    "one_loop.py",
+    "RESULT.json",
+    "proof/one-loop-receipt.json",
+    "proof/native-job.json",
+    "proof/native-raw.json",
+    "proof/fixture-result.json",
+    "proof/valid-block5.hex",
+    "proof/valid-block6.hex",
+    "verify_saved.py"
+  ],
+  "limits": [
+    "The Hamming selector does not have a Bitcoin target-preserving completeness proof. The 1,024-entry ring retains 1,024 of 1,385 raw selector hits; 361 were not inspected by exact SHA256d.",
+    "The 2^68-per-root coordinate domain is a representation count, not 2^68 independent Bitcoin SHA256d evaluations per root.",
+    "The observed source and receiver use isolated regtest and local P2P. Public testnet4 propagation and BIP adoption are separate network gates."
+  ],
+  "replay_environment": {
+    "PA_VESSEL80_BINARY": "path to private Vessel80 binary built from the listed particleaccelerator revision",
+    "MFCL_V3_STOCK_BITCOIND": "path to stock Core 28.1 bitcoind",
+    "MFCL_V3_PATCHED_BITCOIND": "path to circle023 MFCL-v3 patched Core 28.1 bitcoind",
+    "MFCL_V3_CORE_FUNCTIONAL": "path to Core 28.1 test/functional for the block serializer",
+    "MFCL_V3_OUT": "optional isolated output directory; defaults to this package's run directory"
+  }
+}

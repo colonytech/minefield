@@ -1,0 +1,108 @@
+{
+  "schema": "colony.minefield.circle015.exact-regtest.v1",
+  "status": "PASS_STOCK_CORE_28_1_REGTEST",
+  "date_utc": "2026-12-19",
+  "network": "isolated regtest",
+  "stock_core_version": "28.1",
+  "stock_core_arm64_tar_sha256": "abf4d2f7ebda6284e2246bce3591bcf161c114e370c0443ccc049b2728dc7e20",
+  "stock_core_sha256sums_match": true,
+  "source_provenance": {
+    "exact_65536_private_commit": "c3e1c5d1337dbab626792e5f30de60ca203b8f3f",
+    "nested_no_tape_private_commit": "052e3ce4b2172fef8359a2ed82b7ba8928ffd7cc",
+    "exact_engine_source_sha256": "62e094605b775b8ac130204cadfafc7b90e24c2c84158f0d8cfcd90eb55698ba",
+    "nested_engine_source_sha256": "5dc3258775568fb44bfe48312d50770c390f845c43ed7bbbd4aef5d2f081b162",
+    "private_exact_result_sha256": "97701b4e281da73e2579b164c194e30d8f776844c567e736a843a2790752441a",
+    "private_nested_result_sha256": "8244a29246fcdcea9a9756b41d203fa63a2212d78a4985edc0a83fe1e0cccf9f",
+    "private_nested_stock_result_sha256": "aff9411dc3aac150499755e1bc989d7e750f7b2d9be25e8fd58e0ef16a0072fe"
+  },
+  "blocks": [
+    {
+      "path": "fixtures/block-65536.hex",
+      "bytes": 240,
+      "sha256": "279e5913b301812ab2725154317d4f0b1c1b2474eedeb0436f158348c709da00",
+      "block_hash": "00035ef8c41b807317a13e01f0cfca4fb39287ff65794277b38ab734c57101a7",
+      "header_hex": "0000002006226e46111a0b59caaf126043eb5bbf28c34f3a5e332a1fc7b2b73cf188910fe3719d5dfc838639d9664861a460f54fbda4dee2741d0a380b215436ad06ea1899d3266bffff7f202a000000",
+      "previous_hash": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+      "merkle_root": "18ea06ad3654210b380a1d74e2dea4bd4ff560a4614866d9398683fc5d9d71e3",
+      "bits": "207fffff",
+      "nonce": 42,
+      "submitblock_result": null,
+      "stock_core_height": 1,
+      "stock_core_tip": "00035ef8c41b807317a13e01f0cfca4fb39287ff65794277b38ab734c57101a7"
+    },
+    {
+      "path": "fixtures/block-nested-d3.hex",
+      "bytes": 240,
+      "sha256": "16ea3aad0323b55d042fd5adc21d53d49b2547be0bd6d74bf54babea4e19a26d",
+      "block_hash": "7e8d01b38306cc19417c289800df94871758f0d7547d80fa514bf7d1a5e3cfc9",
+      "header_hex": "0000002006226e46111a0b59caaf126043eb5bbf28c34f3a5e332a1fc7b2b73cf188910fe3719d5dfc838639d9664861a460f54fbda4dee2741d0a380b215436ad06ea1899d3266bffff7f2010000000",
+      "previous_hash": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+      "merkle_root": "18ea06ad3654210b380a1d74e2dea4bd4ff560a4614866d9398683fc5d9d71e3",
+      "bits": "207fffff",
+      "nonce": 16,
+      "submitblock_result": null,
+      "stock_core_height": 1,
+      "stock_core_tip": "7e8d01b38306cc19417c289800df94871758f0d7547d80fa514bf7d1a5e3cfc9"
+    }
+  ],
+  "exact_65536": {
+    "distinct_complete_80b_sha256d_headers": 65536,
+    "elapsed_s": 0.0228,
+    "rate_mhs": 2.87,
+    "groups_of_16": 4096,
+    "recorded_group_minima_matching_prefix_target": 270,
+    "recorded_hits_sha256": "12ef67e722555d170a167e7a47dd85e4cb34a8aee085cf7ae97d7ce63ca76b70",
+    "cpu_all_group_minima_parity": true,
+    "state_inverse_errors": 0,
+    "hit_overflow": 0,
+    "engine_path": "grouped sha-guided.mm exact SHA256d path",
+    "timing_scope": "host elapsed including GPU launch; separate from the native reversible roundtrip"
+  },
+  "nested_no_tape": {
+    "job_bytes": 120,
+    "output_bytes": 52,
+    "per_leaf_tape_bytes": 0,
+    "device": "Apple M1",
+    "probes": [
+      {
+        "depth": 1,
+        "exact_distinct_80b_headers": 16,
+        "cpu_all_sha_target_first_witness_parity": true,
+        "target_hits": 10,
+        "winner_nonce": 16,
+        "winner_hash": "7e8d01b38306cc19417c289800df94871758f0d7547d80fa514bf7d1a5e3cfc9",
+        "gpu_ms": 15.334917,
+        "peak_rss_bytes": 13582336,
+        "round_restore_errors": 0,
+        "scratch_restore_errors": 0
+      },
+      {
+        "depth": 2,
+        "exact_distinct_80b_headers": 256,
+        "cpu_all_sha_target_first_witness_parity": true,
+        "target_hits": 123,
+        "winner_nonce": 16,
+        "winner_hash": "7e8d01b38306cc19417c289800df94871758f0d7547d80fa514bf7d1a5e3cfc9",
+        "gpu_ms": 150.557458,
+        "peak_rss_bytes": 13680640,
+        "round_restore_errors": 0,
+        "scratch_restore_errors": 0
+      },
+      {
+        "depth": 3,
+        "exact_distinct_80b_headers": 4096,
+        "cpu_all_sha_target_first_witness_parity": true,
+        "target_hits": 2037,
+        "winner_nonce": 16,
+        "winner_hash": "7e8d01b38306cc19417c289800df94871758f0d7547d80fa514bf7d1a5e3cfc9",
+        "gpu_ms": 2456.879125,
+        "peak_rss_bytes": 13697024,
+        "round_restore_errors": 0,
+        "scratch_restore_errors": 0
+      }
+    ],
+    "cpu_all_leaf_sha_target_first_witness_parity": true,
+    "stock_core_accepted_depth": 3
+  },
+  "scope": "Two accepted, re-solved block-1 regtest fixtures. Exact SHA256d coverage is 65,536 headers in one engine and 16/256/4,096 in the nested selector. Memory stays bounded for the measured nested depths, while physical time rises with exact coverage. No 500 YH/s throughput proof and no public testnet acceptance."
+}

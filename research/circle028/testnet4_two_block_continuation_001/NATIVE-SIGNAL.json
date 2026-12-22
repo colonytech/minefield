@@ -1,0 +1,25 @@
+{
+  "schema": "minefield.circle028.native-signal.v1",
+  "source_commit": "693f69e4098ab62cc23fc6a09cde0e4417e33ce7",
+  "job": {
+    "parent": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+    "height": 167326,
+    "earliest": 1797748536,
+    "selected_seq": 1589922,
+    "selected_time": 1797748537
+  },
+  "device": "Apple M1",
+  "represented_roots": 4194304,
+  "emitted_sha_checks": 1024,
+  "valid_time_hits": 539,
+  "target_hits": 0,
+  "errors": {
+    "coord_ieee754_restore_errors": 0,
+    "pass_h_decode_errors": 0,
+    "state_uncompute_errors": 0
+  },
+  "fused_ms": 150.5267,
+  "selected_native_score": "000000000000000007a0241c6a516c00d005419c1a298448512d60452047c70d",
+  "selected_exact_hash": "fa729a3e85ffcfe96632ec6efd7aed9751e7f9b70adca869054e27ef4e8fa01a",
+  "scope": "Native Hamming-admissible coordinate domain. Exact Bitcoin SHA256d target checks are counted separately."
+}

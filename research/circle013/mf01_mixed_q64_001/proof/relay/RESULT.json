@@ -1,0 +1,808 @@
+{
+  "schema": "minefield.circle013.mf01-mixed-connected-signet.v1",
+  "network": "isolated custom P2PK signet",
+  "challenge": "2102fe8d1eb1bcb3432b1db5833ff5f2226d9cb5e65cee430558c18ed3a3c86ce1afac",
+  "public_peers": 0,
+  "source_sha256": "6c53d09d7b4b31bd187ea01b3e1e8bd6e89a6cd97b7af4b176958afa6c3b75fe",
+  "patched_binary_sha256": "eb9b63236cd9d7848867c6e4f8f27253b325a5c38758043a5d0458bf72081272",
+  "stock_binary_sha256": "c2e73c31a0b371bd0721bc8bb6d199736fa1f3d2bb45edb7c8056eab3cec168a",
+  "fixtures": {
+    "block1": {
+      "sha256": "c8dbdbe7af5c7c8b9bc070a77249b3cdc9e151dd6beb8356269de0b53a3c2102",
+      "blockhash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51"
+    },
+    "block2": {
+      "sha256": "3168e6d6fba94a425641cb44c1116b4092d44eeb1a6ea2fae564eb6f91bdebb6",
+      "blockhash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036"
+    },
+    "block3": {
+      "sha256": "80ad2985e3fe6fcaf76528f1ac1582f87681e7ea5a825935224913f4f4a6569a",
+      "blockhash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5"
+    },
+    "block4": {
+      "sha256": "2f0b473a9dfb55a93d557b95c6dbbcd0a32653007086dfba658627649bb493bc",
+      "blockhash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677"
+    },
+    "block5": {
+      "sha256": "474cfe64c6636bce7a896d99f4c7eccc756005365899c7a495d8bd2c21f5b3f6",
+      "blockhash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a"
+    },
+    "block6": {
+      "sha256": "d3ae066f077541570a68830f6ded5582d479bb302df571e08d1166edc45aa68b",
+      "blockhash": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67"
+    },
+    "vault_root_bitflip": {
+      "sha256": "c285b4926ee30efbb2727cfca0960df79e9ea18f4cae99463c49481a1e5fb21d",
+      "blockhash": "0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e"
+    }
+  },
+  "phases": {
+    "valid": {
+      "mode": "valid_relay",
+      "blocks": {
+        "block1": {
+          "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+          "producer_submitblock": null,
+          "nodes": {
+            "patched0": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "stock": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block2": {
+          "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+          "producer_submitblock": null,
+          "nodes": {
+            "patched0": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "stock": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block3": {
+          "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+          "producer_submitblock": null,
+          "nodes": {
+            "patched0": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            },
+            "stock": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block4": {
+          "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+          "producer_submitblock": null,
+          "nodes": {
+            "patched0": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            },
+            "stock": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block5": {
+          "hash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+          "producer_submitblock": null,
+          "nodes": {
+            "patched0": {
+              "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+              "height": 5,
+              "getblock": {
+                "hash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+                "height": 5,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+              "height": 5,
+              "getblock": {
+                "hash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+                "height": 5,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+              "height": 5,
+              "getblock": {
+                "hash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+                "height": 5,
+                "confirmations": 1
+              }
+            },
+            "stock": {
+              "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+              "height": 5,
+              "getblock": {
+                "hash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+                "height": 5,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block6": {
+          "hash": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+          "producer_submitblock": null,
+          "nodes": {
+            "patched0": {
+              "tip": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+              "height": 6,
+              "getblock": {
+                "hash": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+                "height": 6,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+              "height": 6,
+              "getblock": {
+                "hash": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+                "height": 6,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+              "height": 6,
+              "getblock": {
+                "hash": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+                "height": 6,
+                "confirmations": 1
+              }
+            },
+            "stock": {
+              "tip": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+              "height": 6,
+              "getblock": {
+                "hash": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+                "height": 6,
+                "confirmations": 1
+              }
+            }
+          }
+        }
+      },
+      "genesis": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+      "handshakes_before_blocks": {
+        "patched0": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:44485",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 1,
+            "addr": "127.0.0.1:59941",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 2,
+            "addr": "127.0.0.1:49317",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched1": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:57490",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched2": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:51486",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "stock": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:33958",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ]
+      },
+      "final_heights": {
+        "patched0": 6,
+        "patched1": 6,
+        "patched2": 6,
+        "stock": 6
+      },
+      "final_tips": {
+        "patched0": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+        "patched1": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+        "patched2": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67",
+        "stock": "000003217430c1ceafba0820324888eef6f71696a901bbabb879daacc3446b67"
+      },
+      "status": "PASS",
+      "processes_stopped": true
+    },
+    "altered": {
+      "mode": "altered_carry",
+      "blocks": {
+        "block1": {
+          "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+          "producer_submitblock": null,
+          "nodes": {
+            "stock": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "patched0": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+              "height": 1,
+              "getblock": {
+                "hash": "000001c2ce118c2faf4f39b23f344fe79f2bb2325841305381a68e6c1d252d51",
+                "height": 1,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block2": {
+          "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+          "producer_submitblock": null,
+          "nodes": {
+            "stock": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "patched0": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+              "height": 2,
+              "getblock": {
+                "hash": "000002989226ce1ce9017e0952d44409381bca1f92c0a1a09f0a5c32ed5d6036",
+                "height": 2,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block3": {
+          "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+          "producer_submitblock": null,
+          "nodes": {
+            "stock": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            },
+            "patched0": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+              "height": 3,
+              "getblock": {
+                "hash": "00000300670ab35b4b78c03e99362317ba861fcc53dbadec8d1e93fa260984e5",
+                "height": 3,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block4": {
+          "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+          "producer_submitblock": null,
+          "nodes": {
+            "stock": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            },
+            "patched0": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+              "height": 4,
+              "getblock": {
+                "hash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+                "height": 4,
+                "confirmations": 1
+              }
+            }
+          }
+        },
+        "block5": {
+          "hash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+          "producer_submitblock": null,
+          "nodes": {
+            "stock": {
+              "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+              "height": 5,
+              "getblock": {
+                "hash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+                "height": 5,
+                "confirmations": 1
+              }
+            },
+            "patched0": {
+              "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+              "height": 5,
+              "getblock": {
+                "hash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+                "height": 5,
+                "confirmations": 1
+              }
+            },
+            "patched1": {
+              "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+              "height": 5,
+              "getblock": {
+                "hash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+                "height": 5,
+                "confirmations": 1
+              }
+            },
+            "patched2": {
+              "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+              "height": 5,
+              "getblock": {
+                "hash": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+                "height": 5,
+                "confirmations": 1
+              }
+            }
+          }
+        }
+      },
+      "genesis": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+      "handshakes_before_blocks": {
+        "stock": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:45869",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 1,
+            "addr": "127.0.0.1:47743",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 2,
+            "addr": "127.0.0.1:41253",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched0": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:38648",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched1": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:58872",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched2": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:45188",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ]
+      },
+      "altered_block_hash": "0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e",
+      "handshakes_before_altered": {
+        "patched0": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:38648",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched1": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:58872",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "patched2": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:45188",
+            "inbound": true,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ],
+        "stock": [
+          {
+            "id": 0,
+            "addr": "127.0.0.1:45869",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 1,
+            "addr": "127.0.0.1:47743",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          },
+          {
+            "id": 2,
+            "addr": "127.0.0.1:41253",
+            "inbound": false,
+            "version": 70016,
+            "subver": "/Satoshi:28.1.0/"
+          }
+        ]
+      },
+      "altered": {
+        "stock_submitblock": null,
+        "stock_getblock": {
+          "hash": "0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e",
+          "height": 6,
+          "confirmations": 1
+        },
+        "patched_rejections": {
+          "patched0": {
+            "reason": "bad-mf01-carry",
+            "height": 5,
+            "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+            "debug": [
+              "Saw new header hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e height=6",
+              "Saw new cmpctblock header hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e peer=0",
+              "[validation] NewPoWValidBlock: block hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e",
+              "[bench] MineFieldVerify hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e height=6 mode=retained ok=0 reason=bad-mf01-carry shares=0 bytes=191 compressions=0 cpu_ns=107150 justcheck=0",
+              "[validation] BlockChecked: block hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e state=bad-mf01-carry",
+              "InvalidChainFound: invalid block=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e  height=6  log2_work=25.013459  date=2026-12-19T18:17:59Z",
+              "[error] ConnectTip: ConnectBlock 0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e failed, bad-mf01-carry",
+              "InvalidChainFound: invalid block=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e  height=6  log2_work=25.013459  date=2026-12-19T18:17:59Z"
+            ]
+          },
+          "patched1": {
+            "reason": "bad-mf01-carry",
+            "height": 5,
+            "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+            "debug": [
+              "Saw new header hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e height=6",
+              "Saw new cmpctblock header hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e peer=0",
+              "[validation] NewPoWValidBlock: block hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e",
+              "[bench] MineFieldVerify hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e height=6 mode=retained ok=0 reason=bad-mf01-carry shares=0 bytes=191 compressions=0 cpu_ns=144006 justcheck=0",
+              "[validation] BlockChecked: block hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e state=bad-mf01-carry",
+              "InvalidChainFound: invalid block=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e  height=6  log2_work=25.013459  date=2026-12-19T18:17:59Z",
+              "[error] ConnectTip: ConnectBlock 0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e failed, bad-mf01-carry",
+              "InvalidChainFound: invalid block=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e  height=6  log2_work=25.013459  date=2026-12-19T18:17:59Z"
+            ]
+          },
+          "patched2": {
+            "reason": "bad-mf01-carry",
+            "height": 5,
+            "tip": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+            "debug": [
+              "Saw new header hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e height=6",
+              "Saw new cmpctblock header hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e peer=0",
+              "[validation] NewPoWValidBlock: block hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e",
+              "[bench] MineFieldVerify hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e height=6 mode=retained ok=0 reason=bad-mf01-carry shares=0 bytes=191 compressions=0 cpu_ns=159306 justcheck=0",
+              "[validation] BlockChecked: block hash=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e state=bad-mf01-carry",
+              "InvalidChainFound: invalid block=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e  height=6  log2_work=25.013459  date=2026-12-19T18:17:59Z",
+              "[error] ConnectTip: ConnectBlock 0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e failed, bad-mf01-carry",
+              "InvalidChainFound: invalid block=0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e  height=6  log2_work=25.013459  date=2026-12-19T18:17:59Z"
+            ]
+          }
+        },
+        "peers_after_rejection": {
+          "patched0": [
+            {
+              "id": 0,
+              "addr": "127.0.0.1:38648",
+              "inbound": true,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            }
+          ],
+          "patched1": [
+            {
+              "id": 0,
+              "addr": "127.0.0.1:58872",
+              "inbound": true,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            }
+          ],
+          "patched2": [
+            {
+              "id": 0,
+              "addr": "127.0.0.1:45188",
+              "inbound": true,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            }
+          ],
+          "stock": [
+            {
+              "id": 0,
+              "addr": "127.0.0.1:45869",
+              "inbound": false,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            },
+            {
+              "id": 1,
+              "addr": "127.0.0.1:47743",
+              "inbound": false,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            },
+            {
+              "id": 2,
+              "addr": "127.0.0.1:41253",
+              "inbound": false,
+              "version": 70016,
+              "subver": "/Satoshi:28.1.0/"
+            }
+          ]
+        }
+      },
+      "final_heights": {
+        "patched0": 5,
+        "patched1": 5,
+        "patched2": 5,
+        "stock": 6
+      },
+      "final_tips": {
+        "patched0": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+        "patched1": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+        "patched2": "000003152023889f85674b54a0068919822a1ebacaae43084c1bdb61e9df0c6a",
+        "stock": "0000034590e54e2a8044da662433b541a39967edc4c891e38116c3827c024d4e"
+      },
+      "status": "PASS",
+      "processes_stopped": true
+    }
+  },
+  "status": "PASS_MF01_MIXED_Q64_CONNECTED_RELAY"
+}
