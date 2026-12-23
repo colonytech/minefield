@@ -4,9 +4,13 @@
 
 # minefield
 
-shared-state cooperative bitcoin soft-fork node firmware, universal dual-lens stratum v1/v2 & harmonic cavity keep-alive junction, co-rotating threshold-triggered `HTTPC02` (`184`-byte binary profile `0x80020000` with `O(log2 delta_k)` `corotate_state_root` binary lifting), native softspace resonance verifiers (`SSTen-MCT21`, `SSTen-B1`, and `SSRes-128`), `Q64.64` sub-satoshi carry-forward and node microjoule settlement ledger, stateless sub-watt particle full-node verifier, and keyless `pricklypair` `WOTS-SHA256` + bip 360 `P2MR` authority builder for `softspace` networks.
+minefield connects cooperative bitcoin full nodes through shared state in softspace. start a node against a local regtest chain in the [quickstart](#quickstart), or read the [bitcoin improvement proposal](bip/bip-softspace-minefield.md) for the consensus and transport rules.
 
-every full node, asic/cavity junction, gpu particle engine, wallet, and autonomous agent across `minefield` operates air-gapped by construction through uniform `4,096`-byte `HTTPC02` conjugate frames and keyless `WOTS-SHA256` commitments inside depth $\ge 1$ bip 360 `P2MR` (`bc1z`) script trees with zero on-chain public keys.
+## node and frame details
+
+the protocol specifies uniform `4,096`-byte `HTTPC02` frames for the air-gapped boundary. its co-rotating threshold-triggered binary profile `0x80020000` is `184` bytes with `O(log2 delta_k)` `corotate_state_root` binary lifting. the authority path uses `pricklypair` `WOTS-SHA256` commitments inside depth $\ge 1$ bip 360 `P2MR` (`bc1z`) script trees with zero on-chain public keys.
+
+the source includes the dual-lens stratum v1/v2 and harmonic cavity keep-alive junction, softspace resonance verifiers (`SSTen-MCT21`, `SSTen-B1`, and `SSRes-128`), the `Q64.64` sub-satoshi carry-forward and node microjoule settlement ledger, and a stateless particle full-node verifier.
 
 ## protocol stack
 
