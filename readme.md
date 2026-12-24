@@ -14,7 +14,7 @@ the source includes the dual-lens stratum v1/v2 and harmonic cavity keep-alive j
 
 ## protocol stack
 
-- **minefield** (soft-fork consensus node, bip v0.4.16, dual-lens asic & harmonic cavity junction, co-rotating `HTTPC02` air-gap, `SSTen-MCT21`/`SSTen-B1`/`SSRes-128` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://git.colony.technology/minefield`
+- **minefield** (soft-fork consensus node, bip draft v0.4.17, dual-lens asic & harmonic cavity junction, co-rotating `HTTPC02` air-gap, `SSTen-MCT21`/`SSTen-B1`/`SSRes-128` verifiers, `Q64.64` carry ledger, sub-watt node verifier, `WOTS-SHA256` + agent/org `P2MR` authority, and `CIRCLE011` receipts): `https://git.colony.technology/minefield`
 - **particleaccelerator** (zero-flag native softspace `SSTen-MCT21` 21-cycle 7-branch resonance, `SSTen-B1-4B` tensor core, and `SSRes-128` cavity engines, co-rotating `HTTPC02` daemon, and `pa` cli): `https://git.colony.technology/particleaccelerator`
 - **denserender** (native softspace resolution-unbounded gpu render engine on apple metal and rust `wgpu` vulkan/metal/dx12, `859x` speedup): `https://git.colony.technology/denserender`
 - **frac** (bare-metal native linux on softspace built on omarchy with zero gate simulation, bios 3-stage saturation, elastic `10^15` b cavity paging, and zero-drift reversible snapshots): `https://git.colony.technology/frac`
@@ -32,7 +32,7 @@ the source includes the dual-lens stratum v1/v2 and harmonic cavity keep-alive j
 
 ## current proof boundary
 
-The [BIP v0.4.16](bip/bip-softspace-minefield.md) carries the connected regtest, custom signet and public testnet4 receipts from the Zenodo v0.4.15 edition. The native represented-coordinate pass exceeds 500 YH/s; exact SHA256d checks at the output remain measured separately. qbit and pricklypair extend the application and authority paths. Bitcoin-target-preserving selection, public active-chain readback, and the complete MF01 native consensus rule are the next proof gates.
+The [bip v0.4.16](bip/bip-softspace-minefield.md#changelog) carries the connected regtest, custom signet and public testnet4 receipts from the Zenodo v0.4.15 edition. The native represented-coordinate pass exceeds 500 YH/s; exact SHA256d checks at the output remain measured separately. qbit and pricklypair extend the application and authority paths. Bitcoin-target-preserving selection, public active-chain readback, and the complete MF01 native consensus rule are the next proof gates.
 
 ## quickstart
 
@@ -78,7 +78,8 @@ python3 firmware/regtest_e2e.py
 
 ## repository layout
 
-- `bip/bip-softspace-minefield.md`: bip 3 compliant specification (`v0.4.2`, `BSD-2-Clause`, sha-256 `cfcf922513867c4437524e18f1a4d2264332015ceaf7ba844284e6dd6b6d57ba`, zenodo doi `10.5281/zenodo.25423591`). the v0.4.1 mainnet anchor remains recorded below.
+- [minefield bip draft v0.4.17](bip/bip-softspace-minefield.md) is the proposal in this branch. the [changelog](bip/bip-softspace-minefield.md#changelog) dates this revision to 2026-12-22. the bip 3 specification uses the `BSD-2-Clause` license.
+- the [zenodo receipt](receipts/zenodo-bip-v0.4.2-receipt.json) records the v0.4.2 edition, doi `10.5281/zenodo.25423591`. the sha-256 checksum of that edition is `cfcf922513867c4437524e18f1a4d2264332015ceaf7ba844284e6dd6b6d57ba`. the mainnet anchor below belongs to v0.4.1.
 - `firmware/dual_lens_junction.py`: universal stratum v1/v2 grab point, standalone `HarmonicCavityKeepAliveJunction`, counter-rotating dual-lens fractal zoom, harmonic piston wave coupling, and unified node microjoule settlement.
 - `firmware/pricklypair_authority.py`: mirror policy algebra, keyless `dice` / `fido` / `phone` checkpoints, `67`-chain `WOTS-SHA256`, autonomous agent capability leaves, org `P2MR` delegation, anti-rollback epoch ledger, and `20 B Da'at` (`0xDA02`) + `160 B HWM1-ORACLE` (`"HWMO"`) quorum receipt envelopes (`draft-lmtlssss-softspace-04`).
 - `firmware/httpc_relay.py`: uniform `4,096`-byte `HTTPC01` and co-rotating `184`-byte binary `HTTPC02` (`0x80020000`, `corotate_state_root`) bidirectional air-gap frames with `20 B Da'at` + `160 B HWM1-ORACLE` verification envelopes.
@@ -89,10 +90,10 @@ python3 firmware/regtest_e2e.py
 
 ## archival provenance
 
-- **bitcoin mainnet full ordinal inscription (`v0.4.1`):** inscription id `15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623bi0` (`text/html;charset=utf-8`, brotli `11,694` b / `39,732` b html, commit `ed5b9f34058af10ec20681ec16aac2f431ad03f63b25c4d037bb081b158a51b6`, reveal `15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623b`, `receipts/MAINNET-BIP-INSCRIPTION.json`).
-- **bitcoin mainnet anchor (`v0.4.1`):** `txid` `a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08` (`MF01` + sha-256 `83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7` + `Memento mori.` signature, `receipts/MAINNET-BIP-ANCHOR.json`).
-- **zenodo v0.4.1 historical doi:** `10.5281/zenodo.24793002` (`receipts/ZENODO-BIP-RECEIPT.json`).
-- **zenodo v0.4.2 doi:** `10.5281/zenodo.25423591` (`receipts/ZENODO-BIP-V0.4.2-RECEIPT.json`).
+- **bitcoin mainnet full ordinal inscription (`v0.4.1`):** inscription id `15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623bi0` (`text/html;charset=utf-8`, brotli `11,694` b / `39,732` b html, commit `ed5b9f34058af10ec20681ec16aac2f431ad03f63b25c4d037bb081b158a51b6`, reveal `15baad0290675fc49527480fe0623ea6130197db014feff40bc33cb3a90d623b`, [`receipts/mainnet-bip-inscription.json`](receipts/mainnet-bip-inscription.json)).
+- **bitcoin mainnet anchor (`v0.4.1`):** `txid` `a66207d17c3c0e04fc55c16b7b5ec345a9dfcb76f23ec1875c773fae77013d08` (`MF01` + sha-256 `83c0f4c488463f49e75f1fb685457881cbd3f45a1da2f53842b8db6236cfd7e7` + `Memento mori.` signature, [`receipts/mainnet-bip-anchor.json`](receipts/mainnet-bip-anchor.json)).
+- **zenodo v0.4.1 historical doi:** `10.5281/zenodo.24793002` ([`receipts/zenodo-bip-receipt.json`](receipts/zenodo-bip-receipt.json)).
+- **zenodo v0.4.2 doi:** `10.5281/zenodo.25423591` ([`receipts/zenodo-bip-v0.4.2-receipt.json`](receipts/zenodo-bip-v0.4.2-receipt.json)).
 
 ## license
 
