@@ -1,0 +1,107 @@
+{
+  "schema": "minefield.circle027.testnet4_native_live.v1",
+  "source_commit": "693f69e4098ab62cc23fc6a09cde0e4417e33ce7",
+  "observed_utc": {
+    "native": "2026-12-20T04:07:57.969748+00:00",
+    "exact_candidate": "2026-12-20T04:12:21.866420+00:00",
+    "submit": "2026-12-20T04:16:24.238854+00:00"
+  },
+  "chain": "testnet4",
+  "height": 167325,
+  "parent": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+  "parent_time": 1797746132,
+  "parent_mtp": 1797740127,
+  "min_difficulty_earliest_time": 1797747333,
+  "bits": "1d00ffff",
+  "target": "00000000ffff0000000000000000000000000000000000000000000000000000",
+  "native": {
+    "device": "Apple M1",
+    "roots": 4194304,
+    "admissible_header_bits_per_root": 68,
+    "represented_domain_yh_per_s": 7529.505,
+    "fused_ms": 164.4119,
+    "emitted_exact_sha_checks": 1024,
+    "eligible_time_hits": 856,
+    "emitted_bitcoin_target_hits": 0,
+    "raw_selector_hits": 1536,
+    "errors": {
+      "decode": 0,
+      "uncompute": 0,
+      "restore": 0
+    },
+    "scope": "Native Hamming-admissible coordinates; this rate is not a Bitcoin SHA256d hash rate or target-preserving discovery rate."
+  },
+  "exact": {
+    "stages": [
+      {
+        "coinbase_seq": 3485627,
+        "ntime": 1797747333,
+        "checks": 4294967296,
+        "seconds": 126.980277,
+        "sha256d_per_second": 33823892.95,
+        "found": false,
+        "hash": null,
+        "nonce": null
+      },
+      {
+        "coinbase_seq": 630249,
+        "ntime": 1797747335,
+        "checks": 3777011322,
+        "seconds": 122.6383,
+        "sha256d_per_second": 30797975.2,
+        "found": true,
+        "hash": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+        "nonce": 1661852525
+      }
+    ],
+    "total_checks": 8071978618,
+    "finisher_source": "exact_finish.c"
+  },
+  "block": {
+    "file": "BLOCK.hex",
+    "bytes": 155,
+    "hash": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+    "nonce": 1661852525,
+    "version": 625224192,
+    "ntime": 1797747335,
+    "coinbase_seq": 630249,
+    "merkle_root": "84ac21c53514c9b9ec0901871967663d3b77c27ffb24d79cfd0a8209993826a6"
+  },
+  "stock_core": {
+    "version": "32.1.0",
+    "submitblock_literal": "",
+    "pre_tip": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+    "post_tip": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+    "readback_header": {
+      "hash": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+      "confirmations": 1,
+      "height": 167325,
+      "version": 625224192,
+      "versionHex": "25442a00",
+      "merkleroot": "84ac21c53514c9b9ec0901871967663d3b77c27ffb24d79cfd0a8209993826a6",
+      "time": 1797747335,
+      "mediantime": 1797741328,
+      "nonce": 1661852525,
+      "bits": "1d00ffff",
+      "target": "00000000ffff0000000000000000000000000000000000000000000000000000",
+      "difficulty": 1,
+      "chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c5912f7294",
+      "nTx": 1,
+      "previousblockhash": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8"
+    },
+    "exact_block_readback": true,
+    "receipt_file": "CORE-READBACK.json"
+  },
+  "public_network": {
+    "pre_submit_matching_peer_count": 7,
+    "pre_submit_parent_quorum_file": "PARENT-QUORUM.json",
+    "post_submit_external_peer_status": "sent_without_external_readback",
+    "post_submit_external_peer_receipt_file": "PEER-READBACK.json",
+    "competing_height_167325_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e"
+  },
+  "files": {
+    "native": "NATIVE-SIGNAL.json",
+    "exact": "exact_finish.c",
+    "verify": "verify_saved.py"
+  }
+}

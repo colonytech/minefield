@@ -1,0 +1,126 @@
+{
+  "schema": "minefield.mfcl-v2-variable-achieved-signet-lab.v1",
+  "patched_binary": "/tmp/mfcl-variable-core28/src/bitcoind",
+  "stock_binary": "/tmp/mfcl-v2-exp-20261219/bitcoin-28.1/bin/bitcoind",
+  "lab_chainparam": "signet powLimit relaxed to 0x7fff... in patched node only; genesis/nBits unchanged",
+  "challenge": "2102fe8d1eb1bcb3432b1db5833ff5f2226d9cb5e65cee430558c18ed3a3c86ce1afac",
+  "blocks": [
+    {
+      "height": 5,
+      "hash": "000002813ea9f68836713dbdc57c69e2d5f6e688a175adcf9054f2171868e4d2",
+      "patched": null,
+      "stock": null,
+      "patched_height": 5,
+      "stock_height": 5
+    },
+    {
+      "height": 6,
+      "case": "one-satoshi-payout-mutation",
+      "hash": "000000e6859bd083ec79e201f9654df14f4004aec5b36a31606def83a8052790",
+      "patched": "bad-mf-payout-amount",
+      "stock": null,
+      "patched_height": 5,
+      "stock_height": 6
+    },
+    {
+      "height": 6,
+      "case": "variable-achieved-weight-payout",
+      "hash": "0000007efef7fe5eaa4a7c5550f963081cc1c287aec0387f5ce97e8c4e765bb3",
+      "patched": null,
+      "stock": null,
+      "patched_height": 6,
+      "stock_height": 6,
+      "stock_exact": true
+    }
+  ],
+  "job": {
+    "genesis": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+    "bits": "1e0377ae",
+    "powlimit_hex": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "network_target": "23931797032512946448355080119003371062739634849393183336097152401145856",
+    "share_target": "98024640645173028652462408167437807872981544343114478944653936235093426176",
+    "source": "f7834ed7c71bd3d7d314b54affe9afdea77b2614b3c4168a347be0e5983a7a4d",
+    "root": "98392474edf0e4cb957d4f0283b79c41640a7dde79457d2973b13af43665069b",
+    "share_keys": [
+      13956,
+      4294984073
+    ],
+    "shares": [
+      {
+        "lane": 0,
+        "nonce": 13956,
+        "header": "00000020773628e21ed99d8f3312f0bbfccefa0e6d3df806c30ad93a560b6de163030000e657d750e20b96c4bbc02a42811cf9ad685d0471be1bbe78cdf6aea460a703ee4818276bae77031e84360000",
+        "bitcoin_sha256d": "0001350028c869899bdb4a436b9d22af92b3efdf74a3ceabb6a60c63eafbe7df",
+        "work_id": "72217f34916015143110ddcf9139126af56e7ec83ca1d8d54a8dc4145143b192",
+        "weight": 54295
+      },
+      {
+        "lane": 1,
+        "nonce": 16777,
+        "header": "00200020773628e21ed99d8f3312f0bbfccefa0e6d3df806c30ad93a560b6de163030000e657d750e20b96c4bbc02a42811cf9ad685d0471be1bbe78cdf6aea460a703ee4818276bae77031e89410000",
+        "bitcoin_sha256d": "0036adcad91664241097cfe62b557733d8fdb4c6619d9bafe1a1c7ebbe3ad1f2",
+        "work_id": "8da4c003dc936accde0bd999f8f0b42365f2a3caa18ea9c7d89864d9261ecabc",
+        "weight": 1198
+      }
+    ],
+    "selected_block_hash": "000002813ea9f68836713dbdc57c69e2d5f6e688a175adcf9054f2171868e4d2",
+    "stock_header_exact": true
+  },
+  "settlement": {
+    "budget": 5000000000,
+    "state_weights": {
+      "5220e05025b6d2e26f6146085b9d5dc9325f98879d5355d5ac1fc1a299080c072e14": 4892715,
+      "522012d8dfd54e29b0c116184bc190a09a97478ef429fd066372c744922bb3424d3b": 1198
+    },
+    "node_weights": {
+      "522078e836f0e593f466586c6d615e96d6a4cb66e4414b1fc0792f19692cfaa8a08e": 1
+    },
+    "share_entries": [
+      {
+        "lane": 0,
+        "nonce": 13956,
+        "achieved": "2132643916094771097842810825109490171655086381080348706866576887796983775",
+        "weight": 54295,
+        "owner_script": "5220e05025b6d2e26f6146085b9d5dc9325f98879d5355d5ac1fc1a299080c072e14"
+      },
+      {
+        "lane": 1,
+        "nonce": 16777,
+        "achieved": "96609212387232773091086889585589085029320574926038088168721610996486689266",
+        "weight": 1198,
+        "owner_script": "522012d8dfd54e29b0c116184bc190a09a97478ef429fd066372c744922bb3424d3b"
+      }
+    ],
+    "winner_weight": 4838420,
+    "winner_owner": "5220e05025b6d2e26f6146085b9d5dc9325f98879d5355d5ac1fc1a299080c072e14",
+    "direct": [
+      {
+        "script": "522012d8dfd54e29b0c116184bc190a09a97478ef429fd066372c744922bb3424d3b",
+        "sats": 1162770
+      },
+      {
+        "script": "522078e836f0e593f466586c6d615e96d6a4cb66e4414b1fc0792f19692cfaa8a08e",
+        "sats": 250000000
+      },
+      {
+        "script": "5220e05025b6d2e26f6146085b9d5dc9325f98879d5355d5ac1fc1a299080c072e14",
+        "sats": 4748837229
+      }
+    ],
+    "vault_sats": 1,
+    "vault_script": "52204c38dd7deb865918974a86a4e218126e9851ffa7ddee1695b61050b0149162bb",
+    "carry_root": "7424ae2e403bd2829369bba8775aea556de8a7b8ce92b3763ab8e117650f013f",
+    "carry": [
+      {
+        "script": "522012d8dfd54e29b0c116184bc190a09a97478ef429fd066372c744922bb3424d3b",
+        "subunits": "18021100691607028809"
+      },
+      {
+        "script": "5220e05025b6d2e26f6146085b9d5dc9325f98879d5355d5ac1fc1a299080c072e14",
+        "subunits": "425643382102522807"
+      }
+    ],
+    "subunit_conserved": true,
+    "satoshi_conserved": true
+  }
+}

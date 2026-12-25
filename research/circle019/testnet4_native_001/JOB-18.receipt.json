@@ -1,0 +1,44 @@
+{
+  "block_bytes": 179,
+  "block_hex_file": "JOB-18.block.hex",
+  "block_hex_file_sha256": "74625d900d4ef66abd2d8b535808c3d7361c2b4548d94ff44f5316980ba9a751",
+  "candidate_hash": "000000003a3f096be4196f4e0bc9c3d26059fe9819a235b81129aa53405626bb",
+  "claim_scope": "The exact block is reproducible offline. A stock Core 32.1 testnet4 node accepted it on its active AssumeUTXO chainstate without a branch-selection RPC. Background validation from genesis had not reached the snapshot base. Public chain adoption was unconfirmed at the stated observation time.",
+  "height": 167283,
+  "network": "testnet4",
+  "p2p_send": {
+    "mode": "direct_block_m1",
+    "peer_ip": "37.60.238.117",
+    "scope": "observed full-block socket send",
+    "send_epoch_utc": 1797718434.257639
+  },
+  "parent_hash": "0000000001760e44f64bb9dd93ea5526deb5517890314ca4d5587461e192cf82",
+  "public_observation": {
+    "as_of_utc": "2026-12-19T22:15:06Z",
+    "blockstream_block_lookup_http": 404,
+    "mempool_block_lookup_http": 404,
+    "scope": "Both explorers reported competing h167283 tips at this observation; independent peer readback pending."
+  },
+  "schema": "circle019.testnet4.job18.share.v1",
+  "stock_core": {
+    "active_hash_after": "000000003a3f096be4196f4e0bc9c3d26059fe9819a235b81129aa53405626bb",
+    "active_hash_before": "0000000001760e44f64bb9dd93ea5526deb5517890314ca4d5587461e192cf82",
+    "active_height_after": 167283,
+    "active_snapshot_validated_at_submit": false,
+    "assumeutxo_base_hash": "0000000000d9877342754dea8ec1eb24631517d38e3443c370465ee53a8b7434",
+    "assumeutxo_base_height": 150000,
+    "block_confirmations_after": 1,
+    "block_nTx_after": 1,
+    "chainwork_after": "0000000000000000000000000000000000000000000010e878a3316f6d7ce69c",
+    "historical_validated_height_at_submit": 56933,
+    "operator_action": "submitblock(exact_block_hex) after verified P2P send and active parent check",
+    "release": "32.1.0",
+    "submitblock": {
+      "ended_epoch_utc": 1797718435.759249,
+      "returncode": 0,
+      "started_epoch_utc": 1797718434.908777,
+      "stderr_literal": "",
+      "stdout_literal": ""
+    }
+  }
+}

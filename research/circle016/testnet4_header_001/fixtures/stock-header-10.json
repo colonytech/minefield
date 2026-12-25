@@ -1,0 +1,37 @@
+{
+  "schema": "particleaccelerator.testnet4.stock-core-header-gate.v1",
+  "observed_utc": "2026-12-19T20:16:28.858856+00:00",
+  "p2p_send_epoch_utc": "2026-12-19T20:13:45.102Z",
+  "submitheader": {
+    "rpc_exit": 0,
+    "rpc_result": null,
+    "submitted_after_p2p_send": true,
+    "header_hex": "0040a43832464cf245f7abb0096783c6abb38a1b55e1a4847e1225916febee0b00000000af9a38304f354cef9f215a07624c2f35c8c69e377e888163053ab4eab1acd6919901276bffff001dc78a6654"
+  },
+  "stock_core": {
+    "version": "28.1.0",
+    "binary_sha256": "a4739b7ffcd518528f924236b1e92b7d32bf5d4f7b11d7821929dc9d5bec012b",
+    "official_archive_sha256": "abf4d2f7ebda6284e2246bce3591bcf161c114e370c0443ccc049b2728dc7e20",
+    "network": "testnet4",
+    "data_location": "M6 external drive",
+    "supervised_job": "m6:job-20261219195624-33cb940a"
+  },
+  "readback": {
+    "hash": "00000000ef7c352041c9acd40a9d18da0b4c881f95697cd74bbc0c505c4c0302",
+    "height": 167264,
+    "confirmations": -1,
+    "previousblockhash": "000000000beeeb6f9125127e84a4e1551b8ab3abc6836709b0abf745f24c4632",
+    "time": 1797718425,
+    "bits": "1d00ffff",
+    "chainwork": "0000000000000000000000000000000000000000000010e6ce01f8465ba5a0a2"
+  },
+  "chainstate_at_readback": {
+    "blocks": 53934,
+    "headers": 167264,
+    "initialblockdownload": true,
+    "verificationprogress": 0.4707561985337166,
+    "pruned": true
+  },
+  "scope": "Stock Core accepted the contextual 80-byte header and indexed it as headers-only during IBD. Full 179-byte block acceptance and public propagation are separate gates.",
+  "full_submitblock_attempted": false
+}

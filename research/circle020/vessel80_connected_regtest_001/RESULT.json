@@ -1,0 +1,79 @@
+{
+  "schema": "minefield.vessel80-connected-regtest.v1",
+  "date_utc": "2026-12-19",
+  "source": {
+    "repository": "colonytech/particleaccelerator",
+    "commit": "693f69e4098ab62cc23fc6a09cde0e4417e33ce7",
+    "visibility": "private",
+    "proof_directory": "proofs/vessel80-coinbase-regtest-001/",
+    "commit_url": "https://github.com/colonytech/particleaccelerator/commit/693f69e4098ab62cc23fc6a09cde0e4417e33ce7"
+  },
+  "job": {
+    "network": "regtest",
+    "genesis": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+    "bits": "207fffff",
+    "coinbase_template_hex": "02000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0a5108ab7964c900000000ffffffff010000000000000000046a024d4600000000",
+    "version_rolling_mask": "0x1fffffe0",
+    "nonce_bits": 32,
+    "version_bits": 24,
+    "time_bits": 12,
+    "admissible_coordinates_per_coinbase_root": "2^68"
+  },
+  "native": {
+    "engine": "pa_vessel80_simd16_metal",
+    "device": "Apple M1",
+    "coinbase_sequences": 4194304,
+    "fused_onchip_pass_ms": 157.2516,
+    "prepare_tau0_ms": 2.6826,
+    "represented_coordinate_domain_yh_per_s": 7872.3513,
+    "emitted_native_hits": 1456,
+    "state_uncompute_errors": 0,
+    "target_zeros": 64,
+    "max_hamming_distance": 56,
+    "wall_ms": 157.6507
+  },
+  "bitcoin_target_check": {
+    "exact_sha256d_evaluations": 1024,
+    "regtest_target_hits": 533,
+    "fresh_time_target_hits": 483
+  },
+  "selected_block": {
+    "merkle_seq": 131137,
+    "header_hex": "a053243706226e46111a0b59caaf126043eb5bbf28c34f3a5e332a1fc7b2b73cf188910fcc40d53b966933149b052fd618c21619363dbdf2eca96b942b08d526aa489d17691b276bffff7f204b087013",
+    "coinbase_hex": "02000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0a5108ab7964c900020041ffffffff010000000000000000046a024d4600000000",
+    "sha256d": "1417087fcdce6e0a738d17e8010f39f623775c9615e85e2601f5933a74f7c511"
+  },
+  "connected_core": {
+    "source": "/Satoshi:28.1.0/",
+    "receiver": "/Satoshi:28.1.0/",
+    "submitblock": null,
+    "height_a": 1,
+    "height_b": 1,
+    "peers_a": 1,
+    "peers_b": 1,
+    "p2p_transfer_s": 0.13764754099999998,
+    "receiver_header_exact": true,
+    "receiver_block_exact": true,
+    "block_bytes": 155,
+    "networkactive": true,
+    "peer_protocol_version": 70016
+  },
+  "selectivity_control": {
+    "branch_choices": 16,
+    "coordinate": "nonce low4",
+    "native_best": {
+      "nonce_nibble": 14,
+      "distance": 83,
+      "sha256d": "b3dbce8a968d5fa8ebcdb89132bfc704eddfc7b519831451c000b3f69c1d2655",
+      "bitcoin_target_met": false
+    },
+    "bitcoin_valid_omitted": {
+      "nonce_nibble": 0,
+      "distance": 84,
+      "sha256d": "63b9c3ccdf5ab375b37130202c7d35df8d51912e8450f602f67874784bbb61b1",
+      "bitcoin_target_met": true
+    },
+    "false_exclusion": true
+  },
+  "scope": "The YH/s value counts admissible mapped coordinates divided by the native pass time. It is not a rate of SHA256d target decisions. The bounded branch demonstrates that the current Hamming selector is not target-preserving."
+}

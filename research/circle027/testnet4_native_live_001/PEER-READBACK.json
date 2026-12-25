@@ -1,0 +1,114 @@
+{
+  "schema": "minefield.circle027.external_peer_observation.v1",
+  "status": "sent_without_external_readback",
+  "block_hash": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+  "parent": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+  "height": 167325,
+  "observed_utc": "2026-12-20T04:22:18Z",
+  "direct": {
+    "sent_peers": [
+      {
+        "ip": "167.86.82.90",
+        "active_child": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+        "send_events": [
+          "headers_offered",
+          "block_sent_direct"
+        ],
+        "readback": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "error": "timeout: timed out"
+            },
+            {
+              "attempt": 2,
+              "error": "timeout: timed out"
+            },
+            {
+              "attempt": 3,
+              "error": "timeout: timed out"
+            }
+          ],
+          "exact_full_block": false
+        }
+      },
+      {
+        "ip": "77.90.35.156",
+        "active_child": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+        "send_events": [
+          "headers_offered",
+          "block_sent_direct"
+        ],
+        "readback": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "error": "timeout: timed out"
+            },
+            {
+              "attempt": 2,
+              "error": "timeout: timed out"
+            },
+            {
+              "attempt": 3,
+              "error": "timeout: timed out"
+            }
+          ],
+          "exact_full_block": false
+        }
+      }
+    ],
+    "matching_getdata": 0,
+    "exact_full_block_readbacks": 0,
+    "readback_timeouts": 6
+  },
+  "independent_getheaders": {
+    "queried_peers": [
+      {
+        "ip": "167.86.82.90",
+        "first_header_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+        "exact_header": false,
+        "exact_full_block": false
+      },
+      {
+        "ip": "77.90.35.156",
+        "first_header_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+        "exact_header": false,
+        "exact_full_block": false
+      },
+      {
+        "ip": "103.165.192.205",
+        "first_header_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+        "exact_header": false,
+        "exact_full_block": false
+      },
+      {
+        "ip": "92.118.190.35",
+        "first_header_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+        "exact_header": false,
+        "exact_full_block": false
+      },
+      {
+        "ip": "89.58.9.219",
+        "first_header_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+        "exact_header": false,
+        "exact_full_block": false
+      },
+      {
+        "ip": "168.119.11.220",
+        "first_header_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+        "exact_header": false,
+        "exact_full_block": false
+      },
+      {
+        "ip": "103.99.169.205",
+        "first_header_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+        "exact_header": false,
+        "exact_full_block": false
+      }
+    ],
+    "exact_header_readbacks": 0,
+    "competing_first_header": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e"
+  },
+  "scope": "The owner's stock Core accepted the block. These public peers reported a competing height-167325 child and did not return the exact submitted block during this observation."
+}

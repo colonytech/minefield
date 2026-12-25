@@ -1,0 +1,78 @@
+{
+  "schema": "minefield.mfcl-v3-connected-custom-signet.scope.v1",
+  "network": "Connected local custom signet, identical archived signer challenge on stock and patched Bitcoin Core 28.1, P2P over 127.0.0.1",
+  "consensus_activation": "MFCL v3 patched Core activates at height 2 for the archived custom challenge; stock Core retains its unmodified consensus rules; both used signet nBits 0x1e0377ae and the default signet powLimit",
+  "signer": "Disposable deterministic circle013 test key (integer 42), labeled never a funds key; its public challenge matches the v3 lab whitelist",
+  "hardware": "Apple M1 native Metal",
+  "job": {
+    "genesis": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+    "height": 5,
+    "previousblockhash": "00000363e16d0b563ad90ac306f83d6d0efacefcbbf012338f9dd91ee2283677",
+    "bits": "1e0377ae",
+    "source_v4": "2b94a30e785185134b50e27fc268a8f67e5fd36afe64bad54b638f912befb4ff",
+    "mf01_root": "7560309f64b8633ec220f80b4efa3fa5e03ab300cea044d0c8563c4f9e4128f7",
+    "coinbase_template_bytes": 74,
+    "native_roots": 4194304,
+    "native_admissible_header_bits_per_root": 68,
+    "native_represented_domain_yh_per_s": 5112.8006,
+    "fused_onchip_pass_ms": 242.1256,
+    "native_retained_coordinates": 1024
+  },
+  "physical_sha256d": {
+    "share_nonce_search_checks": [
+      947117,
+      14869039
+    ],
+    "share_nonce_search_total": 15816156,
+    "signed_parent_nonce_search_checks": [
+      12603666,
+      3368871
+    ],
+    "signed_parent_nonce_search_total": 15972537,
+    "measured_nonce_search_total": 31788693,
+    "scope": "Python exact SHA256d nonce searches; excludes auxiliary verification, Merkle construction, and Bitcoin Core internal hashes",
+    "native_digest_note": "Native selector's hash_be_hex is a Hamming model output. The runner independently computes exact SHA256d for its selected emitted coordinates and continues their nonces until signet-target hits."
+  },
+  "p2p": {
+    "handshake_protocols": {
+      "stock_connections": 1,
+      "patched_connections": 1,
+      "stock_protocols": [
+        70016
+      ],
+      "patched_protocols": [
+        70016
+      ]
+    },
+    "height5": {
+      "hash": "00000301ef6b64897ab41bf82ac86aee42b5e3c5e43ad9b11c531bce50931f7a",
+      "stock_submitblock": null,
+      "patched_exact_readback": true
+    },
+    "height6": {
+      "hash": "000001b6a1d9afda231df2cd8f26a81a4451e012dc5998c65c4c788abcdd4ca9",
+      "stock_submitblock": null,
+      "patched_exact_readback": true
+    },
+    "source": "stock Core RPC submitblock, with P2P relay to connected patched Core receiver"
+  },
+  "whole_loop_elapsed_s": 41.486607709000005,
+  "limits": [
+    "The 5,112.8006 YH/s figure is the native represented coordinate rate. It is not a measured Bitcoin-equivalent hash rate.",
+    "The two native emitted headers needed exact SHA256d nonce continuation before they met the signet target.",
+    "This proof is a connected custom signet with an archived lab signer. It is not public signet, testnet4, or mainnet propagation.",
+    "The nodes and signer are local test instances; runtime datadirs, RPC cookies, process logs, and binaries are excluded from this public package."
+  ],
+  "replay": {
+    "one_command": "python3 run.py",
+    "optional_env": [
+      "CORE_FUNCTIONAL_DIR",
+      "MFCL_V3_STOCK_BITCOIND",
+      "MFCL_V3_PATCHED_BITCOIND",
+      "PA_VESSEL80_BINARY",
+      "MFCL_SIGNET_OUT"
+    ],
+    "dependencies": "Repo circle010 source, circle013 signed h1-h4 fixtures and deterministic test signer; pinned stock and v3-patched Core 28.1; private particleaccelerator Vessel80 binary",
+    "result": "Fresh timestamped output directory with RESULT.json and exact signed block hex files"
+  }
+}

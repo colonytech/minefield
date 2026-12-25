@@ -1,0 +1,139 @@
+{
+  "accepted_utc": "2026-12-20T04:35:49.963657+00:00",
+  "block_bytes": 155,
+  "calls": [
+    {
+      "end_epoch": 1797740861.783224,
+      "method": "getbestblockhash",
+      "returncode": 0,
+      "start_epoch": 1797740861.774194,
+      "stderr": "",
+      "stdout": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c"
+    },
+    {
+      "end_epoch": 1797740861.84165,
+      "method": "getblockheader",
+      "returncode": 0,
+      "start_epoch": 1797740861.7922418,
+      "stderr": "",
+      "stdout": "{\n  \"hash\": \"000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c\",\n  \"confirmations\": 1,\n  \"height\": 167325,\n  \"version\": 625224192,\n  \"versionHex\": \"25442a00\",\n  \"merkleroot\": \"84ac21c53514c9b9ec0901871967663d3b77c27ffb24d79cfd0a8209993826a6\",\n  \"time\": 1797747335,\n  \"mediantime\": 1797741328,\n  \"nonce\": 1661852525,\n  \"bits\": \"1d00ffff\",\n  \"target\": \"00000000ffff0000000000000000000000000000000000000000000000000000\",\n  \"difficulty\": 1,\n  \"chainwork\": \"0000000000000000000000000000000000000000000010ebcde5a3c5912f7294\",\n  \"nTx\": 1,\n  \"previousblockhash\": \"00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8\"\n}"
+    },
+    {
+      "end_epoch": 1797741348.0084019,
+      "method": "getbestblockhash",
+      "returncode": 0,
+      "start_epoch": 1797741339.13629,
+      "stderr": "",
+      "stdout": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c"
+    },
+    {
+      "end_epoch": 1797741348.2132092,
+      "method": "getblockheader",
+      "returncode": 0,
+      "start_epoch": 1797741348.057895,
+      "stderr": "",
+      "stdout": "{\n  \"hash\": \"000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c\",\n  \"confirmations\": 1,\n  \"height\": 167325,\n  \"version\": 625224192,\n  \"versionHex\": \"25442a00\",\n  \"merkleroot\": \"84ac21c53514c9b9ec0901871967663d3b77c27ffb24d79cfd0a8209993826a6\",\n  \"time\": 1797747335,\n  \"mediantime\": 1797741328,\n  \"nonce\": 1661852525,\n  \"bits\": \"1d00ffff\",\n  \"target\": \"00000000ffff0000000000000000000000000000000000000000000000000000\",\n  \"difficulty\": 1,\n  \"chainwork\": \"0000000000000000000000000000000000000000000010ebcde5a3c5912f7294\",\n  \"nTx\": 1,\n  \"previousblockhash\": \"00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8\"\n}"
+    },
+    {
+      "end_epoch": 1797741348.227502,
+      "method": "getblockheader",
+      "returncode": 0,
+      "start_epoch": 1797741348.214967,
+      "stderr": "",
+      "stdout": "{\n  \"hash\": \"000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c\",\n  \"confirmations\": 1,\n  \"height\": 167325,\n  \"version\": 625224192,\n  \"versionHex\": \"25442a00\",\n  \"merkleroot\": \"84ac21c53514c9b9ec0901871967663d3b77c27ffb24d79cfd0a8209993826a6\",\n  \"time\": 1797747335,\n  \"mediantime\": 1797741328,\n  \"nonce\": 1661852525,\n  \"bits\": \"1d00ffff\",\n  \"target\": \"00000000ffff0000000000000000000000000000000000000000000000000000\",\n  \"difficulty\": 1,\n  \"chainwork\": \"0000000000000000000000000000000000000000000010ebcde5a3c5912f7294\",\n  \"nTx\": 1,\n  \"previousblockhash\": \"00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8\"\n}"
+    },
+    {
+      "end_epoch": 1797741349.25168,
+      "method": "submitblock",
+      "returncode": 0,
+      "start_epoch": 1797741348.2299058,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "end_epoch": 1797741349.552149,
+      "method": "getblockheader",
+      "returncode": 0,
+      "start_epoch": 1797741349.254647,
+      "stderr": "",
+      "stdout": "{\n  \"hash\": \"0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424\",\n  \"confirmations\": 1,\n  \"height\": 167326,\n  \"version\": 924999872,\n  \"versionHex\": \"372260c0\",\n  \"merkleroot\": \"d76aadbe301bf38e274e6df11b89b68667d7d7209e9015caa0f375ea2c4c1426\",\n  \"time\": 1797748537,\n  \"mediantime\": 1797742529,\n  \"nonce\": 1553729153,\n  \"bits\": \"1d00ffff\",\n  \"target\": \"00000000ffff0000000000000000000000000000000000000000000000000000\",\n  \"difficulty\": 1,\n  \"chainwork\": \"0000000000000000000000000000000000000000000010ebcde5a3c691307295\",\n  \"nTx\": 1,\n  \"previousblockhash\": \"000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c\"\n}"
+    },
+    {
+      "end_epoch": 1797741349.882614,
+      "method": "getblock",
+      "returncode": 0,
+      "start_epoch": 1797741349.5532002,
+      "stderr": "",
+      "stdout": "c06022371ce36e33fb06ec5733a02567ea9c5284a971157fa91cba0c2ef3aa9f0000000026144c2cea75f3a0ca15909e20d7d76786b6891bf16d4e278ef31b30bead6ad73977276bffff001d81069c5c0102000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0a039e8d020251001842a2ffffffff010000000000000000046a024d4600000000"
+    },
+    {
+      "end_epoch": 1797741349.939484,
+      "method": "getbestblockhash",
+      "returncode": 0,
+      "start_epoch": 1797741349.884626,
+      "stderr": "",
+      "stdout": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424"
+    }
+  ],
+  "candidate_hash": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+  "exact_checks": 3962393729,
+  "height": 167326,
+  "ntime": 1797748537,
+  "open_epoch": 1797741339,
+  "open_utc": "2026-12-20T04:35:39+00:00",
+  "parent": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+  "pre_submit_gate": {
+    "candidate_chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c691307295",
+    "greater_than_tip": true,
+    "parent_chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c5912f7294",
+    "tip": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+    "tip_chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c5912f7294",
+    "tip_height": 167325,
+    "utc": "2026-12-20T04:35:48.228664+00:00"
+  },
+  "preflight_parent_header": {
+    "bits": "1d00ffff",
+    "chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c5912f7294",
+    "confirmations": 1,
+    "difficulty": 1,
+    "hash": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+    "height": 167325,
+    "mediantime": 1797741328,
+    "merkleroot": "84ac21c53514c9b9ec0901871967663d3b77c27ffb24d79cfd0a8209993826a6",
+    "nTx": 1,
+    "nonce": 1661852525,
+    "previousblockhash": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+    "target": "00000000ffff0000000000000000000000000000000000000000000000000000",
+    "time": 1797747335,
+    "version": 625224192,
+    "versionHex": "25442a00"
+  },
+  "preflight_tip": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+  "readback": {
+    "bestblockhash": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+    "exact_block": true,
+    "header": {
+      "bits": "1d00ffff",
+      "chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c691307295",
+      "confirmations": 1,
+      "difficulty": 1,
+      "hash": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+      "height": 167326,
+      "mediantime": 1797742529,
+      "merkleroot": "d76aadbe301bf38e274e6df11b89b68667d7d7209e9015caa0f375ea2c4c1426",
+      "nTx": 1,
+      "nonce": 1553729153,
+      "previousblockhash": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+      "target": "00000000ffff0000000000000000000000000000000000000000000000000000",
+      "time": 1797748537,
+      "version": 924999872,
+      "versionHex": "372260c0"
+    }
+  },
+  "schema": "particleaccelerator.testnet4.h167326.scheduled-submit.v1",
+  "started_utc": "2026-12-20T04:27:41.773903+00:00",
+  "status": "accepted_exact_readback",
+  "submit_literal": "",
+  "submit_returncode": 0,
+  "window_open_utc": "2026-12-20T04:35:39.014321+00:00"
+}

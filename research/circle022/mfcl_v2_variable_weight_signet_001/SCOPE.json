@@ -1,0 +1,55 @@
+{
+  "schema": "minefield.mfcl-v2-variable-weight-signet-lab.scope.v1",
+  "dependencies": [
+    "Bitcoin Core 28.1 source and an unmodified stock Core 28.1 binary",
+    "research/circle021/mfcl_v2_lanes_001/mfcl-v2.patch",
+    "research/circle013/mf01_mixed_q64_001/proof/signet/blocks/block1.hex through block4.hex"
+  ],
+  "reproduction_order": [
+    "Apply circle021 mfcl-v2.patch at the root of an isolated minefield checkout, then install the resulting consensus header through the circle014 Core 28.1 lab build route.",
+    "Apply signet-powlimit-lab.patch to that same isolated Core checkout, then build bitcoind.",
+    "Set MFCL_CORE_SOURCE, MFCL_VARIABLE_PATCHED_BITCOIND, MFCL_VARIABLE_STOCK_BITCOIND, and a fresh MFCL_VARIABLE_OUT directory; run python3 run.py.",
+    "Run python3 verify_independent.py in the saved fixture directory."
+  ],
+  "isolation": "Custom signet with existing signer challenge; network disabled except loopback RPC",
+  "chain_parameter_change": "Patched Core only: signet consensus.powLimit 00000377ae... -> 7fff..., one line; signet genesis and nBits 0x1e0377ae unchanged through height 6",
+  "patched_binary_sha256": "f6db29ce7695c4065c42ba3530ab70189df2eb519d558f7daba79006aac442b8",
+  "stock_binary_sha256": "a4739b7ffcd518528f924236b1e92b7d32bf5d4f7b11d7821929dc9d5bec012b",
+  "chainparams_cpp_sha256": "d4447ee947dfd761f2d1acac72d24c13e18abbad0d47927004b76d5071795cf4",
+  "lab_run_py_sha256": "de10e251cbcc2a426699a393f5930b2dd086925c9cf30a81dbd1f0ce116875b6",
+  "packaged_run_py_sha256": "e04c9fe2498135507993c1f5602ac02d109accdeaa2f16a312583b367e106d82",
+  "independent_verifier_sha256": "e0af62ab04285a5a7ccb0a83743f39a9bfb0bae0620cfb13c10f54ca1476abb4",
+  "result_json_sha256": "bd7b633eb2080f962636a8c31f42807ccd6ea450aa62a220777f2b84d194333e",
+  "files": [
+    "run.py",
+    "RESULT.json",
+    "block5.hex",
+    "block6.hex",
+    "payout-mutation6.hex",
+    "signet-powlimit-lab.patch",
+    "verify_independent.py",
+    "verified.json"
+  ],
+  "proof": {
+    "height5": "Patched and unmodified stock Core accept v2 signed block; two lane shares have different achieved SHA weights",
+    "height6": "Patched and stock accept exact Q64 payout; stock accepts one-sat owner payout shift while patched rejects bad-mf-payout-amount",
+    "share_weights": [
+      54295,
+      1198
+    ],
+    "winner_weight": 4838420,
+    "state_weights": [
+      4892715,
+      1198
+    ],
+    "owner_sats": [
+      4748837229,
+      1162770
+    ],
+    "node_sats": 250000000,
+    "carry_vault_sats": 1,
+    "q64_subunit_conserved": true,
+    "satoshi_conserved": true
+  },
+  "limits": "This controlled lab changes a signet chain parameter on the patched node. It is not a deployment proof on unmodified custom signet, public signet, testnet4, or mainnet. Stock Core's active h1-h6 block decisions match because the required nBits and genesis are unchanged for these heights."
+}

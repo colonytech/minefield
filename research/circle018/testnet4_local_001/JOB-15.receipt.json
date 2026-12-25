@@ -1,0 +1,54 @@
+{
+  "block_bytes": 179,
+  "block_hex_file": "JOB-15.block.hex",
+  "block_hex_file_sha256": "d492b41f745f44708a5efe8ba1af962f8ceef9012e2a38945369cd046b704da3",
+  "candidate_hash": "0000000043772c33e40244cf2ebb6148d8c1bc929ec2cdda890012cce83864a7",
+  "claim_scope": "Exact header and block are reproducible offline. Stock Core accepted this block as active after explicit local preciousblock on a hash-checked AssumeUTXO chainstate. Historical validation to the snapshot base was still pending. Public chain adoption is unconfirmed.",
+  "height": 167276,
+  "network": "testnet4",
+  "observed_at_utc": "2026-12-19T21:36:19.053512+00:00",
+  "p2p_send": {
+    "mode": "direct_block_m1_verified_receipt",
+    "scope": "observed full-block socket send; public propagation unconfirmed",
+    "send_epoch_utc": 1797716041.003766
+  },
+  "parent_hash": "0000000041110979b0f0c55e0f8ce327243d1cebd5d4bbb3c95721462ffc4bfe",
+  "schema": "circle018.testnet4.job15.share.v1",
+  "source_receipt_sha256": {
+    "direct_worker": "2e1e04ade0c76460064be01fa1f17ef0221e00b0b6f3c7f16686a28717f303ba",
+    "local_branch_selection": "d28d890105078fcb7a92ec9a8894eba91fc1b9a852b645fb4878aa8948bf23f5",
+    "side_branch_diagnostic": "d08b88471bb126ad6c62fe6d515a04f7618b1caf2a656086333d14424ae73c49"
+  },
+  "stock_core": {
+    "active_snapshot_height_at_side_submit": 167276,
+    "active_snapshot_validated_at_side_submit": false,
+    "assumeutxo_base_hash": "0000000000d9877342754dea8ec1eb24631517d38e3443c370465ee53a8b7434",
+    "assumeutxo_base_height": 150000,
+    "compiled_snapshot_commitment": "ca068cae50679d7c947454bbe4f0e6aeec1fbe2c6c2735a08bb988623649f950",
+    "direct_worker": {
+      "observed_active_parent": "00000000630de0e4bec517f1939b4e8a07b11976ec66295bd66fd170427fd573",
+      "status": "active_parent_mismatch_skip_submit",
+      "submitblock_called": false
+    },
+    "historical_validated_height_at_side_submit": 24361,
+    "local_branch_selection": {
+      "active_hash_after": "0000000043772c33e40244cf2ebb6148d8c1bc929ec2cdda890012cce83864a7",
+      "active_hash_before": "00000000630de0e4bec517f1939b4e8a07b11976ec66295bd66fd170427fd573",
+      "block_chainwork_after": "0000000000000000000000000000000000000000000010e7ea6d73b66789cf48",
+      "block_confirmations_after": 1,
+      "block_nTx_after": 1,
+      "operator_action": "preciousblock(candidate_hash) on isolated stock node, after side-branch submission",
+      "returncode": 0,
+      "stderr_literal": "",
+      "stdout_literal": ""
+    },
+    "release": "32.1.0",
+    "release_arm64_tar_sha256": "cd3dcdacb4ff861e862b2d7df4786ecef66472e2468dca1673a70dd761e064e7",
+    "side_branch_submitblock": {
+      "active_hash_after": "00000000630de0e4bec517f1939b4e8a07b11976ec66295bd66fd170427fd573",
+      "returncode": 0,
+      "stderr_literal": "",
+      "stdout_literal": "inconclusive\n"
+    }
+  }
+}

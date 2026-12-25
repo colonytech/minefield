@@ -1,0 +1,211 @@
+--- a/research/circle014/mf01_vault_redemption_001/vault_redemption_journey.py
++++ b/research/circle029/mf01_origin_carry_001/run.py
+@@ -14 +14,8 @@
+-
++import os
++import sys
++
++PUBLIC=Path(__file__).resolve().parents[3]
++LEGACY=PUBLIC/"research/circle014/mf01_vault_redemption_001"
++CORE_SOURCE=Path(os.environ.get("MFCL_V3_CORE_SOURCE","/tmp/mfcl-v3-carry-core28"))
++sys.path[:0]=[str(LEGACY),str(PUBLIC/"research/circle010/consensus/source"),
++              str(CORE_SOURCE/"test/functional")]
+@@ -15,0 +23,2 @@
++legacy.RUNTIME=LEGACY
++legacy.CORE_SOURCE=CORE_SOURCE
+@@ -26 +35 @@
+-NODE_LARGE=250_000_000-NODE_SMALL
++NODE_LARGE=250_000_001-NODE_SMALL
+@@ -97 +106 @@
+-def spend_tx(origins:list[tuple[CBlock,int,dict[bytes,int]]],recipient:bytes,amount:int,
++def spend_tx(origins:list[tuple[CBlock,int,dict[bytes,int]]],outputs:list[tuple[int,bytes]],
+@@ -102 +111 @@
+-    tx.vout=[CTxOut(amount,recipient)]
++    tx.vout=[CTxOut(amount,script) for amount,script in outputs]
+@@ -137 +146 @@
+-    receipt={"schema":"minefield.mf01-vault-redemption-regtest.v1","network":"regtest",
++    receipt={"schema":"minefield.mf01-three-origin-fractional-residual-regtest.v1","network":"regtest",
+@@ -149 +158,3 @@
+-        tip=genesis;timestamp=int(time.time())-30
++        fixed_time=1_790_000_000
++        for node in nodes: node.call("setmocktime",fixed_time)
++        tip=genesis;timestamp=fixed_time-30
+@@ -160 +171 @@
+-        for height in range(1,8):
++        for height in range(1,10):
+@@ -188 +199 @@
+-                assert q64["vault"]==NODE_SMALL and len(q64["carry"])==1,q64
++                assert q64["vault"]>0 and len(q64["carry"])>=2,q64
+@@ -190 +201 @@
+-                assert q64["carry"][small]==q64["vault"]*(1<<64)
++                assert sum(q64["carry"].values())==q64["vault"]*(1<<64)
+@@ -196 +207,3 @@
+-                if height==6:
++                if height in (6,7,8):
++                    epoch_specs=node_specs if height!=8 else tuple(sorted(
++                        ((small,2000),(large,250_000_001-2000))))
+@@ -199 +212 @@
+-                            for s,pj in node_specs)
++                            for s,pj in epoch_specs)
+@@ -221 +234 @@
+-            if height in (6,7):origins.append((block,vault_index,q64["carry"]))
++            if height in (6,7,8,9):origins.append((block,vault_index,q64["carry"]))
+@@ -223,3 +236,19 @@
+-            if height in (5,6):parent_records=records
+-        assert len(origins)==2
+-        assert origins[0][2]==origins[1][2]
++            if height in (5,6,7,8):parent_records=records
++        assert len(origins)==4
++        spent_origins=origins[:3]
++        assert spent_origins[0][2]==spent_origins[1][2]==spent_origins[2][2]
++        q=1<<64
++        combined={}
++        for _,_,claims in spent_origins:
++            for script,amount in claims.items(): combined[script]=combined.get(script,0)+amount
++        direct={script:amount//q for script,amount in combined.items() if amount//q>=2000}
++        residual={script:amount-direct.get(script,0)*q for script,amount in combined.items()}
++        residual={script:amount for script,amount in residual.items() if amount}
++        residual_subunits=sum(residual.values())
++        assert residual_subunits>0 and residual_subunits%q==0
++        residual_sats=residual_subunits//q
++        input_sats=sum(sum(claims.values())//q for _,_,claims in spent_origins)
++        assert sum(direct.values())+residual_sats==input_sats
++        assert small in direct and len(residual)>=2
++        outputs=[(amount,script) for script,amount in sorted(direct.items())]
++        outputs.append((residual_sats,vault_spk(mixed.carry_root(residual),lock)))
+@@ -227,3 +256,10 @@
+-        receipt["two_epoch_carry_subunits"]=str(sum(c[small] for _,_,c in origins))
+-        assert sum(c[small] for _,_,c in origins)==(2*NODE_SMALL)*(1<<64)
+-        immature=spend_tx(origins,small,2*NODE_SMALL,lock,preimage)
++        receipt["three_epoch_carry_subunits"]=str(sum(combined.values()))
++        receipt["aggregate"]={"direct":[{"script":script.hex(),"sats":amount}
++                        for script,amount in sorted(direct.items())],
++                       "residual":[{"script":script.hex(),"subunits":str(amount)}
++                        for script,amount in sorted(residual.items())],
++                       "residual_sats":residual_sats,
++                       "residual_root":mixed.carry_root(residual).hex(),
++                       "input_sats":input_sats,
++                       "direct_plus_residual_sats":sum(direct.values())+residual_sats}
++        immature=spend_tx(spent_origins,outputs,lock,preimage)
+@@ -235,3 +271,3 @@
+-        assert [node.call("getblockcount") for node in nodes]==[7,7]
+-        receipt["cases"]["immature"]={"rejections":early,"height":7}
+-        mined=nodes[0].call("generatetoaddress",99,ADDRESS_BCRT1_P2WSH_OP_TRUE)
++        assert [node.call("getblockcount") for node in nodes]==[9,9]
++        receipt["cases"]["immature"]={"rejections":early,"height":9}
++        mined=nodes[0].call("generatetoaddress",98,ADDRESS_BCRT1_P2WSH_OP_TRUE)
+@@ -242,2 +278,2 @@
+-        assert [n.call("getblockcount") for n in nodes]==[106,106]
+-        receipt["mature_tip"]={"height":106,"hash":nodes[0].call("getbestblockhash"),
++        assert [n.call("getblockcount") for n in nodes]==[107,107]
++        receipt["mature_tip"]={"height":107,"hash":nodes[0].call("getbestblockhash"),
+@@ -246 +282 @@
+-        spend=spend_tx(origins,small,2*NODE_SMALL,lock,preimage)
++        spend=spend_tx(spent_origins,outputs,lock,preimage)
+@@ -260,0 +297,3 @@
++        wrong_residual=copy.deepcopy(spend)
++        wrong_residual.vout[-1].scriptPubKey=vault_spk(h(b"altered residual root"),lock)
++        wrong_residual.rehash();variants["residual_root_substitution"]=(wrong_residual,"bad-mf01-vault-residual")
+@@ -262 +301 @@
+-            candidate=candidate_from_template(nodes[0],tx,107,timestamp)
++            candidate=candidate_from_template(nodes[0],tx,108,timestamp)
+@@ -267 +306 @@
+-            assert nodes[1].call("getblock",blockhash,1)["height"]==107
++            assert nodes[1].call("getblock",blockhash,1)["height"]==108
+@@ -269 +308 @@
+-            assert nodes[1].call("getblockcount")==106
++            assert nodes[1].call("getblockcount")==107
+@@ -271 +310 @@
+-                                    "stock_accepted":True,"height":107}
++                                    "stock_accepted":True,"height":108}
+@@ -273,8 +312,9 @@
+-        candidate=candidate_from_template(nodes[0],spend,107,timestamp)
+-        tip=good_block(nodes,candidate,107,receipt,output)
+-        receipt["redemption"]={"height":107,"txid":spend.hash,"inputs":
+-              [{"txid":origin.vtx[0].hash,"vout":index,"sats":NODE_SMALL,"origin_height":hgt,
+-                "maturity_depth_at_spend":107-hgt}
+-               for hgt,(origin,index,claims) in zip((6,7),origins)],
+-              "payout_script":small.hex(),"payout_sats":2*NODE_SMALL,
+-              "input_sats":2*NODE_SMALL,"fee_sats":0,"stock_and_patched_tip":tip,
++        candidate=candidate_from_template(nodes[0],spend,108,timestamp)
++        tip=good_block(nodes,candidate,108,receipt,output)
++        receipt["redemption"]={"height":108,"txid":spend.hash,"inputs":
++              [{"txid":origin.vtx[0].hash,"vout":index,"sats":sum(claims.values())//q,
++                "origin_height":hgt,"maturity_depth_at_spend":108-hgt}
++               for hgt,(origin,index,claims) in zip((6,7,8),spent_origins)],
++              "payout_script":small.hex(),"payout_sats":direct[small],
++              "residual_sats":residual_sats,"residual_root":mixed.carry_root(residual).hex(),
++              "input_sats":input_sats,"fee_sats":0,"stock_and_patched_tip":tip,
+@@ -282,0 +323,67 @@
++        residual_utxos=[node.call("gettxout",spend.hash,len(direct)) for node in nodes]
++        assert all(u is not None and int(round(float(u["value"])*100_000_000))==residual_sats
++                   and u["scriptPubKey"]["hex"]==outputs[-1][1].hex() for u in residual_utxos)
++        receipt["redemption"]["residual_utxo"]={"vout":len(direct),"sats":residual_sats,
++                                                  "script":outputs[-1][1].hex(),
++                                                  "stock_and_patched_unspent":True}
++        escape=CTransaction();escape.version=2
++        escape.vin=[CTxIn(COutPoint(spend.sha256,len(direct)),b"",0xffffffff)]
++        escape.vout=[CTxOut(residual_sats,mixed.p2mr(b"residual-diversion"))]
++        escape.wit.vtxinwit=[CTxInWitness()]
++        escape.wit.vtxinwit[0].scriptWitness.stack=[
++            b"",b"",ledger_payload(residual),preimage,
++            vault_witness_script(mixed.carry_root(residual),lock)]
++        escape.rehash()
++        candidate=candidate_from_template(nodes[0],escape,109,timestamp)
++        escape_hash=block_hash(candidate)
++        patched=nodes[0].call("submitblock",candidate.serialize().hex())
++        stock=nodes[1].call("submitblock",candidate.serialize().hex())
++        assert patched=="bad-mf01-vault-shape" and stock is None,(patched,stock)
++        assert nodes[1].call("getblock",escape_hash,1)["height"]==109
++        nodes[1].call("invalidateblock",escape_hash)
++        assert [n.call("getblockcount") for n in nodes]==[108,108]
++        receipt["cases"]["residual_diversion"]={"hash":escape_hash,
++                       "patched_reject":patched,"stock_accepted":True,"height":109}
++        origin9,index9,claims9=origins[3]
++        combined2=dict(residual)
++        for script,amount in claims9.items(): combined2[script]=combined2.get(script,0)+amount
++        direct2={script:amount//q for script,amount in combined2.items()
++                 if amount//q>=2000}
++        residual2={script:amount-direct2.get(script,0)*q
++                   for script,amount in combined2.items()}
++        residual2={script:amount for script,amount in residual2.items() if amount}
++        residual2_sats=sum(residual2.values())//q
++        assert sum(residual2.values())%q==0
++        assert direct2[small]==2000 and residual2_sats==1
++        onward_outputs=[(amount,script) for script,amount in sorted(direct2.items())]
++        onward_outputs.append((residual2_sats,vault_spk(mixed.carry_root(residual2),lock)))
++        onward=CTransaction();onward.version=2
++        onward.vin=[CTxIn(COutPoint(spend.sha256,len(direct)),b"",0xffffffff),
++                    CTxIn(COutPoint(origin9.vtx[0].sha256,index9),b"",0xffffffff)]
++        onward.vout=[CTxOut(amount,script) for amount,script in onward_outputs]
++        onward.wit.vtxinwit=[CTxInWitness(),CTxInWitness()]
++        onward.wit.vtxinwit[0].scriptWitness.stack=[
++            b"",b"",ledger_payload(residual),preimage,
++            vault_witness_script(mixed.carry_root(residual),lock)]
++        onward.wit.vtxinwit[1].scriptWitness.stack=opening(origin9,claims9,lock,preimage)
++        onward.rehash()
++        candidate=candidate_from_template(nodes[0],onward,109,timestamp)
++        tip2=good_block(nodes,candidate,109,receipt,output)
++        assert all(n.call("gettxout",spend.hash,len(direct)) is None for n in nodes)
++        assert all(n.call("gettxout",origin9.vtx[0].hash,index9) is None for n in nodes)
++        onward_utxos=[n.call("gettxout",onward.hash,len(direct2)) for n in nodes]
++        assert all(u is not None and int(round(float(u["value"])*100_000_000))==residual2_sats
++                   and u["scriptPubKey"]["hex"]==onward_outputs[-1][1].hex() for u in onward_utxos)
++        receipt["continuation"]={"height":109,"txid":onward.hash,
++              "prior_residual_input_sats":residual_sats,
++              "mature_origin9_input_sats":sum(claims9.values())//q,
++              "origin9_depth":109-9,"direct_sats":direct2[small],
++              "residual_sats":residual2_sats,
++              "residual_root":mixed.carry_root(residual2).hex(),
++              "input_subunits":str(sum(combined2.values())),
++              "output_subunits":str((sum(direct2.values())+residual2_sats)*q),
++              "residual_utxo":{"vout":len(direct2),"sats":residual2_sats,
++                               "script":onward_outputs[-1][1].hex(),
++                               "stock_and_patched_unspent":True},
++              "stock_and_patched_tip":tip2}
++        assert receipt["continuation"]["input_subunits"]==receipt["continuation"]["output_subunits"]
+@@ -284,2 +391,2 @@
+-                   for n in nodes for origin,index,_ in origins)
+-        receipt["status"]="PASS_MF01_MATURED_CROSS_EPOCH_REDEMPTION"
++                   for n in nodes for origin,index,_ in spent_origins)
++        receipt["status"]="PASS_MF01_THREE_ORIGIN_FRACTIONAL_CONTINUATION"

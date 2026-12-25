@@ -1,0 +1,98 @@
+{
+  "schema": "minefield.circle028.testnet4_two_block_continuation.v1",
+  "chain": "testnet4",
+  "height": 167326,
+  "source_commit": "693f69e4098ab62cc23fc6a09cde0e4417e33ce7",
+  "observed_utc": {
+    "native": "2026-12-20T04:21:40.507252+00:00",
+    "exact_candidate": "2026-12-20T04:23:45.309379+00:00",
+    "proposal": "2026-12-20T04:27:37.262294+00:00",
+    "core_submit": "2026-12-20T04:35:49.963657+00:00",
+    "external_peer": "2026-12-20T04:37:02.175735+00:00"
+  },
+  "parent": {
+    "hash": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+    "height": 167325,
+    "time": 1797747335,
+    "mtp": 1797741328,
+    "chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c5912f7294",
+    "block_file": "../../circle027/testnet4_native_live_001/BLOCK.hex"
+  },
+  "min_difficulty_earliest_time": 1797748536,
+  "bits": "1d00ffff",
+  "target": "00000000ffff0000000000000000000000000000000000000000000000000000",
+  "native": {
+    "device": "Apple M1",
+    "represented_roots": 4194304,
+    "emitted_exact_sha_checks": 1024,
+    "valid_time_hits": 539,
+    "emitted_target_hits": 0,
+    "fused_ms": 150.5267,
+    "errors": {
+      "coord_ieee754_restore_errors": 0,
+      "pass_h_decode_errors": 0,
+      "state_uncompute_errors": 0
+    },
+    "selected_coinbase_seq": 1589922,
+    "selected_ntime": 1797748537,
+    "scope": "Native Hamming-admissible coordinate domain. Exact Bitcoin SHA256d target checks are counted separately."
+  },
+  "exact": {
+    "checks": 3962393729,
+    "seconds": 121.052393,
+    "sha256d_per_second": 32732882.274,
+    "found": true,
+    "nonce": 1553729153,
+    "hash": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+    "coinbase_seq": 1589922
+  },
+  "block": {
+    "file": "BLOCK.hex",
+    "bytes": 155,
+    "hash": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+    "ntime": 1797748537,
+    "version": 924999872,
+    "nonce": 1553729153,
+    "coinbase_seq": 1589922,
+    "merkle_root": "d76aadbe301bf38e274e6df11b89b68667d7d7209e9015caa0f375ea2c4c1426"
+  },
+  "proposal": {
+    "file": "PROPOSAL.json",
+    "status": "time-too-new"
+  },
+  "stock_core": {
+    "status": "accepted_exact_readback",
+    "submitblock_literal": "",
+    "active_tip_readback": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+    "exact_block_readback": true,
+    "chainwork": "0000000000000000000000000000000000000000000010ebcde5a3c691307295",
+    "receipt_file": "CORE-READBACK.json"
+  },
+  "public_network": {
+    "status": "sent_without_exact_readback",
+    "independent_peer_exact_readback": false,
+    "competing_height_167325_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+    "competing_height_167326_tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+    "competing_work_since_anchor": 8590065666,
+    "our_work_since_anchor": 8590065666,
+    "peer_count": 3,
+    "send_attempts": 0,
+    "receipt_file": "PEER-READBACK.json",
+    "fallback_file": "PEER-FALLBACK.json",
+    "pre_gate_status": "public_work_not_below_child",
+    "relay_mode": "equal_work_sidebranch",
+    "sidebranch_peer_count": 3,
+    "headers_sent_per_peer": 2,
+    "blocks_sent_per_peer": 2,
+    "matching_getdata_requests": 0,
+    "full_block_readback_rounds": 5,
+    "exact_full_block_readbacks": 0,
+    "sidebranch_receipt_file": "PEER-EQUAL-SIDEBRANCH.json"
+  },
+  "files": {
+    "native_full": "NATIVE-FULL.json",
+    "native_signal": "NATIVE-SIGNAL.json",
+    "candidate": "EXACT-CANDIDATE.json",
+    "verify": "verify_saved.py"
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "schema": "minefield.mf01-vault-redemption-regtest.v1",
+  "network": "regtest",
+  "source_sha256": "48fbf3b538a4f0f349cf1ff2a37edff21f57f4f5379c2f01d11adbb9c0af4fb4",
+  "header_sha256": "d0c4882063c5abf6660644940d45dcd69bab01567f52b73f7db3815dbc60e703",
+  "core_patch_sha256": "71be5042edd3e767a19e3f4474f38d631f5e01a2b4629d9fa627fab8d135f094",
+  "patched_binary_sha256": "4d098facda022586fca468e1ac86a188d783391504b5e7280de5cf1387ccc52e",
+  "stock_binary_sha256": "a4739b7ffcd518528f924236b1e92b7d32bf5d4f7b11d7821929dc9d5bec012b",
+  "blocks": {
+    "1": {
+      "hash": "5d5e9726a2b3f12db21438bafebc2c6848e883e4acb945dfc38278aab35a1ad2",
+      "answers": [
+        null,
+        null
+      ],
+      "coinbase_txid": "18ea06ad3654210b380a1d74e2dea4bd4ff560a4614866d9398683fc5d9d71e3",
+      "coinbase_outputs": 2
+    },
+    "2": {
+      "hash": "6c6a7b24d2c8b6d57f5ba1116cd87d6ea628806f2e39fe947c113311802b38f3",
+      "answers": [
+        null,
+        null
+      ],
+      "coinbase_txid": "d8e0a580c87c7d7aa187a096666a5d1560215f1dced30f1b6506bf4a9038b389",
+      "coinbase_outputs": 4
+    },
+    "3": {
+      "hash": "4b10853971957c883ef2991498110c9d8e02788f52e779f9c40488b3b3f0018a",
+      "answers": [
+        null,
+        null
+      ],
+      "coinbase_txid": "7a523c9c2d18780a2f5d85eb602328040258cfc4b782e9b24a57cb4843f22dd8",
+      "coinbase_outputs": 4
+    },
+    "4": {
+      "hash": "4942b0472b0e61fbaa948741baf7164754d64fed98c57192e1a47f8b8dc37aaf",
+      "answers": [
+        null,
+        null
+      ],
+      "coinbase_txid": "d5951b6363e0c8e5190f0888dd56f682040a02c1b8d007268a8ca48354808864",
+      "coinbase_outputs": 4
+    },
+    "5": {
+      "hash": "7e0c732ba7c342e20a1bce5c905b5670062ad13ecf7e2f1430ca8641d490f2a6",
+      "answers": [
+        null,
+        null
+      ],
+      "coinbase_txid": "a40a8cc570f773abf81ae25cb82e0aed5fa4098e02dbf65ca04b99df54c6b371",
+      "coinbase_outputs": 5
+    },
+    "6": {
+      "hash": "211f6ab8b0b422ab3bcfd88aa8e3764f2166fc79a7ec64621c23b4f42a7fad02",
+      "answers": [
+        null,
+        null
+      ],
+      "coinbase_txid": "f4fb7f6c26d4d7c58060dff459d2bb5e54d9f37e203064831ae2cf105cfa1a35",
+      "coinbase_outputs": 7
+    },
+    "7": {
+      "hash": "10d86803a1167b13e9f61d3e974ae800714365d6b56f943ac6921c3ec2ae9a54",
+      "answers": [
+        null,
+        null
+      ],
+      "coinbase_txid": "3aa59f4a8b1bd01b1017c6c264ffe0db484e8c20f3f13aef57860a7a81777307",
+      "coinbase_outputs": 7
+    },
+    "107": {
+      "hash": "681684e4418080d84c5db204a44f74fdbee7f7af60017a5b6863cf943fe1213f",
+      "answers": [
+        null,
+        null
+      ],
+      "coinbase_txid": "9c0d42d1853774bda19817d4784b5758b7902e8f833dea7a18b4af835e425993",
+      "coinbase_outputs": 5
+    }
+  },
+  "cases": {
+    "epoch6": {
+      "node_pool_sub": "4611686018427387904000000000",
+      "state_pool_sub": "87622034350120370176000000000",
+      "direct": [
+        {
+          "script": "522066f75994af4ce28abcb91500f9343ba3d8bdaad0556c463d51801ecfb3a4cc4e",
+          "sats": 249998001
+        },
+        {
+          "script": "5220b4f4735106e1b2b99960ad7ed46a16ec766c2bc86a21dd2c3990957f3b599c70",
+          "sats": 4750000000
+        }
+      ],
+      "carry_root": "d65913706825ca3840d3ba8e5dd62e97f21bc26d5b03f335c1f3153361241f22",
+      "carry": [
+        {
+          "script": "5220b994bb171f5530a092f1af88b0a10190cefcaf4c53bd7dbc80ee390abc38c0c5",
+          "subunits": "36875041403345393680384"
+        }
+      ],
+      "vault_sats": 1999,
+      "vault_spk": "0020fc9df4e96bb8227e90968003e0a0ba4b0298bc5dc6e33906b861c666a3708246",
+      "vault_index": 3,
+      "coinbase_budget_sats": 5000000000,
+      "direct_plus_vault_sats": 5000000000
+    },
+    "epoch7": {
+      "node_pool_sub": "4611686018427387904000000000",
+      "state_pool_sub": "87622034350120370176000000000",
+      "direct": [
+        {
+          "script": "522066f75994af4ce28abcb91500f9343ba3d8bdaad0556c463d51801ecfb3a4cc4e",
+          "sats": 249998001
+        },
+        {
+          "script": "5220b4f4735106e1b2b99960ad7ed46a16ec766c2bc86a21dd2c3990957f3b599c70",
+          "sats": 4750000000
+        }
+      ],
+      "carry_root": "d65913706825ca3840d3ba8e5dd62e97f21bc26d5b03f335c1f3153361241f22",
+      "carry": [
+        {
+          "script": "5220b994bb171f5530a092f1af88b0a10190cefcaf4c53bd7dbc80ee390abc38c0c5",
+          "subunits": "36875041403345393680384"
+        }
+      ],
+      "vault_sats": 1999,
+      "vault_spk": "0020fc9df4e96bb8227e90968003e0a0ba4b0298bc5dc6e33906b861c666a3708246",
+      "vault_index": 3,
+      "coinbase_budget_sats": 5000000000,
+      "direct_plus_vault_sats": 5000000000
+    },
+    "immature": {
+      "rejections": [
+        "{'method': 'generateblock', 'error': {'code': -25, 'message': 'testBlockValidity failed: bad-txns-premature-spend-of-coinbase, tried to spend coinbase at depth 2'}}",
+        "{'method': 'generateblock', 'error': {'code': -25, 'message': 'testBlockValidity failed: bad-txns-premature-spend-of-coinbase, tried to spend coinbase at depth 2'}}"
+      ],
+      "height": 7
+    },
+    "destination_substitution": {
+      "hash": "484f2f02d63fbe051ff3368251c8e26f6a1bcab30b0bb338f2c3a312ed314403",
+      "patched_reject": "bad-mf01-vault-payout",
+      "stock_accepted": true,
+      "height": 107
+    },
+    "ledger_bitflip": {
+      "hash": "57c8bb595cd4a86c45bb89c35d5434c489604be84830508ce64159ad2fa7b150",
+      "patched_reject": "bad-mf01-vault-root",
+      "stock_accepted": true,
+      "height": 107
+    },
+    "origin_bitflip": {
+      "hash": "02cf7d9355c53a78972d5ec66463cb626ec23ec4df284cf2b63686ef8b9ea071",
+      "patched_reject": "bad-mf01-vault-origin",
+      "stock_accepted": true,
+      "height": 107
+    }
+  },
+  "claim_script": "5220b994bb171f5530a092f1af88b0a10190cefcaf4c53bd7dbc80ee390abc38c0c5",
+  "two_epoch_carry_subunits": "73750082806690787360768",
+  "mature_tip": {
+    "height": 106,
+    "hash": "6c154023610ea96581294f0be5ef4bd09e77f8bacca39e5e0f20de4061dde5ca",
+    "stock_hash": "6c154023610ea96581294f0be5ef4bd09e77f8bacca39e5e0f20de4061dde5ca"
+  },
+  "redemption": {
+    "height": 107,
+    "txid": "78251e4e280b4ba289a432276e95dfab357f99a43ac3fcc140bcfba5b9b70d6c",
+    "inputs": [
+      {
+        "txid": "f4fb7f6c26d4d7c58060dff459d2bb5e54d9f37e203064831ae2cf105cfa1a35",
+        "vout": 3,
+        "sats": 1999,
+        "origin_height": 6,
+        "maturity_depth_at_spend": 101
+      },
+      {
+        "txid": "3aa59f4a8b1bd01b1017c6c264ffe0db484e8c20f3f13aef57860a7a81777307",
+        "vout": 3,
+        "sats": 1999,
+        "origin_height": 7,
+        "maturity_depth_at_spend": 100
+      }
+    ],
+    "payout_script": "5220b994bb171f5530a092f1af88b0a10190cefcaf4c53bd7dbc80ee390abc38c0c5",
+    "payout_sats": 3998,
+    "input_sats": 3998,
+    "fee_sats": 0,
+    "stock_and_patched_tip": "681684e4418080d84c5db204a44f74fdbee7f7af60017a5b6863cf943fe1213f",
+    "witness_stack_sizes": [
+      [
+        379,
+        380,
+        58,
+        32,
+        73
+      ],
+      [
+        271,
+        271,
+        58,
+        32,
+        73
+      ]
+    ]
+  },
+  "status": "PASS_MF01_MATURED_CROSS_EPOCH_REDEMPTION",
+  "processes_stopped": true
+}

@@ -1,0 +1,40 @@
+{
+  "ancestor": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+  "child_hash": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+  "core_active_child_epoch": null,
+  "core_tip_at_fallback": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+  "direct_fallback_without_core_active": true,
+  "height": 167326,
+  "our_work_since_ancestor": 8590065666,
+  "parent_hash": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+  "peer_attempts": [],
+  "pre_send_peer_gate": [
+    {
+      "first_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+      "height_delta": 2,
+      "ip": "167.86.82.90",
+      "reported_height": 167326,
+      "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+      "work_since_anchor": 8590065666
+    },
+    {
+      "first_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+      "height_delta": 2,
+      "ip": "77.90.35.156",
+      "reported_height": 167326,
+      "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+      "work_since_anchor": 8590065666
+    },
+    {
+      "first_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+      "height_delta": 2,
+      "ip": "103.165.192.205",
+      "reported_height": 167326,
+      "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+      "work_since_anchor": 8590065666
+    }
+  ],
+  "schema": "particleaccelerator.testnet4.two-block-public-fallback.v1",
+  "started_utc": "2026-12-20T04:29:55.816447+00:00",
+  "status": "public_work_not_below_child"
+}

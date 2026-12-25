@@ -1,0 +1,311 @@
+{
+  "ancestor": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+  "child_hash": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+  "core_active_child_epoch": 1797741422.545334,
+  "core_tip_at_send": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+  "height": 167326,
+  "our_work_since_ancestor": 8590065666,
+  "parent_hash": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+  "peer_attempts": [
+    {
+      "before_height_delta": 2,
+      "before_tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+      "blocks_sent_epoch": 1797741425.3528059,
+      "direct_blocks_sent": [
+        "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+        "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424"
+      ],
+      "end_epoch": 1797741431.353483,
+      "ip": "167.86.82.90",
+      "peer_version": 70016,
+      "requested_blocks_sent": [],
+      "requests": [],
+      "start_epoch": 1797741423.963747,
+      "two_headers_epoch": 1797741425.352787
+    },
+    {
+      "before_height_delta": 2,
+      "before_tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+      "blocks_sent_epoch": 1797741426.32239,
+      "direct_blocks_sent": [
+        "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+        "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424"
+      ],
+      "end_epoch": 1797741432.323596,
+      "ip": "77.90.35.156",
+      "peer_version": 70016,
+      "requested_blocks_sent": [],
+      "requests": [],
+      "start_epoch": 1797741423.963847,
+      "two_headers_epoch": 1797741426.322361
+    },
+    {
+      "before_height_delta": 2,
+      "before_tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+      "blocks_sent_epoch": 1797741424.945482,
+      "direct_blocks_sent": [
+        "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+        "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424"
+      ],
+      "end_epoch": 1797741430.946908,
+      "ip": "103.165.192.205",
+      "peer_version": 70017,
+      "requested_blocks_sent": [],
+      "requests": [],
+      "start_epoch": 1797741423.9640682,
+      "two_headers_epoch": 1797741424.945459
+    }
+  ],
+  "pre_send_peer_gate": [
+    {
+      "first_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+      "height_delta": 2,
+      "ip": "167.86.82.90",
+      "reported_height": 167326,
+      "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+      "work_since_anchor": 8590065666
+    },
+    {
+      "first_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+      "height_delta": 2,
+      "ip": "77.90.35.156",
+      "reported_height": 167326,
+      "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+      "work_since_anchor": 8590065666
+    },
+    {
+      "first_hash": "000000001704184e7a8008c3b2f60977a074877471aa1a170301593b7015972e",
+      "height_delta": 2,
+      "ip": "103.165.192.205",
+      "reported_height": 167326,
+      "tip": "000000000f7355308682e7fe51293fde21128f3e68b7ceaeabc1f28cc5acba97",
+      "work_since_anchor": 8590065666
+    }
+  ],
+  "readback_attempts": [
+    {
+      "epoch": 1797741454.280166,
+      "peers": [
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741452.989567,
+          "ip": "167.86.82.90",
+          "start_epoch": 1797741434.3627892
+        },
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741454.279904,
+          "ip": "77.90.35.156",
+          "start_epoch": 1797741434.3631082
+        },
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741452.9101372,
+          "ip": "103.165.192.205",
+          "start_epoch": 1797741434.36341
+        }
+      ]
+    },
+    {
+      "epoch": 1797741475.026595,
+      "peers": [
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741474.958973,
+          "ip": "167.86.82.90",
+          "start_epoch": 1797741456.337263
+        },
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741475.026405,
+          "ip": "77.90.35.156",
+          "start_epoch": 1797741456.3374772
+        },
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741474.868598,
+          "ip": "103.165.192.205",
+          "start_epoch": 1797741456.3378088
+        }
+      ]
+    },
+    {
+      "epoch": 1797741495.875346,
+      "peers": [
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741495.8091369,
+          "ip": "167.86.82.90",
+          "start_epoch": 1797741477.081072
+        },
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741495.874999,
+          "ip": "77.90.35.156",
+          "start_epoch": 1797741477.081148
+        },
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741495.613906,
+          "ip": "103.165.192.205",
+          "start_epoch": 1797741477.081204
+        }
+      ]
+    },
+    {
+      "epoch": 1797741516.549549,
+      "peers": [
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741516.5188081,
+          "ip": "167.86.82.90",
+          "start_epoch": 1797741497.946374
+        },
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741516.549205,
+          "ip": "77.90.35.156",
+          "start_epoch": 1797741497.9466
+        },
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741516.417713,
+          "ip": "103.165.192.205",
+          "start_epoch": 1797741497.9472902
+        }
+      ]
+    },
+    {
+      "epoch": 1797741537.166185,
+      "peers": [
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741537.155596,
+          "ip": "167.86.82.90",
+          "start_epoch": 1797741518.6006882
+        },
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741537.165867,
+          "ip": "77.90.35.156",
+          "start_epoch": 1797741518.6008399
+        },
+        {
+          "blocks": {
+            "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424": {
+              "timeout": true
+            },
+            "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c": {
+              "timeout": true
+            }
+          },
+          "end_epoch": 1797741536.976908,
+          "ip": "103.165.192.205",
+          "start_epoch": 1797741518.600995
+        }
+      ]
+    }
+  ],
+  "relay_mode": "equal_work_sidebranch",
+  "schema": "particleaccelerator.testnet4.two-block-equal-sidebranch.v1",
+  "started_utc": "2026-12-20T04:37:02.175735+00:00",
+  "status": "sent_without_exact_readback"
+}

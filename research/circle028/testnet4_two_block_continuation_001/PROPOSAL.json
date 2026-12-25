@@ -1,0 +1,9 @@
+{
+  "candidate_hash": "0000000045474c7458703bda879711e93908efe0bbf53e90f6dc942645724424",
+  "candidate_ntime": 1797748537,
+  "candidate_parent": "000000009faaf32e0cba1ca97f1571a984529cea6725a03357ec06fb336ee31c",
+  "returncode": 0,
+  "stderr": "",
+  "stdout": "time-too-new",
+  "utc": "2026-12-20T04:27:37.262294+00:00"
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "minefield.testnet4.job18.paired_getdata_control.v1",
+  "utc": "2026-12-19T22:25:22Z",
+  "scope": "same public peer serves known competitor block; exact JOB18 candidate request compared",
+  "results": [
+    {
+      "ip": "92.118.190.35",
+      "requested": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37",
+      "start_epoch": 1797719109.734276,
+      "events": [
+        {
+          "command": "sendcmpct",
+          "epoch": 1797719110.5518699,
+          "bytes": 9
+        },
+        {
+          "command": "ping",
+          "epoch": 1797719110.55196,
+          "bytes": 8
+        },
+        {
+          "command": "getheaders",
+          "epoch": 1797719110.55207,
+          "bytes": 965,
+          "empty_headers_sent": true
+        },
+        {
+          "command": "feefilter",
+          "epoch": 1797719110.552205,
+          "bytes": 8
+        },
+        {
+          "command": "block",
+          "epoch": 1797719111.6794019,
+          "bytes": 218,
+          "block_hash": "0000000078c0b2f2e7835adcd87743f6e5e8612e1e0ac620cb5cd0daedcc5b37"
+        }
+      ],
+      "send_epoch": 1797719111.295315,
+      "end_epoch": 1797719116.2965188
+    },
+    {
+      "ip": "92.118.190.35",
+      "requested": "000000003a3f096be4196f4e0bc9c3d26059fe9819a235b81129aa53405626bb",
+      "start_epoch": 1797719116.296524,
+      "events": [
+        {
+          "command": "sendcmpct",
+          "epoch": 1797719117.332353,
+          "bytes": 9
+        },
+        {
+          "command": "ping",
+          "epoch": 1797719117.332435,
+          "bytes": 8
+        },
+        {
+          "command": "getheaders",
+          "epoch": 1797719117.3325388,
+          "bytes": 965,
+          "empty_headers_sent": true
+        },
+        {
+          "command": "feefilter",
+          "epoch": 1797719117.332596,
+          "bytes": 8
+        }
+      ],
+      "send_epoch": 1797719117.9467452,
+      "end_epoch": 1797719122.9474702
+    }
+  ]
+}

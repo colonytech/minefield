@@ -1,0 +1,19 @@
+{
+  "schema": "minefield.mfcl-v3-connected-custom-signet.manifest.v1",
+  "parent_public_commit": "29304ffc72635e9afb16b42736337d5706232802",
+  "recorded_result": "proof/RESULT.json",
+  "files": {
+    "run.py": "f1c1f2e057efe3de78c89b801a568331c7bb8c7a33eeb6dcada48c63d8d5640d",
+    "README.md": "32ea38e5d0cc52506754e85c4c90faa723825a2cff1a71d24dcc4a06aca9fcc7",
+    "SCOPE.json": "6e6d6648186d6ca73513d0570d3ce81e7ed8f26c7734340da77baf7aa3932e50",
+    "proof/RESULT.json": "88705ba3061b4eaa4703c1df360d0d8558ab0a9e92024f0cf7a5526f72d64422",
+    "proof/native-raw.json": "8d3a05f55dd4fec167ea301cca609fd9badbb236e6bee5f49dfd0668b0c4e579",
+    "proof/block5.hex": "f948c80e663d9bc7f42e77afdd5fea73ee24a3bcc002812999bd443ddbf2b82e",
+    "proof/block6.hex": "4747f3143694dd76cc71adaf43253bcb1181fc3b11c6d9ad6b6d0561c617a636"
+  },
+  "runtime_binaries_sha256": {
+    "stock_core28": "a4739b7ffcd518528f924236b1e92b7d32bf5d4f7b11d7821929dc9d5bec012b",
+    "mfcl_v3_core28": "4b56b16c11b218521c092a65382c92b5e8e1f65775cbb3d1c111604562125182",
+    "pa_vessel80": "704f992d1439857983a333ce566af7d06159e24ee4eb078e0f5536ecb6d738a1"
+  }
+}

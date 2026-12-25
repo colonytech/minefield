@@ -1,0 +1,280 @@
+diff --git a/research/circle014/mf01_vault_redemption_001/source/minefield_consensus.h b/research/circle014/mf01_vault_redemption_001/source/minefield_consensus.h
+index 675a8e6..9519c1f 100644
+--- a/research/circle014/mf01_vault_redemption_001/source/minefield_consensus.h
++++ b/research/circle014/mf01_vault_redemption_001/source/minefield_consensus.h
+@@ -58,9 +58,28 @@ inline int ActivationHeight(const CChainParams& params)
+ }
+ inline bool Active(const CChainParams& params, int height) { return height >= ActivationHeight(params); }
+-
++
+-struct Member { uint32_t first{0}; uint64_t count{0}; CScript script; };
++struct Member { uint64_t first{0}; uint64_t count{0}; CScript script; };
+ struct Plan { Digest program{}; CScript provider; std::vector<Member> members; };
+-struct Packet { uint32_t height{0}; Digest network{}; Digest source{}; Plan plan; std::vector<uint32_t> nonces; };
++struct Packet { uint8_t version{1}; uint32_t height{0}; Digest network{}; Digest source{}; Plan plan; std::vector<uint64_t> nonces; };
++static constexpr uint32_t VERSION_LANE_MASK = 0x0001e000u;
++static constexpr uint64_t VERSIONED_SHARE_SPACE = 1ULL << 36;
++inline uint64_t ShareKey(const Packet& packet, const CBlockHeader& header)
++{
++    return packet.version == 2 ?
++        (uint64_t((uint32_t(header.nVersion) & VERSION_LANE_MASK) >> 13) << 32) |
++            uint64_t(header.nNonce) : uint64_t(header.nNonce);
++}
++inline CBlockHeader HeaderForKey(const CBlockHeader& base, const Packet& packet, uint64_t key)
++{
++    CBlockHeader header = base;
++    if (packet.version == 2) {
++        const uint32_t version = (uint32_t(base.nVersion) & ~VERSION_LANE_MASK) |
++            (uint32_t(key >> 32) << 13);
++        header.nVersion = int32_t(version);
++    }
++    header.nNonce = uint32_t(key);
++    return header;
++}
+ struct NodeReceipt { Digest id{}; CScript script; uint64_t pj{0}; Digest transcript{}; };
+ struct NodeCarrier { uint8_t version{1}; Digest vault_lock{}; std::vector<NodeReceipt> receipts; };
+ struct Stats { size_t payload_bytes{0}; size_t shares{0}; size_t members{0}; size_t sha_compressions{0}; };
+@@ -91,12 +110,19 @@ inline std::array<unsigned char, 76> Prefix(const CBlockHeader& header)
+     WriteLE32(out.data()+72, header.nBits);
+     return out;
+ }
+-inline Digest Source(const Digest& network, const CBlockHeader& header)
++inline Digest Source(const Digest& network, const CBlockHeader& header, uint8_t packet_version=1)
+ {
+-    static constexpr unsigned char domain[] = "MineField/Source/v2";
++    static constexpr unsigned char v1_domain[] = "MineField/Source/v2";
++    static constexpr unsigned char v2_domain[] = "MineField/Source/v3";
+     auto prefix = Prefix(header);
++    if (packet_version == 2) {
++        WriteLE32(prefix.data(), uint32_t(header.nVersion) & ~VERSION_LANE_MASK);
++    }
+     Digest out{};
+-    CSHA256().Write(domain, sizeof(domain)).Write(network.data(), network.size()).Write(prefix.data(), prefix.size()).Finalize(out.data());
++    CSHA256 hash;
++    if (packet_version == 2) hash.Write(v2_domain, sizeof(v2_domain));
++    else hash.Write(v1_domain, sizeof(v1_domain));
++    hash.Write(network.data(), network.size()).Write(prefix.data(), prefix.size()).Finalize(out.data());
+     return out;
+ }
+ inline Digest WorkId(const Digest& network, const CBlockHeader& header, uint32_t nonce)
+@@ -129,7 +155,8 @@ inline bool Parse(const Bytes& bytes, Packet& out, std::string& reason)
+ {
+     if (bytes.size() > MAX_PAYLOAD) { reason="bad-mf-size"; return false; }
+     Reader r(bytes); std::array<unsigned char,4> magic{}; uint8_t version;
+-    if (!r.take(4,magic.data()) || magic != MAGIC || !r.u8(version) || version != 1) { reason="bad-mf-version"; return false; }
++    if (!r.take(4,magic.data()) || magic != MAGIC || !r.u8(version) || (version != 1 && version != 2)) { reason="bad-mf-version"; return false; }
++    out.version=version;
+     if (!r.u32(out.height) || !r.take(32,out.network.data()) || !r.take(32,out.source.data()) || !r.take(32,out.plan.program.data()) || !r.script(out.plan.provider)) { reason="bad-mf-format"; return false; }
+     uint16_t n;
+     if (!r.u16(n) || n == 0 || n > MAX_MEMBERS) { reason="bad-mf-members"; return false; }
+@@ -138,19 +165,28 @@ inline bool Parse(const Bytes& bytes, Packet& out, std::string& reason)
+     uint64_t previous_end=0;
+     for (uint16_t i=0; i<n; ++i) {
+         Member m;
+-        if (!r.u32(m.first) || !r.u64(m.count) || !r.script(m.script)) { reason="bad-mf-format"; return false; }
+-        if (m.count == 0 || m.count > (1ULL<<32) || uint64_t(m.first)+m.count > (1ULL<<32) || (i && uint64_t(m.first)<previous_end)) { reason="bad-mf-leases"; return false; }
++        if (!(version == 2 ? r.u64(m.first) : ([&](){uint32_t first; if(!r.u32(first)) return false; m.first=first; return true;})()) ||
++            !r.u64(m.count) || !r.script(m.script)) { reason="bad-mf-format"; return false; }
++        const uint64_t limit=version == 2 ? VERSIONED_SHARE_SPACE : (1ULL<<32);
++        if (m.count == 0 || m.count > limit || m.first >= limit ||
++            m.count > limit-m.first || (i && m.first<previous_end)) { reason="bad-mf-leases"; return false; }
+         if (!scripts.insert(m.script).second) { reason="bad-mf-owner-duplicate"; return false; }
+-        previous_end=uint64_t(m.first)+m.count;
++        previous_end=m.first+m.count;
+         out.plan.members.push_back(std::move(m));
+     }
+     if (!r.u16(n) || n > MAX_SHARES) { reason="bad-mf-share-count"; return false; }
+     out.nonces.clear(); out.nonces.reserve(n);
+     for (uint16_t i=0;i<n;++i) {
+-        uint32_t nonce;
+-        if (!r.u32(nonce)) { reason="bad-mf-format"; return false; }
+-        if (i && nonce <= out.nonces.back()) { reason="bad-mf-share-order"; return false; }
+-        out.nonces.push_back(nonce);
++        uint64_t key;
++        if (version == 2) {
++            if (!r.u64(key) || key >= VERSIONED_SHARE_SPACE) { reason="bad-mf-share-key"; return false; }
++        } else {
++            uint32_t nonce;
++            if (!r.u32(nonce)) { reason="bad-mf-format"; return false; }
++            key=nonce;
++        }
++        if (i && key <= out.nonces.back()) { reason="bad-mf-share-order"; return false; }
++        out.nonces.push_back(key);
+     }
+     if (r.pos != bytes.size()) { reason="bad-mf-trailing"; return false; }
+     return true;
+@@ -241,7 +277,7 @@ inline Digest NodeId(const Digest& network,const Digest& source,const NodeReceip
+     bytes.insert(bytes.end(),receipt.transcript.begin(),receipt.transcript.end());
+     Digest out{}; CSHA256().Write(bytes.data(),bytes.size()).Finalize(out.data()); return out;
+ }
+-inline int Owner(const Plan& plan, uint32_t nonce);
++inline int Owner(const Plan& plan, uint64_t key);
+ inline Digest MF01Root(const Digest& network, const CBlockHeader& base, const Packet& packet,
+                       const NodeCarrier* carrier=nullptr)
+ {
+@@ -250,9 +286,9 @@ inline Digest MF01Root(const Digest& network, const CBlockHeader& base, const Pa
+     std::vector<std::pair<Digest,Digest>> sorted;
+     sorted.reserve(packet.nonces.size());
+     arith_uint256 net_target; net_target.SetCompact(base.nBits);
+-    for (uint32_t nonce : packet.nonces) {
+-        const int owner=Owner(packet.plan, nonce);
+-        CBlockHeader header=base; header.nNonce=nonce;
++    for (uint64_t key : packet.nonces) {
++        const int owner=Owner(packet.plan, key);
++        CBlockHeader header=HeaderForKey(base, packet, key);
+         const uint256 digest=header.GetHash();
+         arith_uint256 achieved=UintToArith256(digest);
+         const arith_uint256 effective=achieved>net_target ? achieved : net_target;
+@@ -260,7 +296,7 @@ inline Digest MF01Root(const Digest& network, const CBlockHeader& base, const Pa
+         Wide denominator=0;
+         for (int i=31;i>=0;--i) { denominator <<= 8; denominator += effective_bytes.begin()[i]; }
+         Wide weight=(Wide(1)<<256)/(denominator+1);
+-        const Digest id=WorkId(network, base, nonce);
++        const Digest id=WorkId(network, header, uint32_t(key));
+         Bytes leaf{1};
+         leaf.insert(leaf.end(),id.begin(),id.end());
+         PutScript(leaf,packet.plan.members[size_t(owner)].script);
+@@ -302,11 +338,17 @@ inline Digest MF01Root(const Digest& network, const CBlockHeader& base, const Pa
+ }
+ inline Bytes Serialize(const Packet& p)
+ {
+-    Bytes out(MAGIC.begin(),MAGIC.end()); out.push_back(1); Put32(out,p.height);
++    Bytes out(MAGIC.begin(),MAGIC.end()); out.push_back(p.version); Put32(out,p.height);
+     out.insert(out.end(),p.network.begin(),p.network.end()); out.insert(out.end(),p.source.begin(),p.source.end()); out.insert(out.end(),p.plan.program.begin(),p.plan.program.end());
+     PutScript(out,p.plan.provider); Put16(out,p.plan.members.size());
+-    for (const auto& m:p.plan.members) { Put32(out,m.first); Put64(out,m.count); PutScript(out,m.script); }
+-    Put16(out,p.nonces.size()); for (uint32_t n:p.nonces) Put32(out,n);
++    for (const auto& m:p.plan.members) {
++        if (p.version == 2) Put64(out,m.first); else Put32(out,uint32_t(m.first));
++        Put64(out,m.count); PutScript(out,m.script);
++    }
++    Put16(out,p.nonces.size());
++    for (uint64_t key:p.nonces) {
++        if (p.version == 2) Put64(out,key); else Put32(out,uint32_t(key));
++    }
+     return out;
+ }
+ inline bool FromCoinbase(const CTransaction& coinbase, Packet& p, Stats& stats, std::string& reason)
+@@ -322,12 +364,12 @@ inline bool FromCoinbase(const CTransaction& coinbase, Packet& p, Stats& stats,
+     stats.shares=p.nonces.size(); stats.members=p.plan.members.size();
+     return true;
+ }
+-inline int Owner(const Plan& plan, uint32_t nonce)
++inline int Owner(const Plan& plan, uint64_t key)
+ {
+-    auto it=std::upper_bound(plan.members.begin(),plan.members.end(),nonce,[](uint32_t n,const Member& m){return n<m.first;});
++    auto it=std::upper_bound(plan.members.begin(),plan.members.end(),key,[](uint64_t n,const Member& m){return n<m.first;});
+     if (it == plan.members.begin()) return -1;
+     --it;
+-    return uint64_t(nonce) < uint64_t(it->first)+it->count ? int(it-plan.members.begin()) : -1;
++    return key < it->first+it->count ? int(it-plan.members.begin()) : -1;
+ }
+ inline arith_uint256 ShareTarget(const CBlockHeader& parent, const Consensus::Params& consensus)
+ {
+@@ -337,24 +379,25 @@ inline arith_uint256 ShareTarget(const CBlockHeader& parent, const Consensus::Pa
+     target <<= SHARE_SHIFT;
+     return target;
+ }
+-inline bool CountShares(const CBlockHeader& parent, const Plan& plan, const std::vector<uint32_t>& nonces,
++inline bool CountShares(const CBlockHeader& parent, const Packet& packet,
+                         const Consensus::Params& consensus, bool direct, std::vector<uint32_t>& counts,
+                         Stats& stats, std::string& reason)
+ {
+-    counts.assign(plan.members.size(),0);
++    counts.assign(packet.plan.members.size(),0);
+     auto prefix=Prefix(parent); CSHA256 retained;
+-    if (!direct && !nonces.empty()) retained.Write(prefix.data(),64);
++    if (!direct && packet.version == 1 && !packet.nonces.empty()) retained.Write(prefix.data(),64);
+     unsigned char tail[16]; std::memcpy(tail,prefix.data()+64,12);
+     const auto target=ShareTarget(parent,consensus);
+-    stats.sha_compressions=direct || nonces.empty() ? 0 : 1;
+-    for (uint32_t nonce:nonces) {
+-        int owner=Owner(plan,nonce);
++    stats.sha_compressions=direct || packet.version == 2 || packet.nonces.empty() ? 0 : 1;
++    for (uint64_t key:packet.nonces) {
++        int owner=Owner(packet.plan,key);
+         if (owner<0) { reason="bad-mf-work-lease"; return false; }
+         uint256 digest;
+-        if (direct) {
+-            CBlockHeader header=parent; header.nNonce=nonce; digest=header.GetHash(); stats.sha_compressions+=3;
++        if (direct || packet.version == 2) {
++            CBlockHeader header=HeaderForKey(parent,packet,key);
++            digest=header.GetHash(); stats.sha_compressions+=3;
+         } else {
+-            WriteLE32(tail+12,nonce); unsigned char first[32];
++            WriteLE32(tail+12,uint32_t(key)); unsigned char first[32];
+             CSHA256(retained).Write(tail,sizeof(tail)).Finalize(first);
+             CSHA256().Write(first,sizeof(first)).Finalize(digest.begin()); stats.sha_compressions+=2;
+         }
+@@ -375,12 +418,12 @@ inline bool FrozenWeights(const CBlockHeader& header,const Packet& packet,const
+ {
+     weights.assign(packet.plan.members.size(),0);
+     const Wide share_work=WorkForTarget(ShareTarget(header,consensus));
+-    for(uint32_t nonce:packet.nonces) {
+-        int owner=Owner(packet.plan,nonce);
++    for(uint64_t key:packet.nonces) {
++        int owner=Owner(packet.plan,key);
+         if(owner<0) { reason="bad-mf-parent-lease"; return false; }
+         weights[size_t(owner)]+=share_work;
+     }
+-    int winner=Owner(packet.plan,header.nNonce);
++    int winner=Owner(packet.plan,ShareKey(packet,header));
+     if(winner<0) { reason="bad-mf-parent-winner"; return false; }
+     arith_uint256 block_target; block_target.SetCompact(header.nBits);
+     weights[size_t(winner)]+=WorkForTarget(block_target);
+@@ -442,12 +485,12 @@ inline std::map<CScript,Wide> StateWeights(const CBlock& parent,const Packet& pa
+                                      parent.vtx[0]->vout.size()-3,&carrier);
+     arith_uint256 net_target; net_target.SetCompact(base.nBits);
+     std::map<CScript,Wide> weights;
+-    for (uint32_t nonce:packet.nonces) {
+-        const int owner=Owner(packet.plan,nonce);
+-        CBlockHeader trial=base; trial.nNonce=nonce;
++    for (uint64_t key:packet.nonces) {
++        const int owner=Owner(packet.plan,key);
++        const CBlockHeader trial=HeaderForKey(base,packet,key);
+         weights[packet.plan.members[size_t(owner)].script]+=AchievedWork(trial.GetHash(),net_target);
+     }
+-    const int winner=Owner(packet.plan,parent.nNonce);
++    const int winner=Owner(packet.plan,ShareKey(packet,parent));
+     weights[packet.plan.members[size_t(winner)].script]+=AchievedWork(parent.GetHash(),net_target);
+     return weights;
+ }
+@@ -710,10 +753,11 @@ inline bool Verify(const CBlock& block,const CBlock* parent,int height,const CCh
+ {
+     Packet current;
+     if(!FromCoinbase(*block.vtx[0],current,stats,reason)) return false;
++    if(current.version == 2 && height < MIXED_HEIGHT) { reason="bad-mf-version-height"; return false; }
+     if(current.height!=uint32_t(height)) { reason="bad-mf-height"; return false; }
+     const auto network=Network(params);
+     if(current.network!=network) { reason="bad-mf-network"; return false; }
+-    const int current_owner=Owner(current.plan,block.nNonce);
++    const int current_owner=Owner(current.plan,ShareKey(current,block));
+     if(current_owner<0) { reason="bad-mf-current-lease"; return false; }
+     const bool mixed=height>=MIXED_HEIGHT;
+     if (mixed) {
+@@ -763,19 +807,20 @@ inline bool Verify(const CBlock& block,const CBlock* parent,int height,const CCh
+         const size_t node_index=1+expected.size()+(settled && settled->vault ? 1 : 0);
+         const CBlock base=BaseCandidate(block,current,signet,node_index+(mixed ? 1 : 0),
+                                          node_index,mixed ? &carrier : nullptr);
+-        if(current.source!=Source(network,base)) { reason="bad-mf-source"; return false; }
++        if(current.source!=Source(network,base,current.version)) { reason="bad-mf-source"; return false; }
+         std::vector<uint32_t> counts;
+-        if(!CountShares(base,current.plan,current.nonces,params.GetConsensus(),direct,counts,stats,reason)) return false;
++        if(!CountShares(base,current,params.GetConsensus(),direct,counts,stats,reason)) return false;
+         std::set<Digest> ids;
+-        for (uint32_t nonce:current.nonces) {
+-            if(!ids.insert(WorkId(network,base,nonce)).second) { reason="bad-mf01-duplicate"; return false; }
++        for (uint64_t key:current.nonces) {
++            const auto header=HeaderForKey(base,current,key);
++            if(!ids.insert(WorkId(network,header,uint32_t(key))).second) { reason="bad-mf01-duplicate"; return false; }
+         }
+         expected_root=MF01Root(network,base,current,mixed ? &carrier : nullptr);
+     }
+     if (mixed) {
+         const size_t node_index=1+expected.size()+(settled && settled->vault ? 1 : 0);
+         const CBlock base=BaseCandidate(block,current,signet,node_index+1,node_index,&carrier);
+-        const Digest source=Source(network,base);
++        const Digest source=Source(network,base,current.version);
+         for (const auto& receipt:carrier.receipts) if (receipt.id!=NodeId(network,source,receipt)) {
+             reason="bad-mf01-node-id"; return false;
+         }

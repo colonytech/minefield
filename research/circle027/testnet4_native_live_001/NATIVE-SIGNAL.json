@@ -1,0 +1,42 @@
+{
+  "job": {
+    "parent": "00000000fb9f871ef5412ae77f23300c43bfec86c27183e80d3ee2dba930a2b8",
+    "height": 167325,
+    "earliest": 1797747333,
+    "coinbase": "02000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0a039d8d02b44600000000ffffffff010000000000000000046a024d4600000000",
+    "header": "00000020b8a230a9dbe23e0de88371c286ecbf430c30237fe72a41f51e879ffb0000000038c89d06c045b4734114c7f6dc7f40c2521459ffe7f006772a979eda3d0a1db70070276bffff001d00000000"
+  },
+  "summary": {
+    "device": "Apple M1",
+    "cavities": 65536,
+    "tensor_reps": 64,
+    "unique_real_merkle_roots": 4194304,
+    "headers_per_merkle_root_pow2": 68,
+    "fused_onchip_pass_ms": 164.4119,
+    "factored_256b_softspace_yh_per_s": 7529.505,
+    "raw_hits_discovered": 1536,
+    "pass_h_decode_errors": 0,
+    "state_uncompute_errors": 0,
+    "coord_ieee754_restore_errors": 0
+  },
+  "selected_hits": [
+    {
+      "merkle_seq": 3485627,
+      "dist": 55,
+      "eff_lz": 67,
+      "hash_be_hex": "000000000000000018d5448524c246191000810903384c490492300270006023",
+      "header_hex": "00e63c21b8a230a9dbe23e0de88371c286ecbf430c30237fe72a41f51e879ffb000000005c4d2fe992d68af3a2f2d56402ad9eb4938277f3e56c18f7f525e50721a5c4838572276bffff001dccf567cc",
+      "sha256d_hash_be": "1c8a243c9f1785cc261052dd9c5d0ee18bc491e02e93f1cb8129fe05db76553e"
+    },
+    {
+      "merkle_seq": 630249,
+      "dist": 56,
+      "eff_lz": 65,
+      "hash_be_hex": "00000000000000004c0cb1da42a750121469a156952a200c95668c6c2a9934a0",
+      "header_hex": "002a4425b8a230a9dbe23e0de88371c286ecbf430c30237fe72a41f51e879ffb00000000a626389909820afd9cd724fb7fc2773b3d666719870109ecb9c91435c521ac848772276bffff001dbc6d7282",
+      "sha256d_hash_be": "ed25ba9b299051b7b7c2a4d2248aa2bc1e3d58044fbdb89eb4421ead5a3ae902"
+    }
+  ],
+  "source_commit": "693f69e4098ab62cc23fc6a09cde0e4417e33ce7",
+  "interpretation": "Native score and Bitcoin SHA256d are separate outputs. Exact miner searched nonce spans on these coinbase-bound headers."
+}

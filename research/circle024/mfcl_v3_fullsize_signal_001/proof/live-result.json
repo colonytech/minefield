@@ -1,0 +1,62 @@
+{
+  "schema": "minefield.vessel80-mfcl-v3-core-differential.v1",
+  "patched_binary": "/tmp/mfcl-v3-core28/src/bitcoind",
+  "stock_binary": "/tmp/mfcl-v2-exp-20261219/bitcoin-28.1/bin/bitcoind",
+  "native_engine_job": "native-job.json",
+  "native_emitted_seq": 196656,
+  "immutable_job_template": "native-job.json:coinbase_template_hex",
+  "source_commitment": "Source/v4(network, normalized version/time base76, immutable template74); packet/root are stripped in BaseCandidate",
+  "no_circular_merkle": "Each share Merkle is SHA256d(template74 with seq at bytes48..51), independent of final MFCL packet and root in the parent block coinbase.",
+  "same_lease_key": 53605744722,
+  "distinct_work_ids": true,
+  "signal_blocks": [
+    {
+      "hash": "3969a9e660d34b4cd256e9a6210ebd4ce1b03c872ac22e7ed47fa202e3e2a0a1",
+      "submitblock": null,
+      "exact_block_readback": true,
+      "height": 5,
+      "active_tip": "3969a9e660d34b4cd256e9a6210ebd4ce1b03c872ac22e7ed47fa202e3e2a0a1"
+    },
+    {
+      "hash": "16e6dcef88f16585a16532452da139cfd7544ed5e5494d0e1d8d690efae699c7",
+      "submitblock": null,
+      "exact_block_readback": true,
+      "height": 5,
+      "active_tip": "16e6dcef88f16585a16532452da139cfd7544ed5e5494d0e1d8d690efae699c7"
+    }
+  ],
+  "blocks": [
+    {
+      "gate": "patched-mutated-full-signal",
+      "hash": "5c4519fc40c97bd37195a9c6aa76b6d81afd2913687d0bb1286fd4cd3636a449",
+      "submitblock": "bad-mf01-root",
+      "exact_block_readback": true,
+      "height": 4,
+      "active_tip": "7331b14383603883cf511d31b0a14c876ce4a6aa09731f2dfcf2798b0de75dbd"
+    },
+    {
+      "gate": "patched-v3-two-signals-same-lease",
+      "hash": "698cad599f38314fdad9c1ea420f926124ca58a807d834f57d32eddd97c224c1",
+      "submitblock": null,
+      "exact_block_readback": true,
+      "height": 5,
+      "active_tip": "698cad599f38314fdad9c1ea420f926124ca58a807d834f57d32eddd97c224c1"
+    },
+    {
+      "gate": "stock-mutated-full-signal",
+      "hash": "5c4519fc40c97bd37195a9c6aa76b6d81afd2913687d0bb1286fd4cd3636a449",
+      "submitblock": null,
+      "exact_block_readback": true,
+      "height": 5,
+      "active_tip": "5c4519fc40c97bd37195a9c6aa76b6d81afd2913687d0bb1286fd4cd3636a449"
+    },
+    {
+      "gate": "stock-v3-two-signals-same-lease",
+      "hash": "698cad599f38314fdad9c1ea420f926124ca58a807d834f57d32eddd97c224c1",
+      "submitblock": null,
+      "exact_block_readback": true,
+      "height": 5,
+      "active_tip": "698cad599f38314fdad9c1ea420f926124ca58a807d834f57d32eddd97c224c1"
+    }
+  ]
+}

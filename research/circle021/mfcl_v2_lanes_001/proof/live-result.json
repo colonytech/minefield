@@ -1,0 +1,123 @@
+{
+  "schema": "minefield.mfcl-v2-live-regtest.v1",
+  "patched_binary": "/tmp/mfcl-v2-core28/src/bitcoind",
+  "stock_binary": "/tmp/mfcl-v2-exp-20261219/bitcoin-28.1/bin/bitcoind",
+  "nodes": [
+    {
+      "client": "/Satoshi:28.1.0/",
+      "networkactive": true,
+      "initial_height": 0
+    },
+    {
+      "client": "/Satoshi:28.1.0/",
+      "networkactive": true,
+      "initial_height": 0
+    }
+  ],
+  "blocks": [
+    {
+      "gate": "v1-height1",
+      "hash": "24d6509d7f93c0ac3dbadb93870093ff116503f2f217f815b57361ded7bdf536",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 1,
+      "active_tip": "24d6509d7f93c0ac3dbadb93870093ff116503f2f217f815b57361ded7bdf536"
+    },
+    {
+      "gate": "v1-height2",
+      "hash": "653caf093fab9b295e50de79d032a20b020f1129d344c3cf634edb04530e4533",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 2,
+      "active_tip": "653caf093fab9b295e50de79d032a20b020f1129d344c3cf634edb04530e4533"
+    },
+    {
+      "gate": "v1-height3",
+      "hash": "3c95d4722a726dde2528df00c997dfb9b6d669d7fa1f1d6f271575d077863e87",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 3,
+      "active_tip": "3c95d4722a726dde2528df00c997dfb9b6d669d7fa1f1d6f271575d077863e87"
+    },
+    {
+      "gate": "v1-height4",
+      "hash": "7331b14383603883cf511d31b0a14c876ce4a6aa09731f2dfcf2798b0de75dbd",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 4,
+      "active_tip": "7331b14383603883cf511d31b0a14c876ce4a6aa09731f2dfcf2798b0de75dbd"
+    },
+    {
+      "gate": "v2-lane-mutation",
+      "hash": "27f2cf8492b3cbbd0583129c3e6f8c87a325e1439360230f74b3956a7e55bc34",
+      "submitblock": "bad-mf01-root",
+      "raw_readback": true,
+      "height": 4,
+      "active_tip": "7331b14383603883cf511d31b0a14c876ce4a6aa09731f2dfcf2798b0de75dbd"
+    },
+    {
+      "gate": "v2-two-lane-same-nonce",
+      "hash": "0fc8116185261fa3c95aa52d2350b094244d17400e6bc4b1fe1a9507c9d06207",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 5,
+      "active_tip": "0fc8116185261fa3c95aa52d2350b094244d17400e6bc4b1fe1a9507c9d06207"
+    },
+    {
+      "gate": "v1-control-height1",
+      "hash": "24d6509d7f93c0ac3dbadb93870093ff116503f2f217f815b57361ded7bdf536",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 1,
+      "active_tip": "24d6509d7f93c0ac3dbadb93870093ff116503f2f217f815b57361ded7bdf536"
+    },
+    {
+      "gate": "v1-control-height2",
+      "hash": "653caf093fab9b295e50de79d032a20b020f1129d344c3cf634edb04530e4533",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 2,
+      "active_tip": "653caf093fab9b295e50de79d032a20b020f1129d344c3cf634edb04530e4533"
+    },
+    {
+      "gate": "v1-control-height3",
+      "hash": "3c95d4722a726dde2528df00c997dfb9b6d669d7fa1f1d6f271575d077863e87",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 3,
+      "active_tip": "3c95d4722a726dde2528df00c997dfb9b6d669d7fa1f1d6f271575d077863e87"
+    },
+    {
+      "gate": "v1-control-height4",
+      "hash": "7331b14383603883cf511d31b0a14c876ce4a6aa09731f2dfcf2798b0de75dbd",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 4,
+      "active_tip": "7331b14383603883cf511d31b0a14c876ce4a6aa09731f2dfcf2798b0de75dbd"
+    },
+    {
+      "gate": "v1-control-height5",
+      "hash": "13aae08e749f257c7506dc0c12dbe346752e5d09191bf555a0c0db80e39690a6",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 5,
+      "active_tip": "13aae08e749f257c7506dc0c12dbe346752e5d09191bf555a0c0db80e39690a6"
+    },
+    {
+      "gate": "stock-v2-mutated-lane",
+      "hash": "27f2cf8492b3cbbd0583129c3e6f8c87a325e1439360230f74b3956a7e55bc34",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 5,
+      "active_tip": "27f2cf8492b3cbbd0583129c3e6f8c87a325e1439360230f74b3956a7e55bc34"
+    },
+    {
+      "gate": "stock-v2-valid",
+      "hash": "0fc8116185261fa3c95aa52d2350b094244d17400e6bc4b1fe1a9507c9d06207",
+      "submitblock": null,
+      "raw_readback": true,
+      "height": 5,
+      "active_tip": "0fc8116185261fa3c95aa52d2350b094244d17400e6bc4b1fe1a9507c9d06207"
+    }
+  ]
+}
