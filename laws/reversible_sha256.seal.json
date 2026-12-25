@@ -1,0 +1,6 @@
+{"glean": "0.8.0", "world": "minefield_sha256", "closed": true, "bytes": "sizeof(uint32_t) * (8) + sizeof(uint32_t) * (64)",
+ "registers": [{"name": "s", "type": "uint32_t", "from": 0, "numbers": 4294967296, "laid": ["8"]}, {"name": "w", "type": "uint32_t", "from": 0, "numbers": 4294967296, "laid": ["64"]}],
+ "lent": [],
+ "fns": ["rotr32", "cap_s0", "cap_s1", "low_s0", "low_s1", "ch32", "maj32"],
+ "laws": [{"name": "sha256_expand_word", "given": "minefield_sha256 *w, int64_t i, int64_t w16, int64_t w15, int64_t w7, int64_t w2", "rungs": 0, "borrows": 0, "strung": 0, "asks": []}, {"name": "sha256_round", "given": "minefield_sha256 *w, int64_t kr, int64_t wr", "rungs": 0, "borrows": 0, "strung": 0, "asks": []}],
+ "foreign": []}
