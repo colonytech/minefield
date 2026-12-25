@@ -32,7 +32,7 @@ the source includes the dual-lens stratum v1/v2 and harmonic cavity keep-alive j
 
 ## current proof boundary
 
-The [bip v0.4.16](bip/bip-softspace-minefield.md#changelog) carries the connected regtest, custom signet and public testnet4 receipts from the Zenodo v0.4.15 edition. The native represented-coordinate pass exceeds 500 YH/s; exact SHA256d checks at the output remain measured separately. qbit and pricklypair extend the application and authority paths. Bitcoin-target-preserving selection, public active-chain readback, and the complete MF01 native consensus rule are the next proof gates.
+the [bip v0.4.16](bip/bip-softspace-minefield.md#changelog) carries the connected regtest, custom signet and public testnet4 receipts from the zenodo v0.4.15 edition. the native represented-coordinate pass exceeds 500 yh/s; exact sha256d checks at the output remain measured separately. qbit and pricklypair extend the application and authority paths. bitcoin-target-preserving selection, public active-chain readback, and the complete mf01 native consensus rule are the next proof gates.
 
 ## quickstart
 
